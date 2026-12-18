@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pionix OS 0.0.1 Alpha: automatic console login as root.
+# Used by getty on tty1 (HDMI) and ttyAMA0 (serial). No network services run
+# in this release. To require a password, set one with `passwd` and replace
+# "-n -l /usr/libexec/pionix/autologin" in /etc/inittab with a normal getty.
+exec /bin/login -f root

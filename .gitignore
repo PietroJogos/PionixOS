@@ -1,0 +1,10 @@
+# Build outputs (published as GitHub release assets, not in git)
+*.img
+*.img.xz
+*.tar
+*.tar.gz
+/output/
+/build/
+/dl/
+__pycache__/
+*.tar.sha256

@@ -1,0 +1,46 @@
+# Pionix OS kernel configuration fragment (applied on top of bcm2711_defconfig)
+
+# Identity
+CONFIG_LOCALVERSION="-pionix"
+# CONFIG_LOCALVERSION_AUTO is not set
+# CONFIG_LOGO is not set
+CONFIG_IKCONFIG=y
+CONFIG_IKCONFIG_PROC=y
+
+# HDMI text console via the firmware framebuffer
+CONFIG_VT=y
+CONFIG_VT_CONSOLE=y
+CONFIG_FB=y
+CONFIG_FB_BCM2708=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+
+# USB host (DWC OTG on BCM2837) + USB keyboards built in (no module needed)
+CONFIG_USB=y
+CONFIG_USB_DWCOTG=y
+CONFIG_INPUT=y
+CONFIG_INPUT_EVDEV=y
+CONFIG_INPUT_KEYBOARD=y
+CONFIG_HID=y
+CONFIG_HID_GENERIC=y
+CONFIG_USB_HID=y
+CONFIG_MAGIC_SYSRQ=y
+
+# /dev/port (x86 I/O ports) is meaningless on ARM64 and reading it oopses the
+# kernel (found in QEMU: kbdrate falls back to /dev/port without a VT).
+# CONFIG_DEVPORT is not set
+
+# Boot partition (FAT32) access
+CONFIG_VFAT_FS=y
+CONFIG_NLS_CODEPAGE_437=y
+CONFIG_NLS_ISO8859_1=y
+CONFIG_NLS_UTF8=y
+
+# Root filesystem
+CONFIG_EXT4_FS=y
+CONFIG_MMC=y
+CONFIG_MMC_SDHCI_IPROC=y
+
+# Preparation for future x86/x86-64 translation layers (Box86/Box64, Wine):
+# 32-bit ARM EL0 userspace support and 4 KiB pages.
+CONFIG_COMPAT=y
+CONFIG_ARM64_4K_PAGES=y

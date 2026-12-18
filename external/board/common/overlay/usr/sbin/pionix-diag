@@ -1,0 +1,112 @@
+#!/bin/sh
+# pionix-diag: hardware / boot diagnostics report for Pionix OS
+# Usage: pionix-diag             print the report
+#        pionix-diag --save      also write /var/log/pionix/diag-<boot>-<uptime>.txt
+#        pionix-diag --export    copy all logs to /boot/pionix-logs (FAT, readable on a PC)
+
+. /usr/libexec/pionix/functions.sh
+
+WARN=0
+OK=0
+check() { # check <OK|WARN> <text>
+	if [ "$1" = OK ]; then OK=$((OK + 1)); else WARN=$((WARN + 1)); fi
+	printf 'CHECK %-4s %s\n' "$1" "$2"
+}
+section() { printf '\n== %s ==\n' "$1"; }
+
+report() {
+	echo "Pionix OS diagnostics - boot #$(pionix_bootcount), uptime $(pionix_uptime)s"
+	echo "${PIONIX_NAME:-Pionix OS} ${PIONIX_VERSION} ${PIONIX_STAGE} | kernel $(uname -r) | $(uname -m)"
+
+	section "Board"
+	model=$(pionix_board_model)
+	echo "model: ${model}"
+	grep -E '^(Hardware|Revision|Serial|Model)' /proc/cpuinfo | sed 's/^/cpuinfo: /'
+	case "${model}" in
+	*"3 Model B Plus"* | *"3 Model B+"*) check OK "board is Raspberry Pi 3 Model B+" ;;
+	*) check WARN "board is not a Raspberry Pi 3 Model B+ (${model:-unknown})" ;;
+	esac
+	if [ "$(uname -m)" = aarch64 ]; then check OK "64-bit ARM (aarch64) kernel"; else check WARN "unexpected architecture $(uname -m)"; fi
+	cpus=$(grep -c '^processor' /proc/cpuinfo)
+	[ "${cpus}" -eq 4 ] && check OK "4 CPU cores online" || check WARN "${cpus} CPU cores online (expected 4)"
+	for z in /sys/class/thermal/thermal_zone*/temp; do
+		[ -r "$z" ] || continue
+		t=$(cat "$z"); echo "temperature: $((t / 1000)).$(((t % 1000) / 100)) C ($z)"
+		[ "$t" -lt 80000 ] && check OK "SoC temperature below 80 C" || check WARN "SoC temperature high"
+	done
+	f=/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq
+	[ -r "$f" ] && echo "cpu0 frequency: $(( $(cat $f) / 1000 )) MHz"
+	for a in /sys/class/hwmon/hwmon*/in0_lcrit_alarm; do
+		[ -r "$a" ] || continue
+		[ "$(cat "$a")" = 0 ] && check OK "no under-voltage alarm" || check WARN "UNDER-VOLTAGE detected: use a 5V/2.5A power supply"
+	done
+
+	section "Memory"
+	free -m 2>/dev/null || grep -E '^Mem' /proc/meminfo
+	mt=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)
+	[ "${mt}" -ge 700 ] && check OK "RAM visible to Linux: ${mt} MiB" || check WARN "RAM visible to Linux: ${mt} MiB"
+
+	section "Storage"
+	cat /proc/partitions
+	df -h / /boot 2>/dev/null
+	grep -E ' / | /boot ' /proc/mounts
+	grep -q ' / ext4 rw' /proc/mounts && check OK "root filesystem is EXT4, read-write" || check WARN "root filesystem not mounted as EXT4 rw"
+	grep -q ' /boot vfat ' /proc/mounts && check OK "boot partition (FAT32) mounted on /boot" || check WARN "boot partition not mounted"
+	if [ -e "${PIONIX_LIB_DIR}/rootfs-expanded" ]; then check OK "root partition expansion done"; else check WARN "root partition not expanded yet"; fi
+
+	section "Display (HDMI)"
+	cat /proc/consoles 2>/dev/null
+	if [ -d /sys/class/graphics/fb0 ]; then
+		echo "fb0: $(cat /sys/class/graphics/fb0/name 2>/dev/null) $(cat /sys/class/graphics/fb0/virtual_size 2>/dev/null) $(cat /sys/class/graphics/fb0/bits_per_pixel 2>/dev/null)bpp"
+		check OK "framebuffer /dev/fb0 present (HDMI text console)"
+	else
+		check WARN "no framebuffer: HDMI console unavailable (check cable/monitor, config.txt)"
+	fi
+	grep -q 'tty1' /proc/consoles 2>/dev/null && check OK "kernel console on tty1" || check WARN "tty1 is not a kernel console"
+
+	section "USB / Input"
+	lsusb 2>/dev/null
+	grep -E '^(N:|H:)' /proc/bus/input/devices 2>/dev/null
+	kbds=$(grep -c 'Handlers=.*kbd' /proc/bus/input/devices 2>/dev/null)
+	[ "${kbds:-0}" -gt 0 ] && check OK "${kbds} keyboard input device(s) detected" || check WARN "no keyboard detected (plug a USB keyboard)"
+	ls /dev/input 2>/dev/null | sed 's/^/input: /'
+
+	section "Init"
+	if [ -r "${PIONIX_LOG_DIR}/init.log" ]; then
+		failed=$(grep -c '<<< .* rc=[1-9]' "${PIONIX_LOG_DIR}/init.log")
+		grep '<<< .* rc=[1-9]' "${PIONIX_LOG_DIR}/init.log"
+		[ "${failed}" -eq 0 ] && check OK "all init scripts succeeded" || check WARN "${failed} init script(s) failed (see ${PIONIX_LOG_DIR}/init.log)"
+	fi
+
+	section "Kernel log (errors/warnings)"
+	dmesg 2>/dev/null | grep -iE 'error|fail|warn|under-voltage|throttl' | grep -viE 'firmware.*(not found|failed to load)' | tail -n 25
+
+	echo
+	echo "RESULT: ${OK} OK, ${WARN} WARN"
+}
+
+case "$1" in
+-s | --save)
+	mkdir -p "${PIONIX_LOG_DIR}"
+	out="${PIONIX_LOG_DIR}/diag-$(pionix_bootcount)-$(pionix_uptime | cut -d. -f1)s.txt"
+	report | tee "${out}"
+	echo "saved: ${out}"
+	;;
+-e | --export)
+	# Copy logs + a fresh report to the FAT boot partition (readable on Windows/macOS)
+	dest=/boot/pionix-logs
+	report > "${PIONIX_LOG_DIR}/diag-export.txt" 2>&1
+	dmesg > "${PIONIX_LOG_DIR}/dmesg-now.log" 2>&1
+	if ! grep -q ' /boot vfat ' /proc/mounts; then
+		mount -t vfat /dev/mmcblk0p1 /boot || { echo "cannot mount /boot"; exit 1; }
+	fi
+	mount -o remount,rw /boot || { echo "cannot remount /boot read-write"; exit 1; }
+	mkdir -p "${dest}"
+	cp -f "${PIONIX_LOG_DIR}"/*.log* "${PIONIX_LOG_DIR}"/*.txt /var/log/messages* "${dest}/" 2>/dev/null
+	sync
+	mount -o remount,ro /boot
+	echo "Logs exported to ${dest} (folder 'pionix-logs' on the PIONIXBOOT partition)"
+	;;
+-h | --help) echo "Usage: pionix-diag [--save | --export]" ;;
+*) report ;;
+esac

@@ -1,0 +1,32 @@
+#!/bin/sh
+# pionix-keymap: show or set the console keyboard layout
+# Usage: pionix-keymap                 show current layout
+#        pionix-keymap <layout>        load now and save (e.g. br-abnt2, us, pt-latin1)
+#        pionix-keymap --list [filter] list available layouts
+
+CONF=/etc/pionix/keyboard
+KEYMAP=us
+[ -r "${CONF}" ] && . "${CONF}"
+
+case "$1" in
+"")
+	echo "Current keyboard layout: ${KEYMAP}"
+	;;
+-l | --list)
+	find /usr/share/keymaps -name "*${2}*.map*" 2>/dev/null | sed 's#.*/##; s#\.map.*##' | sort -u
+	;;
+-h | --help)
+	sed -n '2,5p' "$0" | sed 's/^# //'
+	;;
+*)
+	if [ "$1" = us ] || loadkeys "$1"; then
+		[ "$1" = us ] && loadkeys us >/dev/null 2>&1
+		echo "KEYMAP=$1" > "${CONF}"
+		sync
+		echo "Keyboard layout set to $1 (saved in ${CONF})"
+	else
+		echo "Could not load layout '$1'. Try: pionix-keymap --list"
+		exit 1
+	fi
+	;;
+esac

@@ -1,0 +1,39 @@
+#!/bin/sh
+#
+# Pionix OS: startup screen on the HDMI console (tty1) and serial (ttyAMA0)
+#
+
+. /usr/libexec/pionix/functions.sh
+
+banner() {
+	model="$(pionix_board_model)"
+	printf '\n'
+	printf 'PIONIX OS\n'
+	printf 'Version %s %s\n' "${PIONIX_VERSION:-0.0.1}" "${PIONIX_STAGE:-Alpha}"
+	printf 'Architecture: %s\n' "$(pionix_arch_label)"
+	printf 'Hardware: %s\n' "${PIONIX_TARGET_HW:-Raspberry Pi 3 Model B+}"
+	case "${model}" in
+	*"3 Model B Plus"* | *"3 Model B+"*) ;;
+	*) printf '(detected board: %s)\n' "${model:-unknown}" ;;
+	esac
+	printf 'System initialized.\n'
+	printf '\n'
+}
+
+start() {
+	pionix_log "boot complete (uptime $(pionix_uptime)s)"
+	sent=""
+	for t in /dev/tty1 /dev/ttyAMA0; do
+		if [ -c "$t" ] && ( : > "$t" ) 2>/dev/null; then
+			banner > "$t" 2>/dev/null && sent="${sent} ${t#/dev/}"
+		fi
+	done
+	[ -n "${sent}" ] || banner
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) ;;
+*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

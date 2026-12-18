@@ -1,0 +1,24 @@
+#!/bin/sh
+# pionix-help: list Pionix OS commands
+cat <<'EOF'
+Pionix OS 0.0.1 Alpha - console commands
+
+  pionix-info            system identification (version, kernel, board, RAM)
+  pionix-diag [--save]   hardware/boot diagnostics (HDMI, USB keyboard, SD, ...)
+  pionix-diag --export   copy logs to the boot partition (pionix-logs folder,
+                         readable when the card is inserted in a PC)
+  pionix-keymap [layout] show/set keyboard layout (e.g. pionix-keymap br-abnt2)
+  poweroff | desligar    shut down (then unplug when the green LED stops)
+  reboot   | reiniciar   restart the system
+  Ctrl+Alt+Del           restart the system
+
+Logs and diagnostics
+  /var/log/pionix/boot.log       per-boot events (5 boots kept)
+  /var/log/pionix/init.log       init scripts output and exit codes
+  /var/log/pionix/dmesg-boot.log kernel log of the current boot
+  /var/log/pionix/diag-boot.txt  diagnostics captured at boot
+  /var/log/messages              system log (syslogd)
+
+The boot partition (config.txt, cmdline.txt) is mounted read-only on /boot.
+To edit it:  mount -o remount,rw /boot
+EOF

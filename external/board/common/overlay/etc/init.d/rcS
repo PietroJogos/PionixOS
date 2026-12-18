@@ -1,0 +1,45 @@
+#!/bin/sh
+#
+# Pionix OS rcS: start /etc/init.d/S??* in numerical order.
+# Every script's output and exit status is recorded in
+# /var/log/pionix/init.log (previous boot kept as init.log.prev).
+# Output goes through a file (not a pipe) so that a daemon keeping a
+# descriptor open can never stall the boot.
+#
+
+LOG_DIR=/var/log/pionix
+LOG="${LOG_DIR}/init.log"
+OUT=/run/pionix-rcS.out
+mkdir -p "${LOG_DIR}" 2>/dev/null
+[ -f "${LOG}" ] && mv -f "${LOG}" "${LOG}.prev"
+
+up() { cut -d' ' -f1 /proc/uptime; }
+
+echo "=== Pionix OS init (rcS) - uptime $(up)s ===" > "${LOG}"
+
+for i in /etc/init.d/S??*; do
+	# Ignore dangling symlinks (if any).
+	[ ! -f "$i" ] && continue
+
+	echo "[$(up)s] >>> $(basename "$i") start" >> "${LOG}"
+	case "$i" in
+	*.sh)
+		(
+			trap - INT QUIT TSTP
+			set start
+			# shellcheck source=/dev/null
+			. "$i"
+		) > "${OUT}" 2>&1
+		;;
+	*)
+		"$i" start > "${OUT}" 2>&1
+		;;
+	esac
+	rc=$?
+	cat "${OUT}"
+	cat "${OUT}" >> "${LOG}"
+	echo "[$(up)s] <<< $(basename "$i") rc=${rc}" >> "${LOG}"
+done
+rm -f "${OUT}"
+
+echo "[$(up)s] rcS complete" >> "${LOG}"

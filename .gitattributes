@@ -1,0 +1,5 @@
+# Shell scripts, configs and overlay files must keep LF line endings
+* text=auto eol=lf
+*.png binary
+*.img binary
+*.xz binary

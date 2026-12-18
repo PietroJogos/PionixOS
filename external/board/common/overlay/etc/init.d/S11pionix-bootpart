@@ -1,0 +1,41 @@
+#!/bin/sh
+#
+# Pionix OS: mount the FAT32 boot partition read-only on /boot
+# (remount read-write with: mount -o remount,rw /boot)
+#
+
+. /usr/libexec/pionix/functions.sh
+
+BOOTDEV=/dev/mmcblk0p1
+
+start() {
+	mkdir -p /boot
+	if grep -q ' /boot ' /proc/mounts; then
+		return 0
+	fi
+	if [ ! -b "${BOOTDEV}" ]; then
+		pionix_log "bootpart: ${BOOTDEV} not found, /boot not mounted"
+		echo "Pionix: boot partition not found (${BOOTDEV})"
+		return 0
+	fi
+	if mount -t vfat -o ro,noatime "${BOOTDEV}" /boot; then
+		pionix_log "bootpart: ${BOOTDEV} mounted read-only on /boot"
+		echo "Pionix: boot partition mounted on /boot (read-only)"
+	else
+		pionix_log "bootpart: FAILED to mount ${BOOTDEV}"
+		echo "Pionix: FAILED to mount boot partition"
+		return 1
+	fi
+}
+
+stop() {
+	grep -q ' /boot ' /proc/mounts && umount /boot
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart | reload) stop; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

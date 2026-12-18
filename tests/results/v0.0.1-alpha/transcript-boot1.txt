@@ -1,0 +1,357 @@
+$ cat /etc/os-release; uname -a
+NAME="Pionix OS"
+ID=pionix
+VERSION="0.0.1 Alpha"
+VERSION_ID=0.0.1
+PRETTY_NAME="Pionix OS 0.0.1 Alpha"
+VARIANT="Console"
+VARIANT_ID=console
+BUILD_ID=2026-12-18T22:54:54Z
+HOME_URL="https://github.com/PietroJogos/PionixOS"
+Linux pionix 6.12.61-pionix #3 SMP PREEMPT Fri Dec 18 22:53:24 UTC 2026 aarch64 GNU/Linux
+[rc=0]
+
+$ pionix-info
+System       : Pionix OS 0.0.1 Alpha
+Build        : 2026-12-18T22:54:54Z (Buildroot 2026.02.3)
+Architecture : ARM64 (aarch64)
+Kernel       : 6.12.61-pionix
+Target HW    : Raspberry Pi 3 Model B+
+Detected HW  : Raspberry Pi 3 Model B+
+CPU cores    : 4
+Memory       : 917 MiB total, 865 MiB available
+Hostname     : pionix
+Uptime       :  00:00:21 up 0 min,  load average: 0.36, 0.08, 0.02
+Boot count   : 1
+[rc=0]
+
+$ cat /var/log/pionix/expand.log; df -m / | tail -n1
+=== expand Thu Jan  1 00:00:13 UTC 1970 uptime 13.29s ===
+disk sectors=4194304 p2 start=532480 size=1048576 free=2613248
+Disk /dev/mmcblk0: 2 GiB, 2147483648 bytes, 4194304 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0x00000000
+
+Old situation:
+
+Device         Boot  Start     End Sectors  Size Id Type
+/dev/mmcblk0p1 *      8192  532479  524288  256M  c W95 FAT32 (LBA)
+/dev/mmcblk0p2      532480 1581055 1048576  512M 83 Linux
+
+/dev/mmcblk0p2: 
+New situation:
+Disklabel type: dos
+Disk identifier: 0x00000000
+
+Device         Boot  Start     End Sectors  Size Id Type
+/dev/mmcblk0p1 *      8192  532479  524288  256M  c W95 FAT32 (LBA)
+/dev/mmcblk0p2      532480 4194303 3661824  1.7G 83 Linux
+
+The partition table has been altered.
+resize2fs 1.47.3 (8-Jul-2025)
+Filesystem at /dev/mmcblk0p2 is mounted on /; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 1
+The filesystem on /dev/mmcblk0p2 is now 457728 (4k) blocks long.
+
+/dev/root                 1743        47      1609   3% /
+[rc=0]
+
+$ cat /proc/consoles; cat /sys/class/graphics/fb0/virtual_size
+tty1                 -WU (EC  p  )    4:1
+ttyAMA0              -W- (E   p a)  204:64
+800,480
+[rc=0]
+
+$ grep -E '^N:|^H:' /proc/bus/input/devices
+N: Name="QEMU QEMU USB Keyboard"
+H: Handlers=sysrq kbd leds event0 
+[rc=0]
+
+$ rm -f /tmp/kbd-ok; kbdrate -s -d 1000 -r 2 < /dev/tty1
+old delay 250, period 33
+[rc=0]
+
+$ ls /tmp/kbd-ok
+/tmp/kbd-ok
+[rc=0]
+
+$ kbdrate -s -d 250 -r 30 < /dev/tty1
+old delay 1000, period 500
+[rc=0]
+
+$ pionix-diag
+Pionix OS diagnostics - boot #1, uptime 47.12s
+Pionix OS 0.0.1 Alpha | kernel 6.12.61-pionix | aarch64
+
+== Board ==
+model: Raspberry Pi 3 Model B+
+cpuinfo: Model		: Raspberry Pi 3 Model B+
+CHECK OK   board is Raspberry Pi 3 Model B+
+CHECK OK   64-bit ARM (aarch64) kernel
+CHECK OK   4 CPU cores online
+temperature: 25.1 C (/sys/class/thermal/thermal_zone0/temp)
+CHECK OK   SoC temperature below 80 C
+cpu0 frequency: 700 MHz
+CHECK OK   no under-voltage alarm
+
+== Memory ==
+              total        used        free      shared  buff/cache   available
+Mem:            918          27         863           0          28         876
+Swap:             0           0           0
+CHECK OK   RAM visible to Linux: 917 MiB
+
+== Storage ==
+major minor  #blocks  name
+
+   1        0       4096 ram0
+   1        1       4096 ram1
+   1        2       4096 ram2
+   1        3       4096 ram3
+   1        4       4096 ram4
+   1        5       4096 ram5
+   1        6       4096 ram6
+   1        7       4096 ram7
+   1        8       4096 ram8
+   1        9       4096 ram9
+   1       10       4096 ram10
+   1       11       4096 ram11
+   1       12       4096 ram12
+   1       13       4096 ram13
+   1       14       4096 ram14
+   1       15       4096 ram15
+ 179        0    2097152 mmcblk0
+ 179        1     262144 mmcblk0p1
+ 179        2    1830912 mmcblk0p2
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root                 1.7G     46.8M      1.6G   3% /
+/dev/mmcblk0p1          252.0M     27.2M    224.9M  11% /boot
+/dev/root / ext4 rw,relatime 0 0
+/dev/mmcblk0p1 /boot vfat ro,noatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,errors=remount-ro 0 0
+CHECK OK   root filesystem is EXT4, read-write
+CHECK OK   boot partition (FAT32) mounted on /boot
+CHECK OK   root partition expansion done
+
+== Display (HDMI) ==
+tty1                 -WU (EC  p  )    4:1
+ttyAMA0              -W- (E   p a)  204:64
+fb0: BCM2708 FB 800,480 32bpp
+CHECK OK   framebuffer /dev/fb0 present (HDMI text console)
+CHECK OK   kernel console on tty1
+
+== USB / Input ==
+Bus 001 Device 001: ID 1d6b:0002 Linux 6.12.61-pionix dwc_otg_hcd DWC OTG Controller
+Bus 001 Device 003: ID 0627:0001 QEMU QEMU USB Keyboard
+Bus 001 Device 002: ID 0409:55aa QEMU QEMU USB Hub
+N: Name="QEMU QEMU USB Keyboard"
+H: Handlers=sysrq kbd leds event0 
+CHECK OK   1 keyboard input device(s) detected
+input: event0
+input: mice
+
+== Init ==
+CHECK OK   all init scripts succeeded
+
+== Kernel log (errors/warnings) ==
+[    1.849000] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 0 config (0 80)
+[    1.849238] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 1 config (0 81)
+[    1.849494] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 2 config (0 82)
+[    1.849771] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 3 config (0 83)
+[    1.849985] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 4 config (0 84)
+[    1.850369] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 5 config (0 85)
+[    1.850592] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 6 config (0 86)
+[    1.850867] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 7 config (0 87)
+[    1.862176] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 2 config (0 82)
+[    1.862565] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 2 config (0 82)
+[    1.862701] leds-gpio leds: probe with driver leds-gpio failed with error -5
+[    2.609082] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 5 config (0 85)
+[    2.609558] bcm2835-aux-uart 3f215040.serial: error -EINVAL: unable to register 8250 port
+[    2.611095] raspberrypi-exp-gpio soc:firmware:expgpio: Failed to get GPIO 5 config (0 85)
+[    2.611857] bcm2835-aux-uart 3f215040.serial: probe with driver bcm2835-aux-uart failed with error -22
+[    2.612492] reg-fixed-voltage cam1_regulator: setup of GPIO (default) failed: -5
+[    2.615089] reg-fixed-voltage cam1_regulator: error -EIO: can't get GPIO
+[    2.615869] reg-fixed-voltage cam1_regulator: probe with driver reg-fixed-voltage failed with error -5
+[    2.927923] mmc1: Failed to initialize a non-removable card
+
+RESULT: 13 OK, 0 WARN
+[rc=0]
+
+$ cat /var/log/pionix/init.log
+=== Pionix OS init (rcS) - uptime 5.29s ===
+[5.36s] >>> S00pionix-early start
+Pionix OS: boot #1
+[6.50s] <<< S00pionix-early rc=0
+[6.57s] >>> S01seedrng start
+Saving 256 bits of creditable seed for next boot
+[6.88s] <<< S01seedrng rc=0
+[6.94s] >>> S01syslogd start
+Starting syslogd: OK
+[7.04s] <<< S01syslogd rc=0
+[7.07s] >>> S02klogd start
+Starting klogd: OK
+[7.20s] <<< S02klogd rc=0
+[7.26s] >>> S02sysctl start
+Running sysctl: OK
+[7.55s] <<< S02sysctl rc=0
+[7.62s] >>> S10mdev start
+Starting mdev: OK
+[12.29s] <<< S10mdev rc=0
+[12.36s] >>> S11modules start
+[12.54s] <<< S11modules rc=0
+[12.61s] >>> S11pionix-bootpart start
+Pionix: boot partition mounted on /boot (read-only)
+[12.95s] <<< S11pionix-bootpart rc=0
+[13.03s] >>> S12pionix-expand start
+Pionix: first boot - expanding root filesystem to fill the SD card...
+Pionix: root filesystem expanded to 1788 MiB
+[15.86s] <<< S12pionix-expand rc=0
+[15.93s] >>> S20pionix-keymap start
+[16.04s] <<< S20pionix-keymap rc=0
+[16.07s] >>> S40network start
+Starting network: OK
+[16.50s] <<< S40network rc=0
+[16.58s] >>> S98pionix-bootdiag start
+Pionix: diagnostics: 13 OK, 0 WARN (/var/log/pionix/diag-boot.txt)
+[19.55s] <<< S98pionix-bootdiag rc=0
+[19.62s] >>> S99pionix-banner start
+[19.94s] <<< S99pionix-banner rc=0
+[19.98s] rcS complete
+[rc=0]
+
+$ cat /var/log/pionix/boot.log; ls -l /var/log /var/log/pionix; free -m; ps
+[    5.61s] === Pionix OS 0.0.1 Alpha - boot #1 ===
+[    5.71s] kernel: Linux 6.12.61-pionix aarch64
+[    5.83s] cmdline: root=/dev/mmcblk0p2 rootfstype=ext4 rootwait console=ttyAMA0,115200 console=tty1 logo.nologo
+[    6.30s] board: Raspberry Pi 3 Model B+
+[    6.39s] clock: 1970-01-01 00:00:06 UTC (no RTC; approximate)
+[   12.85s] bootpart: /dev/mmcblk0p1 mounted read-only on /boot
+[   15.75s] expand: root partition grown 1048576 -> 3661824 sectors
+[   15.99s] keymap: us (kernel default)
+[   19.44s] diag: 13 OK, 0 WARN
+[   19.78s] boot complete (uptime 19.72s)
+/var/log:
+total 36
+-rw-r--r--    1 root     root         30859 Jan  1 00:00 messages
+drwxr-xr-x    2 root     root          4096 Jan  1 00:00 pionix
+
+/var/log/pionix:
+total 40
+-rw-r--r--    1 root     root           569 Jan  1 00:00 boot.log
+-rw-r--r--    1 root     root          4250 Jan  1 00:00 diag-boot.txt
+-rw-r--r--    1 root     root         18678 Jan  1 00:00 dmesg-boot.log
+-rw-r--r--    1 root     root          1084 Jan  1 00:00 expand.log
+-rw-r--r--    1 root     root          1288 Jan  1 00:00 init.log
+              total        used        free      shared  buff/cache   available
+Mem:            918          26         864           0          28         876
+Swap:             0           0           0
+PID   USER     COMMAND
+    1 root     init
+    2 root     [kthreadd]
+    3 root     [pool_workqueue_]
+    4 root     [kworker/R-kvfre]
+    5 root     [kworker/R-rcu_g]
+    6 root     [kworker/R-sync_]
+    7 root     [kworker/R-slub_]
+    8 root     [kworker/R-netns]
+    9 root     [kworker/0:0-eve]
+   10 root     [kworker/0:1-eve]
+   11 root     [kworker/0:0H-mm]
+   12 root     [kworker/u16:0]
+   13 root     [kworker/R-mm_pe]
+   14 root     [rcu_tasks_kthre]
+   15 root     [rcu_tasks_rude_]
+   16 root     [rcu_tasks_trace]
+   17 root     [ksoftirqd/0]
+   18 root     [rcu_preempt]
+   19 root     [rcu_exp_par_gp_]
+   20 root     [rcu_exp_gp_kthr]
+   21 root     [migration/0]
+   22 root     [cpuhp/0]
+   23 root     [cpuhp/1]
+   24 root     [migration/1]
+   25 root     [ksoftirqd/1]
+   26 root     [kworker/1:0-eve]
+   27 root     [kworker/1:0H-ev]
+   28 root     [cpuhp/2]
+   29 root     [migration/2]
+   30 root     [ksoftirqd/2]
+   31 root     [kworker/2:0-eve]
+   32 root     [kworker/2:0H-ev]
+   33 root     [cpuhp/3]
+   34 root     [migration/3]
+   35 root     [ksoftirqd/3]
+   36 root     [kworker/3:0-eve]
+   37 root     [kworker/3:0H-ev]
+   38 root     [kworker/u17:0-e]
+   39 root     [kworker/u18:0-e]
+   40 root     [kworker/u19:0-e]
+   41 root     [kworker/u20:0-e]
+   42 root     [kdevtmpfs]
+   43 root     [kworker/R-inet_]
+   44 root     [kauditd]
+   45 root     [khungtaskd]
+   46 root     [oom_reaper]
+   47 root     [kworker/u17:1-e]
+   48 root     [kworker/R-write]
+   49 root     [kcompactd0]
+   50 root     [kworker/R-kinte]
+   51 root     [kworker/R-kbloc]
+   52 root     [kworker/R-blkcg]
+   53 root     [kworker/u17:2-a]
+   54 root     [kworker/u17:3]
+   55 root     [watchdogd]
+   56 root     [kworker/1:1-eve]
+   57 root     [kworker/R-quota]
+   58 root     [kworker/1:1H-kb]
+   59 root     [kworker/R-rpcio]
+   60 root     [kworker/R-xprti]
+   61 root     [kworker/u18:1]
+   62 root     [kswapd0]
+   63 root     [kworker/2:1-pm]
+   64 root     [kworker/3:1-eve]
+   65 root     [kworker/R-nfsio]
+   66 root     [kworker/R-kthro]
+   67 root     [kworker/u19:1-e]
+   70 root     [hwrng]
+   71 root     [kworker/R-iscsi]
+   72 root     [kworker/R-nvme-]
+   73 root     [kworker/R-nvme-]
+   74 root     [kworker/R-nvme-]
+   75 root     [kworker/R-dwc_o]
+   76 root     [kworker/R-DWC N]
+   77 root     [kworker/R-uas]
+   78 root     [vchiq-slot/0]
+   79 root     [vchiq-recy/0]
+   80 root     [vchiq-sync/0]
+   81 root     [kworker/u21:0]
+   82 root     [kworker/u22:0]
+   83 root     [kworker/u23:0]
+   84 root     [kworker/u24:0]
+   85 root     [kworker/u25:0]
+   86 root     [kworker/u19:2]
+   87 root     [kworker/1:2-eve]
+   88 root     [kworker/2:2-eve]
+   89 root     [irq/98-mmc0]
+   90 root     [kworker/u20:1-e]
+   91 root     [kworker/3:1H-mm]
+   92 root     [kworker/2:1H-kb]
+   93 root     [kworker/0:2-eve]
+   94 root     [kworker/R-mmc_c]
+   95 root     [kworker/0:1H-mm]
+   96 root     [jbd2/mmcblk0p2-]
+   97 root     [kworker/R-ext4-]
+  100 root     [ext4lazyinit]
+  105 root     [kworker/3:2-eve]
+  163 root     /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+  175 root     /sbin/klogd -n
+  203 root     /sbin/mdev -df
+  376 root     -sh
+  377 root     -sh
+  454 root     ps
+[rc=0]
+
+$ dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kernel panic'
+0
+[rc=1]

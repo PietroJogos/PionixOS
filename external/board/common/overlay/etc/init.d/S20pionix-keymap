@@ -1,0 +1,30 @@
+#!/bin/sh
+#
+# Pionix OS: load the console keyboard layout from /etc/pionix/keyboard
+# (default "us"; change with `pionix-keymap <layout>`, e.g. br-abnt2)
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	KEYMAP=us
+	[ -r /etc/pionix/keyboard ] && . /etc/pionix/keyboard
+	if [ "${KEYMAP}" = "us" ]; then
+		pionix_log "keymap: us (kernel default)"
+		return 0
+	fi
+	if loadkeys -C /dev/tty1 "${KEYMAP}" >/dev/null 2>&1; then
+		pionix_log "keymap: ${KEYMAP} loaded"
+		echo "Pionix: keyboard layout ${KEYMAP}"
+	else
+		pionix_log "keymap: FAILED to load ${KEYMAP}"
+		echo "Pionix: could not load keyboard layout ${KEYMAP} (using us)"
+		return 1
+	fi
+}
+
+case "$1" in
+start) start ;;
+stop) ;;
+*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

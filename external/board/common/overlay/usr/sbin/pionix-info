@@ -1,0 +1,22 @@
+#!/bin/sh
+# pionix-info: show Pionix OS system identification
+. /usr/libexec/pionix/functions.sh
+
+mem_total=$(awk '/^MemTotal:/ {printf "%d MiB", $2/1024}' /proc/meminfo)
+mem_avail=$(awk '/^MemAvailable:/ {printf "%d MiB", $2/1024}' /proc/meminfo)
+revision=$(sed -n 's/^Revision[[:space:]]*:[[:space:]]*//p' /proc/cpuinfo | head -n1)
+cpus=$(grep -c '^processor' /proc/cpuinfo)
+
+cat <<EOF
+System       : ${PIONIX_NAME:-Pionix OS} ${PIONIX_VERSION} ${PIONIX_STAGE}
+Build        : ${PIONIX_BUILD_DATE} (Buildroot ${PIONIX_BUILDROOT})
+Architecture : $(pionix_arch_label) ($(uname -m))
+Kernel       : $(uname -r)
+Target HW    : ${PIONIX_TARGET_HW}
+Detected HW  : $(pionix_board_model)${revision:+ (revision ${revision})}
+CPU cores    : ${cpus}
+Memory       : ${mem_total} total, ${mem_avail} available
+Hostname     : $(hostname)
+Uptime       : $(uptime)
+Boot count   : $(pionix_bootcount)
+EOF

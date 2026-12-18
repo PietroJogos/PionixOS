@@ -1,0 +1,124 @@
+== Image: PionixOS-0.0.1-Alpha-ARM64.img
+      size: 809500672 bytes (772 MiB)
+PASS  image fits a 64 GB microSD card
+PASS  image size is a whole number of 512-byte sectors
+== Partition table
+      label: dos
+      label-id: 0x00000000
+      device: PionixOS-0.0.1-Alpha-ARM64.img
+      unit: sectors
+      sector-size: 512
+      
+      PionixOS-0.0.1-Alpha-ARM64.img1 : start=        8192, size=      524288, type=c, bootable
+      PionixOS-0.0.1-Alpha-ARM64.img2 : start=      532480, size=     1048576, type=83
+PASS  MBR (dos) partition table
+PASS  exactly 2 partitions
+PASS  p1 type 0x0C (FAT32 LBA)
+PASS  p1 marked bootable
+PASS  p2 type 0x83 (Linux)
+PASS  partitions aligned to 1 MiB
+PASS  p2 ends inside the image
+== Boot partition (FAT32)
+      DOS/MBR boot sector, code offset 0x58+2, OEM-ID "mkfs.fat", Media descriptor 0xf8, sectors/track 32, heads 16, sectors 524288 (volumes > 32 MB), FAT (32 bit), sectors/FAT 4033, serial number 0x9c1f07af, label: "PIONIXBOOT "
+PASS  boot filesystem is FAT32
+PASS  boot volume label PIONIXBOOT
+PASS  fsck.fat: boot filesystem consistent
+      368 entries
+PASS  boot file present: bootcode.bin
+PASS  boot file present: start.elf
+PASS  boot file present: fixup.dat
+PASS  boot file present: config.txt
+PASS  boot file present: cmdline.txt
+PASS  boot file present: Image
+PASS  boot file present: bcm2710-rpi-3-b-plus.dtb
+PASS  boot file present: bcm2710-rpi-3-b.dtb
+PASS  boot file present: overlays/miniuart-bt.dtbo
+PASS  config.txt: arm_64bit=1
+PASS  config.txt: kernel=Image
+PASS  config.txt: HDMI forced on
+      cmdline.txt: root=/dev/mmcblk0p2 rootfstype=ext4 rootwait console=ttyAMA0,115200 console=tty1 logo.nologo
+PASS  cmdline: root=/dev/mmcblk0p2
+PASS  cmdline: HDMI console (tty1)
+PASS  cmdline.txt is a single line
+      kernel: Linux kernel ARM64 boot executable Image, little-endian, 4K pages
+PASS  kernel Image is ARM64
+      Linux version 6.12.61-pionix (pionix@pionix-build) (aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0, GNU ld (GNU Binutils) 2.43.1) # SMP PREEMPT 
+PASS  kernel release carries -pionix
+PASS  3B+ device tree blob valid (magic)
+      dtb model = "Raspberry Pi 3 Model B+";
+== Root partition (EXT4)
+PASS  e2fsck: root filesystem clean
+      Filesystem volume name:   pionix-root
+      Filesystem features:      has_journal ext_attr resize_inode dir_index orphan_file filetype extent flex_bg metadata_csum_seed sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+      Block count:              131072
+      Block size:               4096
+PASS  root label pionix-root
+PASS  EXT4 extents enabled
+PASS  online growth supported (resize_inode/meta_bg)
+      NAME="Pionix OS"
+      ID=pionix
+      VERSION="0.0.1 Alpha"
+      VERSION_ID=0.0.1
+      PRETTY_NAME="Pionix OS 0.0.1 Alpha"
+      VARIANT="Console"
+      VARIANT_ID=console
+      BUILD_ID=2026-12-18T22:54:54Z
+      HOME_URL="https://github.com/PietroJogos/PionixOS"
+PASS  os-release identifies Pionix OS
+PASS  os-release version 0.0.1 Alpha
+PASS  hostname pionix
+PASS  inittab: terminal on tty1 (HDMI)
+PASS  inittab: terminal on ttyAMA0 (serial)
+PASS  present: /bin/busybox
+PASS  present: /sbin/init
+PASS  present: /sbin/poweroff
+PASS  present: /sbin/reboot
+PASS  present: /sbin/getty
+PASS  present: /bin/login
+PASS  present: /etc/init.d/rcS
+PASS  present: /etc/init.d/S00pionix-early
+PASS  present: /etc/init.d/S11pionix-bootpart
+PASS  present: /etc/init.d/S12pionix-expand
+PASS  present: /etc/init.d/S20pionix-keymap
+PASS  present: /etc/init.d/S98pionix-bootdiag
+PASS  present: /etc/init.d/S99pionix-banner
+PASS  present: /usr/sbin/pionix-info
+PASS  present: /usr/sbin/pionix-diag
+PASS  present: /usr/sbin/pionix-power
+PASS  present: /usr/sbin/pionix-keymap
+PASS  present: /usr/sbin/pionix-help
+PASS  present: /usr/libexec/pionix/autologin
+PASS  present: /etc/init.d/S10mdev
+PASS  present: /etc/init.d/S01syslogd
+PASS  mode 0755: /etc/init.d/rcS
+PASS  mode 0755: /etc/init.d/S12pionix-expand
+PASS  mode 0755: /etc/init.d/S99pionix-banner
+PASS  mode 0755: /usr/sbin/pionix-diag
+PASS  mode 0755: /usr/sbin/pionix-power
+PASS  mode 0755: /usr/libexec/pionix/autologin
+PASS  mode 0644: /etc/inittab
+PASS  /var/log is persistent (directory on EXT4)
+PASS  present: /sbin/resize2fs
+PASS  present: /sbin/sfdisk
+PASS  present: /usr/sbin/partx
+PASS  present: /usr/bin/loadkeys
+PASS  kernel modules installed: /lib/modules/6.12.61-pionix
+PASS  keymap br-abnt2 available
+      busybox: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, stripped
+PASS  userland is ARM aarch64 (64-bit)
+== Kernel configuration
+PASS  kernel CONFIG_LOCALVERSION="-pionix"
+PASS  kernel CONFIG_USB_DWCOTG=y
+PASS  kernel CONFIG_USB_HID=y
+PASS  kernel CONFIG_HID_GENERIC=y
+PASS  kernel CONFIG_FB_BCM2708=y
+PASS  kernel CONFIG_FRAMEBUFFER_CONSOLE=y
+PASS  kernel CONFIG_VT_CONSOLE=y
+PASS  kernel CONFIG_VFAT_FS=y
+PASS  kernel CONFIG_EXT4_FS=y
+PASS  kernel CONFIG_COMPAT=y
+PASS  kernel CONFIG_ARM64_4K_PAGES=y
+PASS  kernel CONFIG_IKCONFIG_PROC=y
+PASS  kernel CONFIG_DEVPORT disabled (no /dev/port on ARM64)
+
+SUMMARY: 88 passed, 0 failed

@@ -1,0 +1,25 @@
+PASS  test SD image prepared  [809500672 -> 2147483648 bytes (copy)]
+PASS  config.txt overlay miniuart-bt applied to the DTB (firmware emulation)
+PASS  [boot1] startup screen shown on serial console  [26.4s after power-on]
+PASS  [boot1] terminal: automatic login shell on ttyAMA0
+PASS  system identifies as Pionix OS
+PASS  kernel is *-pionix on aarch64  [6.12.61-pionix]
+PASS  pionix-info runs
+PASS  first boot expanded root FS to fill the (2 GiB) card  [root size 1743 MiB]
+PASS  HDMI framebuffer console (fb0 + tty1) active  [tty1                 -WU (EC  p  )    4:1 | ttyAMA0              -W- (E   p a)  204:64 | 800,480]
+PASS  USB keyboard detected by the kernel (input handler kbd)  [N: Name="QEMU QEMU USB Keyboard"]
+PASS  keys typed on the USB keyboard reach the tty1 (HDMI) shell  [attempt 1]
+PASS  HDMI framebuffer shows text (screendump)  [800x480, 28118 lit pixels]
+PASS  pionix-diag runs  [RESULT: 13 OK, 0 WARN]
+PASS  all init scripts succeeded (init.log)
+PASS  no kernel Oops/BUG/panic during boot 1  [0]
+PASS  reboot command restarts the system
+PASS  [boot2] startup screen shown on serial console  [24.0s after power-on]
+PASS  [boot2] terminal: automatic login shell on ttyAMA0
+PASS  boot counter persisted across reboot  [2]
+PASS  previous boot log kept (boot.log.1)
+PASS  root expansion ran exactly once  [0 1]
+PASS  shutdown of boot 1 was logged
+PASS  no kernel Oops/BUG/panic during boot 2  [0]
+PASS  poweroff command shuts the system down  [reboot: Power down]
+SUMMARY: 24 passed, 0 failed

@@ -1,0 +1,78 @@
+#!/bin/sh
+#
+# Pionix OS: one-time growth of the root partition (mmcblk0p2) and its EXT4
+# filesystem to use the whole SD card (e.g. 64 GB). Runs online, on first boot.
+# Disable by creating /etc/pionix/no-expand before the first boot.
+#
+
+. /usr/libexec/pionix/functions.sh
+
+DISK=/dev/mmcblk0
+PART="${DISK}p2"
+SYSDISK=/sys/block/mmcblk0
+SYSPART="${SYSDISK}/mmcblk0p2"
+FLAG="${PIONIX_LIB_DIR}/rootfs-expanded"
+LOG="${PIONIX_LOG_DIR}/expand.log"
+MIN_FREE_SECTORS=131072   # 64 MiB: below this there is nothing worth doing
+
+start() {
+	[ -e "${FLAG}" ] && return 0
+	if [ -e /etc/pionix/no-expand ]; then
+		pionix_log "expand: disabled by /etc/pionix/no-expand"
+		return 0
+	fi
+	if ! grep -q "root=${PART}" /proc/cmdline || [ ! -b "${PART}" ] || [ ! -d "${SYSPART}" ]; then
+		pionix_log "expand: root is not ${PART}; skipped"
+		return 0
+	fi
+	# Only grow p2 if it is the last partition
+	if [ -d "${SYSDISK}/mmcblk0p3" ]; then
+		pionix_log "expand: more than 2 partitions; skipped"
+		touch "${FLAG}"
+		return 0
+	fi
+
+	disk_size=$(cat "${SYSDISK}/size")
+	p2_start=$(cat "${SYSPART}/start")
+	p2_size=$(cat "${SYSPART}/size")
+	free=$(( disk_size - p2_start - p2_size ))
+	if [ "${free}" -lt "${MIN_FREE_SECTORS}" ]; then
+		pionix_log "expand: no unallocated space (${free} sectors); nothing to do"
+		touch "${FLAG}"
+		return 0
+	fi
+
+	echo "Pionix: first boot - expanding root filesystem to fill the SD card..."
+	{
+		echo "=== expand $(date -u) uptime $(pionix_uptime)s ==="
+		echo "disk sectors=${disk_size} p2 start=${p2_start} size=${p2_size} free=${free}"
+	} >> "${LOG}"
+
+	if ! echo ", +" | sfdisk --no-reread --no-tell-kernel -N 2 "${DISK}" >> "${LOG}" 2>&1; then
+		pionix_log "expand: sfdisk FAILED (see ${LOG})"
+		echo "Pionix: partition resize FAILED (see ${LOG})"
+		return 1
+	fi
+	if ! partx -u --nr 2 "${DISK}" >> "${LOG}" 2>&1; then
+		pionix_log "expand: partx FAILED; new size will apply after reboot"
+		echo "Pionix: kernel not updated; resize will finish after a reboot"
+		return 1
+	fi
+	if ! resize2fs "${PART}" >> "${LOG}" 2>&1; then
+		pionix_log "expand: resize2fs FAILED (see ${LOG})"
+		echo "Pionix: filesystem resize FAILED (see ${LOG})"
+		return 1
+	fi
+
+	touch "${FLAG}"
+	sync
+	new_size=$(cat "${SYSPART}/size")
+	pionix_log "expand: root partition grown ${p2_size} -> ${new_size} sectors"
+	echo "Pionix: root filesystem expanded to $(( new_size / 2048 )) MiB"
+}
+
+case "$1" in
+start) start ;;
+stop) ;;
+*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

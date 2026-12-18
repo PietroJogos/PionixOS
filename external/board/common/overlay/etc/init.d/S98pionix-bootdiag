@@ -1,0 +1,22 @@
+#!/bin/sh
+#
+# Pionix OS: save boot diagnostics
+#   /var/log/pionix/dmesg-boot.log  kernel log of this boot
+#   /var/log/pionix/diag-boot.txt   pionix-diag report of this boot
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	dmesg > "${PIONIX_LOG_DIR}/dmesg-boot.log" 2>&1
+	/usr/sbin/pionix-diag > "${PIONIX_LOG_DIR}/diag-boot.txt" 2>&1
+	summary=$(sed -n 's/^RESULT: //p' "${PIONIX_LOG_DIR}/diag-boot.txt")
+	pionix_log "diag: ${summary:-no result}"
+	echo "Pionix: diagnostics: ${summary:-unavailable} (/var/log/pionix/diag-boot.txt)"
+}
+
+case "$1" in
+start) start ;;
+stop) ;;
+*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

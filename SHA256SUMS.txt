@@ -1,0 +1,2 @@
+7842fee51a898a12b72b1b875106d810927d92a28d62848837d147f63d98d9d5  PionixOS-0.0.1-Alpha-ARM64.img
+5cf2922a7defb2ef6fc01ae9e9c02aaa3027dbe7d5e9cc75128cb4fdced81b03  PionixOS-0.0.1-Alpha-ARM64.img.xz

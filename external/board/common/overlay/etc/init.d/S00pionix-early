@@ -1,0 +1,50 @@
+#!/bin/sh
+#
+# Pionix OS: early boot bookkeeping
+#  - boot counter and per-boot log (/var/log/pionix/boot.log, 5 kept)
+#  - restore an approximate clock (the Pi 3 B+ has no RTC)
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	mkdir -p "${PIONIX_LOG_DIR}" "${PIONIX_LIB_DIR}" /run/pionix
+
+	# Rotate boot logs: boot.log -> boot.log.1 ... boot.log.4
+	for n in 3 2 1; do
+		[ -f "${PIONIX_BOOT_LOG}.$n" ] && mv -f "${PIONIX_BOOT_LOG}.$n" "${PIONIX_BOOT_LOG}.$((n + 1))"
+	done
+	[ -f "${PIONIX_BOOT_LOG}" ] && mv -f "${PIONIX_BOOT_LOG}" "${PIONIX_BOOT_LOG}.1"
+
+	count=$(( $(pionix_bootcount) + 1 ))
+	echo "${count}" > "${PIONIX_LIB_DIR}/bootcount"
+
+	# No RTC: never let the clock go backwards relative to the last shutdown
+	if [ -r "${PIONIX_LIB_DIR}/last-time" ]; then
+		saved=$(cat "${PIONIX_LIB_DIR}/last-time")
+		now=$(date +%s)
+		if [ "${saved}" -gt "${now}" ] 2>/dev/null; then
+			date -s "@${saved}" >/dev/null 2>&1
+		fi
+	fi
+
+	pionix_log "=== ${PIONIX_NAME:-Pionix OS} ${PIONIX_VERSION} ${PIONIX_STAGE} - boot #${count} ==="
+	pionix_log "kernel: $(uname -srm)"
+	pionix_log "cmdline: $(cat /proc/cmdline)"
+	pionix_log "board: $(pionix_board_model)"
+	pionix_log "clock: $(date -u '+%Y-%m-%d %H:%M:%S UTC') (no RTC; approximate)"
+	printf 'Pionix OS: boot #%s\n' "${count}"
+}
+
+stop() {
+	date +%s > "${PIONIX_LIB_DIR}/last-time" 2>/dev/null
+	pionix_log "system going down (uptime $(pionix_uptime)s)"
+	sync
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart | reload) stop; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

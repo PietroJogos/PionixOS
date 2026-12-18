@@ -1,0 +1,2 @@
+# Pionix OS: persistent system log, rotated at 256 KiB, 2 old files kept
+SYSLOGD_ARGS="-O /var/log/messages -s 256 -b 2"

@@ -1,0 +1,590 @@
+1797630834.276248754:start:download            : host-skeleton
+1797630834.286196955:end  :download            : host-skeleton
+1797630834.390219804:start:extract             : host-skeleton
+1797630834.403908405:end  :extract             : host-skeleton
+1797630834.506674642:start:patch               : host-skeleton
+1797630834.527631107:end  :patch               : host-skeleton
+1797630834.636368507:start:configure           : host-skeleton
+1797630834.670893439:end  :configure           : host-skeleton
+1797630834.774720175:start:build               : host-skeleton
+1797630834.781047504:end  :build               : host-skeleton
+1797630834.880628854:start:install-host        : host-skeleton
+1797630834.905950298:end  :install-host        : host-skeleton
+1797630835.180694451:start:download            : host-m4
+1797630836.446885150:end  :download            : host-m4
+1797630836.549678895:start:extract             : host-m4
+1797630836.709974948:end  :extract             : host-m4
+1797630836.814357673:start:patch               : host-m4
+1797630836.857527210:end  :patch               : host-m4
+1797630837.010134789:start:configure           : host-m4
+1797630868.864732204:end  :configure           : host-m4
+1797630868.970058684:start:build               : host-m4
+1797630871.549876827:end  :build               : host-m4
+1797630871.655693532:start:install-host        : host-m4
+1797630871.914947515:end  :install-host        : host-m4
+1797630872.196046390:start:download            : host-libtool
+1797630873.106475882:end  :download            : host-libtool
+1797630873.210717164:start:extract             : host-libtool
+1797630873.278693054:end  :extract             : host-libtool
+1797630873.395434045:start:patch               : host-libtool
+1797630873.430254152:end  :patch               : host-libtool
+1797630873.587874386:start:configure           : host-libtool
+1797630878.615469855:end  :configure           : host-libtool
+1797630878.719505028:start:build               : host-libtool
+1797630880.320912513:end  :build               : host-libtool
+1797630880.427959812:start:install-host        : host-libtool
+1797630880.930287612:end  :install-host        : host-libtool
+1797630881.214263419:start:download            : host-autoconf
+1797630882.377269498:end  :download            : host-autoconf
+1797630882.480898306:start:extract             : host-autoconf
+1797630882.556522199:end  :extract             : host-autoconf
+1797630882.660715061:start:patch               : host-autoconf
+1797630882.702395738:end  :patch               : host-autoconf
+1797630882.856045707:start:configure           : host-autoconf
+1797630884.367152326:end  :configure           : host-autoconf
+1797630884.477055481:start:build               : host-autoconf
+1797630884.660753563:end  :build               : host-autoconf
+1797630884.765004510:start:install-host        : host-autoconf
+1797630884.890767920:end  :install-host        : host-autoconf
+1797630885.183586216:start:download            : host-autoconf-archive
+1797630886.166797857:end  :download            : host-autoconf-archive
+1797630886.273891110:start:extract             : host-autoconf-archive
+1797630886.358281251:end  :extract             : host-autoconf-archive
+1797630886.462641694:start:patch               : host-autoconf-archive
+1797630886.497685263:end  :patch               : host-autoconf-archive
+1797630886.650423468:start:configure           : host-autoconf-archive
+1797630888.212237285:end  :configure           : host-autoconf-archive
+1797630888.316412164:start:build               : host-autoconf-archive
+1797630888.339936735:end  :build               : host-autoconf-archive
+1797630888.442050818:start:install-host        : host-autoconf-archive
+1797630888.601703806:end  :install-host        : host-autoconf-archive
+1797630888.910383004:start:download            : host-automake
+1797630889.824264163:end  :download            : host-automake
+1797630889.927054595:start:extract             : host-automake
+1797630890.058481265:end  :extract             : host-automake
+1797630890.162057570:start:patch               : host-automake
+1797630890.210888323:end  :patch               : host-automake
+1797630890.365519006:start:configure           : host-automake
+1797630891.960332397:end  :configure           : host-automake
+1797630892.072052706:start:build               : host-automake
+1797630892.253552085:end  :build               : host-automake
+1797630892.364374642:start:install-host        : host-automake
+1797630892.561025153:end  :install-host        : host-automake
+1797630892.899353525:start:download            : host-gettext-tiny
+1797630895.027049466:end  :download            : host-gettext-tiny
+1797630895.136540539:start:extract             : host-gettext-tiny
+1797630895.870363514:end  :extract             : host-gettext-tiny
+1797630895.973446364:start:patch               : host-gettext-tiny
+1797630896.058698305:end  :patch               : host-gettext-tiny
+1797630896.164966366:start:configure           : host-gettext-tiny
+1797630896.198751822:end  :configure           : host-gettext-tiny
+1797630896.351229316:start:build               : host-gettext-tiny
+1797630896.555310138:end  :build               : host-gettext-tiny
+1797630896.718488708:start:install-host        : host-gettext-tiny
+1797630896.905552865:end  :install-host        : host-gettext-tiny
+1797630897.249641776:start:download            : host-gettext
+1797630897.260022703:end  :download            : host-gettext
+1797630897.363361363:start:extract             : host-gettext
+1797630897.377420973:end  :extract             : host-gettext
+1797630897.479221128:start:patch               : host-gettext
+1797630897.499806848:end  :patch               : host-gettext
+1797630897.604603880:start:configure           : host-gettext
+1797630897.638882723:end  :configure           : host-gettext
+1797630897.747490647:start:build               : host-gettext
+1797630897.754648830:end  :build               : host-gettext
+1797630897.864459980:start:install-host        : host-gettext
+1797630897.873846869:end  :install-host        : host-gettext
+1797630898.206970477:start:download            : host-pkgconf
+1797630900.404234264:end  :download            : host-pkgconf
+1797630900.511658537:start:extract             : host-pkgconf
+1797630900.546963602:end  :extract             : host-pkgconf
+1797630900.656887371:start:patch               : host-pkgconf
+1797630900.713711771:end  :patch               : host-pkgconf
+1797630900.879722217:start:configure           : host-pkgconf
+1797630903.606140115:end  :configure           : host-pkgconf
+1797630903.719023008:start:build               : host-pkgconf
+1797630904.416124694:end  :build               : host-pkgconf
+1797630904.538794120:start:install-host        : host-pkgconf
+1797630904.700405547:end  :install-host        : host-pkgconf
+1797630905.048897710:start:download            : host-libzlib
+1797630906.665227676:end  :download            : host-libzlib
+1797630906.771164305:start:extract             : host-libzlib
+1797630906.828303267:end  :extract             : host-libzlib
+1797630906.937150429:start:patch               : host-libzlib
+1797630906.961687502:end  :patch               : host-libzlib
+1797630907.119253585:start:configure           : host-libzlib
+1797630907.599814134:end  :configure           : host-libzlib
+1797630907.710719068:start:build               : host-libzlib
+1797630911.904768616:end  :build               : host-libzlib
+1797630912.043260269:start:install-host        : host-libzlib
+1797630912.117572225:end  :install-host        : host-libzlib
+1797630912.470928343:start:download            : host-zlib
+1797630912.482790123:end  :download            : host-zlib
+1797630912.595976152:start:extract             : host-zlib
+1797630912.611994853:end  :extract             : host-zlib
+1797630912.725899060:start:patch               : host-zlib
+1797630912.749611300:end  :patch               : host-zlib
+1797630912.861232230:start:configure           : host-zlib
+1797630912.899741198:end  :configure           : host-zlib
+1797630913.014680320:start:build               : host-zlib
+1797630913.022121421:end  :build               : host-zlib
+1797630913.136988841:start:install-host        : host-zlib
+1797630913.146668634:end  :install-host        : host-zlib
+1797630913.506940619:start:download            : host-util-linux
+1797630913.870558473:end  :download            : host-util-linux
+1797630913.983925621:start:extract             : host-util-linux
+1797630914.466961051:end  :extract             : host-util-linux
+1797630914.579803304:start:patch               : host-util-linux
+1797630914.667612703:end  :patch               : host-util-linux
+1797630914.881945076:start:configure           : host-util-linux
+1797630936.516799398:end  :configure           : host-util-linux
+1797630936.652913975:start:build               : host-util-linux
+1797630951.608665852:end  :build               : host-util-linux
+1797630951.720156754:start:install-host        : host-util-linux
+1797630952.290347357:end  :install-host        : host-util-linux
+1797630953.154713982:start:download            : host-e2fsprogs
+1797630953.389847094:end  :download            : host-e2fsprogs
+1797630953.510915050:start:extract             : host-e2fsprogs
+1797630953.882560955:end  :extract             : host-e2fsprogs
+1797630954.014081328:start:patch               : host-e2fsprogs
+1797630954.087045091:end  :patch               : host-e2fsprogs
+1797630954.313723943:start:configure           : host-e2fsprogs
+1797630966.105278812:end  :configure           : host-e2fsprogs
+1797630966.216863886:start:build               : host-e2fsprogs
+1797630975.798542569:end  :build               : host-e2fsprogs
+1797630975.912403889:start:install-host        : host-e2fsprogs
+1797630977.495147833:end  :install-host        : host-e2fsprogs
+1797630978.465781380:start:download            : host-attr
+1797630982.801504280:end  :download            : host-attr
+1797630982.907448925:start:extract             : host-attr
+1797630982.945818224:end  :extract             : host-attr
+1797630983.071778258:start:patch               : host-attr
+1797630983.126706019:end  :patch               : host-attr
+1797630983.331874128:start:configure           : host-attr
+1797630990.333701459:end  :configure           : host-attr
+1797630990.456336303:start:build               : host-attr
+1797630991.062225967:end  :build               : host-attr
+1797630991.172123292:start:install-host        : host-attr
+1797630991.319195324:end  :install-host        : host-attr
+1797630992.362962248:start:download            : host-acl
+1797630996.307842887:end  :download            : host-acl
+1797630996.443696917:start:extract             : host-acl
+1797630996.492585529:end  :extract             : host-acl
+1797630996.615371547:start:patch               : host-acl
+1797630996.669126327:end  :patch               : host-acl
+1797630996.845421386:start:configure           : host-acl
+1797630999.896463093:end  :configure           : host-acl
+1797631000.047420345:start:build               : host-acl
+1797631001.300383861:end  :build               : host-acl
+1797631001.455261216:start:install-host        : host-acl
+1797631001.728578317:end  :install-host        : host-acl
+1797631002.848084115:start:download            : host-fakeroot
+1797631002.982373126:end  :download            : host-fakeroot
+1797631003.096335578:start:extract             : host-fakeroot
+1797631003.136560548:end  :extract             : host-fakeroot
+1797631003.250548974:start:patch               : host-fakeroot
+1797631003.299415931:end  :patch               : host-fakeroot
+1797631003.475970291:start:configure           : host-fakeroot
+1797631010.416381127:end  :configure           : host-fakeroot
+1797631010.528541157:start:build               : host-fakeroot
+1797631011.178722439:end  :build               : host-fakeroot
+1797631011.286595245:start:install-host        : host-fakeroot
+1797631011.625014652:end  :install-host        : host-fakeroot
+1797631012.728778752:start:download            : host-makedevs
+1797631012.739994064:end  :download            : host-makedevs
+1797631012.864761984:start:extract             : host-makedevs
+1797631012.883948212:end  :extract             : host-makedevs
+1797631013.015585010:start:patch               : host-makedevs
+1797631013.039949412:end  :patch               : host-makedevs
+1797631013.156982723:start:configure           : host-makedevs
+1797631013.197805944:end  :configure           : host-makedevs
+1797631013.315522608:start:build               : host-makedevs
+1797631013.488223118:end  :build               : host-makedevs
+1797631013.604811460:start:install-host        : host-makedevs
+1797631013.619381427:end  :install-host        : host-makedevs
+1797631014.682850705:start:download            : skeleton-init-common
+1797631014.695729827:end  :download            : skeleton-init-common
+1797631014.821956100:start:extract             : skeleton-init-common
+1797631014.837348823:end  :extract             : skeleton-init-common
+1797631014.947449116:start:patch               : skeleton-init-common
+1797631014.970850330:end  :patch               : skeleton-init-common
+1797631015.119646467:start:configure           : skeleton-init-common
+1797631015.160430729:end  :configure           : skeleton-init-common
+1797631015.271765570:start:build               : skeleton-init-common
+1797631015.278833060:end  :build               : skeleton-init-common
+1797631015.399470489:start:install-staging     : skeleton-init-common
+1797631015.501761805:end  :install-staging     : skeleton-init-common
+1797631015.616666437:start:install-target      : skeleton-init-common
+1797631015.719825978:end  :install-target      : skeleton-init-common
+1797631016.073357119:start:download            : skeleton-init-sysv
+1797631016.085263005:end  :download            : skeleton-init-sysv
+1797631016.194733099:start:extract             : skeleton-init-sysv
+1797631016.210847106:end  :extract             : skeleton-init-sysv
+1797631016.323403074:start:patch               : skeleton-init-sysv
+1797631016.346258988:end  :patch               : skeleton-init-sysv
+1797631016.467275297:start:configure           : skeleton-init-sysv
+1797631016.510726416:end  :configure           : skeleton-init-sysv
+1797631016.622868962:start:build               : skeleton-init-sysv
+1797631016.629364460:end  :build               : skeleton-init-sysv
+1797631016.753251413:start:install-target      : skeleton-init-sysv
+1797631016.815738242:end  :install-target      : skeleton-init-sysv
+1797631017.177371392:start:download            : skeleton
+1797631017.189352098:end  :download            : skeleton
+1797631017.312445624:start:extract             : skeleton
+1797631017.328110029:end  :extract             : skeleton
+1797631017.444571777:start:patch               : skeleton
+1797631017.466662935:end  :patch               : skeleton
+1797631017.606994481:start:configure           : skeleton
+1797631017.647408537:end  :configure           : skeleton
+1797631017.784889843:start:build               : skeleton
+1797631017.792233525:end  :build               : skeleton
+1797631017.902421632:start:install-target      : skeleton
+1797631017.914804608:end  :install-target      : skeleton
+1797631018.239209180:start:download            : toolchain-external-bootlin
+1797631026.852512132:end  :download            : toolchain-external-bootlin
+1797631026.984778499:start:extract             : toolchain-external-bootlin
+1797631031.054277604:end  :extract             : toolchain-external-bootlin
+1797631031.185551881:start:patch               : toolchain-external-bootlin
+1797631031.208402704:end  :patch               : toolchain-external-bootlin
+1797631031.325803722:start:configure           : toolchain-external-bootlin
+1797631031.592568178:end  :configure           : toolchain-external-bootlin
+1797631031.705884774:start:build               : toolchain-external-bootlin
+1797631031.828136230:end  :build               : toolchain-external-bootlin
+1797631031.955666100:start:install-staging     : toolchain-external-bootlin
+1797631032.943792825:end  :install-staging     : toolchain-external-bootlin
+1797631033.072247585:start:install-target      : toolchain-external-bootlin
+1797631033.597495812:end  :install-target      : toolchain-external-bootlin
+1797631034.011378223:start:download            : toolchain-external
+1797631034.022954222:end  :download            : toolchain-external
+1797631034.155970913:start:extract             : toolchain-external
+1797631034.169588524:end  :extract             : toolchain-external
+1797631034.291914270:start:patch               : toolchain-external
+1797631034.314787114:end  :patch               : toolchain-external
+1797631034.433840639:start:configure           : toolchain-external
+1797631034.504324246:end  :configure           : toolchain-external
+1797631034.620188620:start:build               : toolchain-external
+1797631034.627490671:end  :build               : toolchain-external
+1797631034.742703482:start:install-target      : toolchain-external
+1797631034.753413298:end  :install-target      : toolchain-external
+1797631035.098068476:start:download            : toolchain
+1797631035.111520893:end  :download            : toolchain
+1797631035.220374666:start:extract             : toolchain
+1797631035.236193399:end  :extract             : toolchain
+1797631035.354966226:start:patch               : toolchain
+1797631035.377612633:end  :patch               : toolchain
+1797631035.492818652:start:configure           : toolchain
+1797631035.561374539:end  :configure           : toolchain
+1797631035.671455238:start:build               : toolchain
+1797631035.677983749:end  :build               : toolchain
+1797631035.802780928:start:install-staging     : toolchain
+1797631035.860393675:end  :install-staging     : toolchain
+1797631035.967953716:start:install-target      : toolchain
+1797631035.983272550:end  :install-target      : toolchain
+1797631036.335964796:start:download            : util-linux
+1797631036.377612723:end  :download            : util-linux
+1797631036.490589315:start:extract             : util-linux
+1797631037.044017207:end  :extract             : util-linux
+1797631037.169252227:start:patch               : util-linux
+1797631037.237772765:end  :patch               : util-linux
+1797631037.452155889:start:configure           : util-linux
+1797631063.499623181:end  :configure           : util-linux
+1797631063.619217585:start:build               : util-linux
+1797631084.026168396:end  :build               : util-linux
+1797631084.143085815:start:install-staging     : util-linux
+1797631084.720845390:end  :install-staging     : util-linux
+1797631084.849301173:start:install-target      : util-linux
+1797631085.348056853:end  :install-target      : util-linux
+1797631086.061313633:start:download            : e2fsprogs
+1797631086.101831438:end  :download            : e2fsprogs
+1797631086.223173467:start:extract             : e2fsprogs
+1797631086.614711354:end  :extract             : e2fsprogs
+1797631086.757340975:start:patch               : e2fsprogs
+1797631086.828937172:end  :patch               : e2fsprogs
+1797631087.086689814:start:configure           : e2fsprogs
+1797631103.881868588:end  :configure           : e2fsprogs
+1797631103.999233364:start:build               : e2fsprogs
+1797631116.466542527:end  :build               : e2fsprogs
+1797631116.589718461:start:install-staging     : e2fsprogs
+1797631117.087814559:end  :install-staging     : e2fsprogs
+1797631117.217316825:start:install-target      : e2fsprogs
+1797631118.004253241:end  :install-target      : e2fsprogs
+1797631118.561905966:start:download            : xz
+1797631119.147468356:end  :download            : xz
+1797631119.270051606:start:extract             : xz
+1797631119.644920842:end  :extract             : xz
+1797631119.763871160:start:patch               : xz
+1797631119.807754465:end  :patch               : xz
+1797631120.031105886:start:configure           : xz
+1797631134.150661442:end  :configure           : xz
+1797631134.271501812:start:build               : xz
+1797631138.268287133:end  :build               : xz
+1797631138.389578037:start:install-staging     : xz
+1797631138.857684270:end  :install-staging     : xz
+1797631138.978990985:start:install-target      : xz
+1797631139.388212700:end  :install-target      : xz
+1797631139.878840774:start:download            : kmod
+1797631140.029311300:end  :download            : kmod
+1797631140.155385080:start:extract             : kmod
+1797631140.293580846:end  :extract             : kmod
+1797631140.413019891:start:patch               : kmod
+1797631140.483482570:end  :patch               : kmod
+1797631140.665378104:start:configure           : kmod
+1797631147.169168221:end  :configure           : kmod
+1797631147.291760418:start:build               : kmod
+1797631148.734334969:end  :build               : kmod
+1797631148.860984571:start:install-staging     : kmod
+1797631149.110335436:end  :install-staging     : kmod
+1797631149.255642889:start:install-target      : kmod
+1797631149.457193611:end  :install-target      : kmod
+1797631149.824345246:start:download            : busybox
+1797631153.213467459:end  :download            : busybox
+1797631153.342015799:start:extract             : busybox
+1797631153.855775024:end  :extract             : busybox
+1797631153.975927079:start:patch               : busybox
+1797631154.117223930:end  :patch               : busybox
+1797631161.921523817:start:configure           : busybox
+1797631162.001467131:end  :configure           : busybox
+1797631162.115941231:start:build               : busybox
+1797631175.431232253:end  :build               : busybox
+1797631175.553272620:start:install-target      : busybox
+1797631180.771626204:end  :install-target      : busybox
+1797631181.160145276:start:download            : host-dosfstools
+1797631181.710118437:end  :download            : host-dosfstools
+1797631181.822077800:start:extract             : host-dosfstools
+1797631181.851669377:end  :extract             : host-dosfstools
+1797631181.969557218:start:patch               : host-dosfstools
+1797631182.008064310:end  :patch               : host-dosfstools
+1797631182.183487858:start:configure           : host-dosfstools
+1797631184.965108011:end  :configure           : host-dosfstools
+1797631185.079927655:start:build               : host-dosfstools
+1797631185.716390104:end  :build               : host-dosfstools
+1797631185.834962657:start:install-host        : host-dosfstools
+1797631185.983930339:end  :install-host        : host-dosfstools
+1797631187.097628591:start:download            : host-libconfuse
+1797631187.977249441:end  :download            : host-libconfuse
+1797631188.088787033:start:extract             : host-libconfuse
+1797631188.141624933:end  :extract             : host-libconfuse
+1797631188.254446510:start:patch               : host-libconfuse
+1797631188.311501835:end  :patch               : host-libconfuse
+1797631188.481505403:start:configure           : host-libconfuse
+1797631192.540120379:end  :configure           : host-libconfuse
+1797631192.650679002:start:build               : host-libconfuse
+1797631193.478676874:end  :build               : host-libconfuse
+1797631193.592824594:start:install-host        : host-libconfuse
+1797631193.730366283:end  :install-host        : host-libconfuse
+1797631194.825255090:start:download            : host-genimage
+1797631195.382396040:end  :download            : host-genimage
+1797631195.496298396:start:extract             : host-genimage
+1797631195.536135594:end  :extract             : host-genimage
+1797631195.644677035:start:patch               : host-genimage
+1797631195.692666596:end  :patch               : host-genimage
+1797631195.856790774:start:configure           : host-genimage
+1797631199.353624027:end  :configure           : host-genimage
+1797631199.471721765:start:build               : host-genimage
+1797631200.003320046:end  :build               : host-genimage
+1797631200.114525897:start:install-host        : host-genimage
+1797631200.181595941:end  :install-host        : host-genimage
+1797631201.311295405:start:download            : ifupdown-scripts
+1797631201.322424757:end  :download            : ifupdown-scripts
+1797631201.432659668:start:extract             : ifupdown-scripts
+1797631201.446357298:end  :extract             : ifupdown-scripts
+1797631201.558401034:start:patch               : ifupdown-scripts
+1797631201.580791377:end  :patch               : ifupdown-scripts
+1797631201.692692642:start:configure           : ifupdown-scripts
+1797631201.766656556:end  :configure           : ifupdown-scripts
+1797631201.879974955:start:build               : ifupdown-scripts
+1797631201.886892282:end  :build               : ifupdown-scripts
+1797631201.995384051:start:install-target      : ifupdown-scripts
+1797631202.069220288:end  :install-target      : ifupdown-scripts
+1797631202.420893827:start:download            : initscripts
+1797631202.432275458:end  :download            : initscripts
+1797631202.543990092:start:extract             : initscripts
+1797631202.559843866:end  :extract             : initscripts
+1797631202.673220492:start:patch               : initscripts
+1797631202.697026156:end  :patch               : initscripts
+1797631202.823844834:start:configure           : initscripts
+1797631202.903999914:end  :configure           : initscripts
+1797631203.016484032:start:build               : initscripts
+1797631203.023462402:end  :build               : initscripts
+1797631203.135063378:start:install-target      : initscripts
+1797631203.154344499:end  :install-target      : initscripts
+1797631203.505128919:start:download            : kbd
+1797631206.054520139:end  :download            : kbd
+1797631206.184125184:start:extract             : kbd
+1797631206.338204739:end  :extract             : kbd
+1797631206.454765535:start:patch               : kbd
+1797631206.517813274:end  :patch               : kbd
+1797631206.680240724:start:configure           : kbd
+1797631214.057981784:end  :configure           : kbd
+1797631214.172138576:start:build               : kbd
+1797631217.057283459:end  :build               : kbd
+1797631217.168187135:start:install-target      : kbd
+1797631217.654600108:end  :install-target      : kbd
+1797631218.144914850:start:download            : host-xz
+1797631218.180512173:end  :download            : host-xz
+1797631218.293051637:start:extract             : host-xz
+1797631218.630793779:end  :extract             : host-xz
+1797631218.754155564:start:patch               : host-xz
+1797631218.803778239:end  :patch               : host-xz
+1797631218.975445096:start:configure           : host-xz
+1797631227.199226645:end  :configure           : host-xz
+1797631227.339511086:start:build               : host-xz
+1797631231.278713761:end  :build               : host-xz
+1797631231.391775305:start:install-host        : host-xz
+1797631233.835997951:end  :install-host        : host-xz
+1797631234.966444741:start:download            : host-kmod
+1797631235.001539838:end  :download            : host-kmod
+1797631235.112701693:start:extract             : host-kmod
+1797631235.241513828:end  :extract             : host-kmod
+1797631235.354953168:start:patch               : host-kmod
+1797631235.422542934:end  :patch               : host-kmod
+1797631235.586355055:start:configure           : host-kmod
+1797631241.364637290:end  :configure           : host-kmod
+1797631241.479949155:start:build               : host-kmod
+1797631242.829593502:end  :build               : host-kmod
+1797631242.959807483:start:install-host        : host-kmod
+1797631243.175212113:end  :install-host        : host-kmod
+1797631244.378248795:start:download            : host-mtools
+1797631245.599358818:end  :download            : host-mtools
+1797631245.731551938:start:download            : host-lzip
+1797631250.257817762:end  :download            : host-lzip
+1797631250.375883289:start:extract             : host-lzip
+1797631250.399425070:end  :extract             : host-lzip
+1797631250.517806166:start:patch               : host-lzip
+1797631250.542428823:end  :patch               : host-lzip
+1797631250.717164526:start:configure           : host-lzip
+1797631250.864281240:end  :configure           : host-lzip
+1797631250.985216891:start:build               : host-lzip
+1797631252.262539096:end  :build               : host-lzip
+1797631252.383432565:start:install-host        : host-lzip
+1797631252.406573711:end  :install-host        : host-lzip
+1797631253.651319170:start:extract             : host-mtools
+1797631253.707272229:end  :extract             : host-mtools
+1797631253.828935019:start:patch               : host-mtools
+1797631253.868117076:end  :patch               : host-mtools
+1797631254.039222334:start:configure           : host-mtools
+1797631261.831408197:end  :configure           : host-mtools
+1797631261.965176391:start:build               : host-mtools
+1797631271.195622612:end  :build               : host-mtools
+1797631271.325354009:start:install-host        : host-mtools
+1797631271.589699211:end  :install-host        : host-mtools
+1797631272.874957194:start:download            : host-patchelf
+1797631273.454190394:end  :download            : host-patchelf
+1797631273.581108297:start:extract             : host-patchelf
+1797631273.633438922:end  :extract             : host-patchelf
+1797631273.771873998:start:patch               : host-patchelf
+1797631273.820653632:end  :patch               : host-patchelf
+1797631274.013800756:start:configure           : host-patchelf
+1797631275.702839233:end  :configure           : host-patchelf
+1797631275.833541638:start:build               : host-patchelf
+1797631279.842919963:end  :build               : host-patchelf
+1797631279.968540870:start:install-host        : host-patchelf
+1797631280.050612095:end  :install-host        : host-patchelf
+1797631281.293459263:start:download            : rpi-firmware
+1797631291.009159379:end  :download            : rpi-firmware
+1797631291.133824457:start:extract             : rpi-firmware
+1797631293.148367787:end  :extract             : rpi-firmware
+1797631293.255872154:start:patch               : rpi-firmware
+1797631293.359735785:end  :patch               : rpi-firmware
+1797631293.470653387:start:configure           : rpi-firmware
+1797631293.554456300:end  :configure           : rpi-firmware
+1797631293.665471595:start:build               : rpi-firmware
+1797631293.672271423:end  :build               : rpi-firmware
+1797631293.782557797:start:install-target      : rpi-firmware
+1797631293.793363187:end  :install-target      : rpi-firmware
+1797631293.910018058:start:install-image       : rpi-firmware
+1797631295.364475817:end  :install-image       : rpi-firmware
+1797631295.722837401:start:download            : urandom-scripts
+1797631295.734067571:end  :download            : urandom-scripts
+1797631295.848198954:start:extract             : urandom-scripts
+1797631295.865101166:end  :extract             : urandom-scripts
+1797631295.979912521:start:patch               : urandom-scripts
+1797631296.000649450:end  :patch               : urandom-scripts
+1797631296.116404300:start:configure           : urandom-scripts
+1797631296.197698345:end  :configure           : urandom-scripts
+1797631296.313317551:start:build               : urandom-scripts
+1797631296.321090825:end  :build               : urandom-scripts
+1797631296.434410770:start:install-target      : urandom-scripts
+1797631296.449924966:end  :install-target      : urandom-scripts
+1797631296.803489386:start:download            : host-bison
+1797631298.196692303:end  :download            : host-bison
+1797631298.326307438:start:extract             : host-bison
+1797631298.532937056:end  :extract             : host-bison
+1797631298.668104320:start:patch               : host-bison
+1797631298.716153296:end  :patch               : host-bison
+1797631298.927222788:start:configure           : host-bison
+1797631322.930156221:end  :configure           : host-bison
+1797631323.047703265:start:build               : host-bison
+1797631338.174116154:end  :build               : host-bison
+1797631338.291467123:start:install-host        : host-bison
+1797631338.873709109:end  :install-host        : host-bison
+1797631340.052073132:start:download            : host-flex
+1797631341.227591290:end  :download            : host-flex
+1797631341.338388126:start:extract             : host-flex
+1797631341.388353207:end  :extract             : host-flex
+1797631341.500659577:start:patch               : host-flex
+1797631341.564166701:end  :patch               : host-flex
+1797631341.792691438:start:configure           : host-flex
+1797631351.696201513:end  :configure           : host-flex
+1797631351.807732020:start:build               : host-flex
+1797631354.164351022:end  :build               : host-flex
+1797631354.274181588:start:install-host        : host-flex
+1797631354.433900365:end  :install-host        : host-flex
+1797631355.614128804:start:download            : host-libopenssl
+1797631356.980231905:end  :download            : host-libopenssl
+1797631357.093196468:start:extract             : host-libopenssl
+1797631357.994327463:end  :extract             : host-libopenssl
+1797631358.104099150:start:patch               : host-libopenssl
+1797631358.168275036:end  :patch               : host-libopenssl
+1797631358.332757042:start:configure           : host-libopenssl
+1797631364.301161866:end  :configure           : host-libopenssl
+1797631364.413402893:start:build               : host-libopenssl
+1797631407.994106291:end  :build               : host-libopenssl
+1797631408.103379460:start:install-host        : host-libopenssl
+1797631411.294565206:end  :install-host        : host-libopenssl
+1797631412.463435481:start:download            : host-openssl
+1797631412.474215195:end  :download            : host-openssl
+1797631412.582267282:start:extract             : host-openssl
+1797631412.596395129:end  :extract             : host-openssl
+1797631412.702243278:start:patch               : host-openssl
+1797631412.723117276:end  :patch               : host-openssl
+1797631412.834398045:start:configure           : host-openssl
+1797631412.915403479:end  :configure           : host-openssl
+1797631413.022241955:start:build               : host-openssl
+1797631413.029028167:end  :build               : host-openssl
+1797631413.135981015:start:install-host        : host-openssl
+1797631413.144665683:end  :install-host        : host-openssl
+1797631414.330635896:start:download            : linux
+1797631449.223033358:end  :download            : linux
+1797631449.333823561:start:extract             : linux
+1797631458.770043161:end  :extract             : linux
+1797631458.890772444:start:patch               : linux
+1797631460.612492233:end  :patch               : linux
+1797631469.301663858:start:configure           : linux
+1797631469.384501438:end  :configure           : linux
+1797631469.496097100:start:build               : linux
+1797632630.086087911:end  :build               : linux
+1797632630.303288424:start:install-target      : linux
+1797632682.381165539:end  :install-target      : linux
+1797632682.489742990:start:install-image       : linux
+1797632682.541621196:end  :install-image       : linux
+1797632846.502420038:start:build               : linux
+1797632879.820862767:end  :build               : linux
+1797632879.957791638:start:install-target      : linux
+1797632939.258135964:end  :install-target      : linux
+1797632939.386564439:start:install-image       : linux
+1797632939.424773862:end  :install-image       : linux
+1797633929.423848039:start:build               : linux
+1797633948.983607521:end  :build               : linux
+1797633949.118594407:start:install-target      : linux
+1797634008.731118481:end  :install-target      : linux
+1797634008.867523181:start:install-image       : linux
+1797634008.923494802:end  :install-image       : linux
+1797634385.546333997:start:configure           : linux
+1797634385.939141110:end  :configure           : linux
+1797634386.075619865:start:build               : linux
+1797634420.303119721:end  :build               : linux
+1797634420.441893441:start:install-target      : linux
+1797634480.728815416:end  :install-target      : linux
+1797634480.876546496:start:install-image       : linux
+1797634480.921954595:end  :install-image       : linux

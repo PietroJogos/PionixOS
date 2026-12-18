@@ -1,0 +1,33 @@
+#!/bin/sh
+# pionix-power: safe shutdown / reboot for Pionix OS
+# Usage: pionix-power off|reboot     (also: pionix-shutdown, pionix-reboot,
+#        desligar, reiniciar, poweroff, reboot)
+# Note: the Raspberry Pi 3 B+ cannot cut its own power. After "off" the system
+# halts; wait for the green ACT LED to stop blinking, then unplug the power.
+
+. /usr/libexec/pionix/functions.sh
+
+action="$1"
+case "$(basename "$0")" in
+pionix-shutdown | desligar) action=off ;;
+pionix-reboot | reiniciar) action=reboot ;;
+esac
+
+case "${action}" in
+off | poweroff | shutdown | halt)
+	pionix_log "power: shutdown requested by user (uptime $(pionix_uptime)s)"
+	echo "Pionix OS: shutting down... (wait for the green LED to stop, then unplug)"
+	sync
+	exec /sbin/poweroff
+	;;
+reboot | restart)
+	pionix_log "power: reboot requested by user (uptime $(pionix_uptime)s)"
+	echo "Pionix OS: rebooting..."
+	sync
+	exec /sbin/reboot
+	;;
+*)
+	echo "Usage: pionix-power off|reboot"
+	exit 1
+	;;
+esac
