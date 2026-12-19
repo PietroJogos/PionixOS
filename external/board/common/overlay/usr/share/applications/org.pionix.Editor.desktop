@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Editor de texto
+Name[en]=Text Editor
+Comment=Edite arquivos de texto simples
+Comment[en]=Edit plain text files
+Exec=pionix-editor %F
+Icon=pionix-editor
+Categories=Pionix;Utility;TextEditor;
+X-Pionix-Order=13
+X-Pionix-Favorite=true
+X-Pionix-Desktop=false
+Keywords=texto;editor;notas;bloco de notas;text;notes;notepad;
+MimeType=text/plain;

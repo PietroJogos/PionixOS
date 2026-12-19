@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Configurações
+Name[en]=Settings
+Comment=Sistema, tela, rede, aparência e mais
+Comment[en]=System, display, network, appearance and more
+Exec=pionix-settings
+Icon=pionix-settings
+Categories=Pionix;Settings;
+X-Pionix-Order=12
+X-Pionix-Favorite=true
+X-Pionix-Desktop=true
+Keywords=configurações;ajustes;painel de controle;settings;control panel;preferences;

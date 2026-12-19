@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pionix Desktop fallback menu (used only if ~/.config/labwc is missing) -->
+<openbox_menu>
+  <menu id="root-menu" label="Pionix">
+    <item label="Terminal"><action name="Execute" command="foot" /></item>
+    <item label="Configurações"><action name="Execute" command="pionix-settings" /></item>
+    <item label="Sair da sessão"><action name="Exit" /></item>
+  </menu>
+</openbox_menu>

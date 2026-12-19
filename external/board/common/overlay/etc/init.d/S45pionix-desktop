@@ -1,0 +1,21 @@
+#!/bin/sh
+#
+# Pionix OS: runtime directory for the desktop user (XDG_RUNTIME_DIR)
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	uid=$(id -u pionix 2>/dev/null) || return 0
+	d="/run/user/${uid}"
+	mkdir -p "${d}"
+	chown pionix:pionix "${d}"
+	chmod 0700 "${d}"
+	pionix_log "desktop: runtime dir ${d} ready"
+}
+
+case "$1" in
+start) start ;;
+stop) ;;
+*) echo "Usage: $0 {start|stop}"; exit 1 ;;
+esac

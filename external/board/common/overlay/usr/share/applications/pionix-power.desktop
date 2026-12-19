@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Desligar ou reiniciar
+Name[en]=Shut down or restart
+Comment=Desligar, reiniciar ou sair da sessão
+Comment[en]=Shut down, restart or log out
+Exec=pionix-shell --power
+Icon=pionix-power
+Categories=Pionix;System;
+X-Pionix-Order=40
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+Keywords=desligar;reiniciar;sair;power;shutdown;restart;logout;

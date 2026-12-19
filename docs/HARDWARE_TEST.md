@@ -1,108 +1,101 @@
-# Teste de inicialização no Raspberry Pi 3 Model B+ físico
+# Teste do Pionix OS 0.0.2 Alpha no Raspberry Pi 3 Model B+ físico
 
-> Esta versão **não foi testada em hardware real**. Os testes automatizados rodaram
-> apenas em emulador (QEMU `raspi3b`), que não executa o firmware da GPU do Raspberry Pi.
-> Este roteiro serve para fazer esse primeiro teste com segurança e registrar o resultado.
+> A versão 0.0.1 (modo texto) inicializou em um Pi 3 B+ físico. A **interface
+> gráfica da 0.0.2 foi testada apenas em emulador** (QEMU `virt` com GPU virtual e
+> renderização por software). Este roteiro serve para o primeiro teste em hardware
+> real, com segurança, e para registrar o resultado.
 
 ## Material
 
-- Raspberry Pi 3 Model B+ e fonte **5 V / 2,5 A** (fontes fracas causam travamentos e
-  alerta de subtensão).
-- Cartão microSD de 64 GB (todo o conteúdo do cartão será apagado).
-- Monitor/TV HDMI + cabo HDMI.
-- Teclado USB (com fio, de preferência).
-- Opcional: adaptador USB-serial 3,3 V (TX/RX/GND) para ver o console serial.
+- Raspberry Pi 3 Model B+ e fonte **5,1 V / 2,5 A** (fontes fracas causam
+  travamentos e aviso de subtensão).
+- Cartão microSD (64 GB testado no emulador; todo o conteúdo será apagado).
+- Monitor/TV HDMI + cabo, **teclado e mouse USB**.
+- Opcional: cabo de rede (Ethernet) e adaptador USB-serial 3,3 V.
 
-## 1. Baixar e conferir a imagem
-
-Baixe `PionixOS-0.0.1-Alpha-ARM64.img.xz` e `SHA256SUMS.txt` da Pre-release e confira:
+## 1. Baixar, conferir e gravar
 
 ```powershell
-Get-FileHash .\PionixOS-0.0.1-Alpha-ARM64.img.xz -Algorithm SHA256
+Get-FileHash .\PionixOS-0.0.2-Alpha-ARM64.img.xz -Algorithm SHA256
 ```
 
-```bash
-sha256sum -c SHA256SUMS.txt --ignore-missing
-```
+Compare com `SHA256SUMS.txt`. Grave com o **Raspberry Pi Imager** (*Use custom*,
+recuse as "customizações do SO") ou **balenaEtcher**. O projeto nunca grava discos
+automaticamente: confira duas vezes qual é o cartão. Depois de gravar, o Windows
+mostra só a unidade `PIONIXBOOT`; **não aceite formatar** a outra partição.
 
-O valor deve ser igual ao da linha correspondente em `SHA256SUMS.txt`.
-
-## 2. Gravar o cartão (feito por você)
-
-O projeto nunca grava discos físicos automaticamente. Use uma destas opções e
-**confira duas vezes qual é o cartão** antes de gravar:
-
-- **Raspberry Pi Imager**: *Choose OS* → *Use custom* → selecione o `.img.xz`
-  (não precisa descompactar) → *Choose Storage* → o cartão de 64 GB → *Write*.
-  Recuse as "customizações do SO" (não se aplicam ao Pionix OS).
-- **balenaEtcher**: *Flash from file* → `.img.xz` → cartão → *Flash*.
-- **Linux** (substitua `/dev/sdX` pelo cartão, confirmado com `lsblk`):
-  `xzcat PionixOS-0.0.1-Alpha-ARM64.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress`
-
-Após gravar, o Windows deve mostrar apenas a unidade `PIONIXBOOT` (FAT32); a
-partição EXT4 não é legível no Windows, o que é normal. Não aceite formatar.
-
-## 3. Primeiro boot - o que deve acontecer
+## 2. O que deve acontecer
 
 | Etapa | Esperado | Tempo aprox. |
 |---|---|---|
-| Ligar | LED vermelho aceso; LED verde (ACT) piscando (leitura do cartão) | 0-3 s |
-| Firmware | Tela preta (o "arco-íris" foi desativado) | 2-5 s |
-| Kernel | Texto do log do kernel na HDMI | 5-10 s |
-| 1º boot apenas | `Pionix: first boot - expanding root filesystem...` e `expanded to ... MiB` | +5-30 s |
-| Pronto | Tela inicial abaixo e prompt `root@pionix:~#` | ~15-40 s |
+| Ligar | LED vermelho aceso; LED verde piscando | 0-3 s |
+| Kernel | Texto do kernel na HDMI (a tela pode piscar quando o driver vc4 assume) | 5-15 s |
+| 1º boot | `Pionix: first boot - expanding root filesystem...` | +5-30 s |
+| Tela inicial | `PIONIX OS / Version 0.0.2 Alpha / ... / System initialized.` | 20-45 s |
+| Desktop | `Pionix: iniciando a área de trabalho... (Ctrl+C para ficar no terminal)` e depois o papel de parede *Órbita*, a barra embaixo e a notificação de boas-vindas | +10-40 s |
 
-```
-PIONIX OS
-Version 0.0.1 Alpha
-Architecture: ARM64
-Hardware: Raspberry Pi 3 Model B+
-System initialized.
-```
+Se aparecer `a aceleração gráfica falhou; tentando renderização por software`, a
+GPU não pôde ser usada (anote isso!) e a área de trabalho abre mais lenta. Se
+aparecer `não foi possível iniciar a área de trabalho gráfica`, o sistema volta ao
+terminal; anote as últimas linhas mostradas.
 
-## 4. Lista de verificação
+## 3. Lista de verificação (anote ✔ / ✘ e observações)
 
-Digite no teclado USB e anote o resultado de cada item:
+**Área de trabalho**
+1. Papel de parede, ícones (Terminal, Arquivos, Configurações) e barra aparecem?
+2. O cursor do mouse (tema Pionix) aparece e se move com suavidade?
+3. Clique no logotipo: o menu abre? Digite `term` e Enter: o Terminal abre?
+4. Clique duplo num ícone da área de trabalho abre o app?
+5. Botão direito na área de trabalho mostra o menu (papel de parede, terminal…)?
+6. Arraste a janela pela barra de título; redimensione pela borda/canto;
+   minimize, maximize e feche pelos botões. Clique na janela na barra de tarefas.
+7. Clique no relógio: o calendário abre? A hora está certa (com internet)?
+8. Clique no sino: a central de notificações abre?
 
-1. A tela inicial apareceu na HDMI? (HDMI)
-2. O teclado USB digita no prompt? (USB)
-3. `pionix-info` mostra `Pionix OS 0.0.1 Alpha`, `ARM64` e `Raspberry Pi 3 Model B Plus`?
-4. `df -h /` mostra ~58 GB (raiz expandida para o cartão de 64 GB)?
-5. `pionix-diag` termina com `RESULT: N OK, 0 WARN`? Anote qualquer `CHECK WARN`.
-6. `reboot` (ou `reiniciar`) reinicia e volta ao prompt?
-7. `cat /var/lib/pionix/bootcount` aumentou após o reboot?
-8. `Ctrl+Alt+Del` reinicia?
-9. `poweroff` (ou `desligar`) encerra: aguarde o LED verde parar de piscar e
-   então desligue da tomada (o Pi 3 B+ não corta a própria energia).
-10. Opcional: `pionix-keymap br-abnt2` e teste `ç`, acentos e `/`.
+**Configurações** (Super+I)
+9. Sistema: mostra "Raspberry Pi 3 Model B Plus", Cortex-A53 4 núcleos, frequência
+   variando, RAM ~900 MB, temperatura e "Alimentação: Normal"?
+10. Tela: lista o monitor e as resoluções? Troque a resolução: a tela muda e a
+    pergunta "Manter?" reverte sozinha em 15 s se você não responder?
+11. Personalização: tema claro/escuro, cor de destaque e papel de parede mudam na hora?
+12. Dispositivos: mouse e teclado aparecem? Troque o layout para ABNT2 e teste `ç`.
+13. Áudio: aparecem "HDMI" e/ou "Fone de ouvido"? "Testar som" toca um tom?
+14. Rede: com cabo, mostra IP? Wi-Fi: procure redes, conecte com senha.
+    Bluetooth: ligue e procure dispositivos (anote se o adaptador não aparecer).
+15. Idioma e região: troque para English e reabra as Configurações; volte ao português.
+16. Energia: perfil da CPU; "Desligar a tela após inatividade".
+17. Sobre: versão 0.0.2 Alpha e lista de limitações.
 
-## 5. Coletar os logs para o relatório
+**Energia e desempenho**
+18. Desligar pelo botão (logotipo → ⏻ → Desligar): a tela apaga; aguarde o LED
+    verde parar e retire a fonte. Reiniciar também funciona?
+19. Anote a sensação de desempenho (abrir menu, arrastar janelas) e a temperatura
+    após 10 minutos (Configurações > Sistema).
 
-No Pionix OS:
+## 4. Coletar os registros
 
-```
-pionix-diag --export
-poweroff
-```
+Em Configurações > Sistema > **Exportar logs para o cartão** (ou, no terminal como
+root pela serial, `pionix-diag --export`). Coloque o cartão no PC: a pasta
+`pionix-logs` na unidade `PIONIXBOOT` contém os registros do boot, do kernel, da
+sessão gráfica (`session-pionix/session.log`, `shell.log`) e do sistema. Anexe-os
+ao relato do teste (issue no GitHub).
 
-Coloque o cartão no PC: a pasta `pionix-logs` na unidade `PIONIXBOOT` contém
-`boot.log`, `init.log`, `dmesg-boot.log`, `diag-boot.txt`, `diag-export.txt` e
-`messages`. Anexe esses arquivos ao relatar o teste (issue no GitHub).
-
-## 6. Problemas comuns
+## 5. Problemas comuns
 
 | Sintoma | Causa provável / ação |
 |---|---|
-| Nada na tela, LED verde não pisca | Cartão mal gravado ou não lido: regrave e confira o SHA-256 |
-| LED verde pisca 4 vezes repetidamente | `start.elf` não encontrado: imagem corrompida, regrave |
-| LED verde pisca 7 vezes | `Image` (kernel) não encontrado |
-| Sem imagem HDMI, mas o LED pisca | Conecte o HDMI **antes** de ligar; teste outro monitor; use o console serial |
-| Ícone de raio / `UNDER-VOLTAGE` no `pionix-diag` | Fonte insuficiente: use 5 V / 2,5 A |
-| Teclado não responde | Teste outra porta/teclado; `pionix-diag` mostra os dispositivos USB/entrada |
-| Para no meio do boot | Use o console serial (115200 8N1, GPIO14=TX, GPIO15=RX, GND) e anote a última linha |
+| Nada na tela, LED verde não pisca | Cartão mal gravado: regrave e confira o SHA-256 |
+| Texto aparece, mas a tela fica preta ao iniciar o desktop | Driver vc4/KMS: aguarde 30 s (reserva por software); senão crie `pionix-nogui` em `PIONIXBOOT` e envie os registros |
+| Imagem cortada nas bordas (TV) | Configurações > Tela > "Compensar bordas cortadas" e reinicie |
+| Resolução errada ou "sem sinal" | Em `PIONIXBOOT/cmdline.txt`, adicione `video=HDMI-A-1:1280x720@60` ao fim da linha |
+| Raio na tela / "Subtensão detectada" | Fonte insuficiente: use 5,1 V / 2,5 A |
+| Sem som | Configurações > Áudio: escolha a saída; monitores DVI não têm áudio |
+| Wi-Fi não aparece | Envie os registros (`dmesg` mostra `brcmfmac`) |
+| Mouse/teclado não respondem no desktop | Troque de porta USB; reinicie, use Ctrl+C na contagem para ficar no texto e envie os registros |
 
-### Console serial
+### Modo texto e console serial
 
-Ligue o adaptador USB-serial 3,3 V (**nunca 5 V**): GND→pino 6, RX do adaptador→
-GPIO14/TXD (pino 8), TX do adaptador→GPIO15/RXD (pino 10). Abra a porta COM a
-115200 baud (PuTTY, `screen /dev/ttyUSB0 115200`). Login automático também na serial.
+- Para desativar a área de trabalho: arquivo vazio `pionix-nogui` na partição
+  `PIONIXBOOT`, ou `DESKTOP=no` em `/etc/pionix/desktop.conf`.
+- Console serial (115200 8N1): GND→pino 6, RX do adaptador→GPIO14 (pino 8),
+  TX do adaptador→GPIO15 (pino 10), **3,3 V apenas**. Login automático como root.

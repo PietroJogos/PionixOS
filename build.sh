@@ -117,8 +117,9 @@ stage_external() {
 	find "${EXT_STAGE}" -name '*.sh' -exec chmod 0755 {} +
 	find "${EXT_STAGE}/board/common/overlay/etc/init.d" \
 		"${EXT_STAGE}/board/common/overlay/usr/sbin" \
+		"${EXT_STAGE}/board/common/overlay/usr/bin" \
 		"${EXT_STAGE}/board/common/overlay/usr/libexec/pionix" \
-		-type f ! -name 'functions.sh' -exec chmod 0755 {} +
+		-type f ! -name 'functions.sh' ! -name '*.py' -exec chmod 0755 {} +
 	chmod 0644 "${EXT_STAGE}/board/common/overlay/usr/libexec/pionix/functions.sh"
 }
 
@@ -205,11 +206,13 @@ cmd_legal_info() {
 	cp -f "${L}"/licenses/rpi-firmware-*/boot/LICENCE.broadcom "${ROOT_DIR}/legal/LICENCE.broadcom"
 
 	# Corresponding source for the GPL/LGPL components in the image. The Pi GPU
-	# firmware is binary-only and the prebuilt toolchain archive is a binary, so
-	# both are excluded (see THIRD_PARTY_NOTICES.md for their upstream sources).
+	# firmware, the Wi-Fi/Bluetooth firmware blobs and the prebuilt toolchain
+	# archive are binaries, so they are excluded (see THIRD_PARTY_NOTICES.md for
+	# their upstream sources).
 	log "Writing ${src_tar}"
 	tar -C "${L}" -cf "${src_tar}" --owner=0 --group=0 --numeric-owner \
 		--exclude='sources/rpi-firmware-*' --exclude='sources/toolchain-external-*' \
+		--exclude='sources/linux-firmware-*' --exclude='sources/brcmfmac_sdio-firmware-rpi-*' \
 		manifest.csv licenses sources
 	tar -C "${ROOT_DIR}" -rf "${src_tar}" --owner=0 --group=0 --numeric-owner \
 		--transform 's#^#pionix-tree/#' build.sh external scripts

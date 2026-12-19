@@ -94,7 +94,7 @@ mode_of() { dbg "stat $1" | sed -n 's/.*Mode: *\([0-7]*\).*/\1/p' | head -n1; }
 dbg "cat /usr/lib/os-release" > "${TMP}/os-release"
 sed 's/^/      /' "${TMP}/os-release"
 grep -q '^NAME="Pionix OS"' "${TMP}/os-release" && pass "os-release identifies Pionix OS" || fail "os-release is not Pionix"
-grep -q 'VERSION="0.0.1 Alpha"' "${TMP}/os-release" && pass "os-release version 0.0.1 Alpha" || fail "os-release version wrong"
+grep -q 'VERSION="0.0.2 Alpha"' "${TMP}/os-release" && pass "os-release version 0.0.2 Alpha" || fail "os-release version wrong"
 [ "$(dbg 'cat /etc/hostname')" = "pionix" ] && pass "hostname pionix" || fail "hostname not pionix"
 dbg "cat /etc/inittab" > "${TMP}/inittab"
 grep -q '^tty1::respawn:.*getty' "${TMP}/inittab" && pass "inittab: terminal on tty1 (HDMI)" || fail "inittab: no tty1 getty"
@@ -105,7 +105,7 @@ for f in /bin/busybox /sbin/init /sbin/poweroff /sbin/reboot /sbin/getty /bin/lo
 	/etc/init.d/S12pionix-expand /etc/init.d/S20pionix-keymap /etc/init.d/S98pionix-bootdiag \
 	/etc/init.d/S99pionix-banner /usr/sbin/pionix-info /usr/sbin/pionix-diag \
 	/usr/sbin/pionix-power /usr/sbin/pionix-keymap /usr/sbin/pionix-help \
-	/usr/libexec/pionix/autologin /etc/init.d/S10mdev /etc/init.d/S01syslogd; do
+	/usr/libexec/pionix/autologin /etc/init.d/S10udevd /etc/init.d/S01syslogd; do
 	exists "$f" && pass "present: $f" || fail "missing: $f"
 done
 for f in /etc/init.d/rcS /etc/init.d/S12pionix-expand /etc/init.d/S99pionix-banner \
@@ -120,6 +120,39 @@ for alt in "/sbin/resize2fs /usr/sbin/resize2fs" "/sbin/sfdisk /usr/sbin/sfdisk"
 	for f in ${alt}; do exists "$f" && found="$f" && break; done
 	[ -n "${found}" ] && pass "present: ${found}" || fail "missing one of: ${alt}"
 done
+
+echo "== Pionix Desktop (0.0.2)"
+for f in /usr/bin/labwc /usr/bin/foot /usr/bin/swayidle /usr/bin/wlr-randr /usr/bin/seatd \
+	/usr/bin/python3 /usr/libexec/pionix/pionix-toplevel /usr/libexec/pionix/pionix-admin \
+	/usr/bin/pionix-session /usr/bin/pionix-shell /usr/bin/pionix-settings /usr/bin/pionix-files \
+	/usr/bin/pionix-editor /usr/bin/pionix-config /usr/bin/pionix-idle /usr/bin/pionix-volume \
+	/usr/bin/pionix-notify /etc/profile.d/pionix-desktop.sh /etc/init.d/S45pionix-desktop \
+	/etc/init.d/S41pionix-net /etc/init.d/S42pionix-time /etc/init.d/S21pionix-power /sbin/resolvconf \
+	/etc/iwd/main.conf /usr/lib/pionix/pionix/shell/main.py /usr/lib/pionix/pionix/settings/app.py \
+	/usr/lib/girepository-1.0/GtkLayerShell-0.1.typelib /usr/lib/girepository-1.0/Gtk-3.0.typelib \
+	/usr/share/icons/Pionix/cursors/left_ptr /usr/share/icons/Pionix/index.theme \
+	/usr/share/icons/hicolor/scalable/apps/pionix-settings.svg \
+	/usr/share/pionix/wallpapers/orbita.svg /usr/share/pionix/logo/pionix-logo.svg \
+	/usr/share/applications/org.pionix.Settings.desktop /usr/share/X11/xkb/symbols/br \
+	/usr/share/zoneinfo/America/Sao_Paulo /etc/sudoers.d/pionix \
+	/usr/share/X11/locale/compose.dir /usr/share/X11/locale/en_US.UTF-8/Compose \
+	/usr/lib/pionix/pionix/svg.py /usr/lib/pionix/pionix/livetheme.py; do
+	exists "$f" && pass "present: $f" || fail "missing: $f"
+done
+for f in /usr/libexec/pionix/pionix-admin /usr/bin/pionix-session /usr/bin/pionix-shell \
+	/usr/bin/pionix-settings /etc/init.d/S45pionix-desktop /sbin/resolvconf; do
+	m="$(mode_of "$f")"
+	[ "${m}" = "0755" ] || [ "${m}" = "100755" ] && pass "mode 0755: $f" || fail "mode ${m:-?} (expected 0755): $f"
+done
+m="$(mode_of /etc/sudoers.d/pionix)"
+[ "${m}" = "0440" ] || [ "${m}" = "100440" ] && pass "mode 0440: /etc/sudoers.d/pionix" || fail "sudoers.d/pionix mode ${m:-?}"
+dbg "cat /etc/passwd" | grep -q '^pionix:x:1000:1000:' && pass "desktop user pionix (uid 1000)" || fail "user pionix missing"
+dbg "cat /etc/shadow" | grep -Eq '^pionix:[!*]' && pass "user pionix has no password (login only via autologin)" || fail "user pionix shadow entry unexpected"
+GROUPS_TXT=$(dbg "cat /etc/group")
+for g in video audio input render netdev plugdev seat; do
+	echo "${GROUPS_TXT}" | grep -E "^${g}:" | grep -qw pionix && pass "pionix in group ${g}" || fail "pionix not in group ${g}"
+done
+[ -z "$(dbg 'ls /usr/share/applications' | grep -E '^foot(client|-server)?\.desktop$')" ] && pass "foot's own menu entries replaced by Pionix entries" || fail "foot .desktop files still present"
 dbg "ls -p /lib/modules" | tr '/' '\n' | grep -m1 -- '-pionix' > "${TMP}/krel" || true
 [ -s "${TMP}/krel" ] && pass "kernel modules installed: /lib/modules/$(cat "${TMP}/krel")" || fail "no /lib/modules/*-pionix"
 km=$(dbg "ls -p /usr/share/keymaps/i386/qwerty" | tr '/' '\n' | grep -c 'br-abnt2')
@@ -134,11 +167,24 @@ if [ -n "${O_DIR}" ] && [ -f "${O_DIR}/build/linux-custom/.config" ]; then
 	kc="${O_DIR}/build/linux-custom/.config"
 	for o in CONFIG_LOCALVERSION=\"-pionix\" CONFIG_USB_DWCOTG=y CONFIG_USB_HID=y CONFIG_HID_GENERIC=y \
 		CONFIG_FB_BCM2708=y CONFIG_FRAMEBUFFER_CONSOLE=y CONFIG_VT_CONSOLE=y CONFIG_VFAT_FS=y \
-		CONFIG_EXT4_FS=y CONFIG_COMPAT=y CONFIG_ARM64_4K_PAGES=y CONFIG_IKCONFIG_PROC=y; do
+		CONFIG_EXT4_FS=y CONFIG_COMPAT=y CONFIG_ARM64_4K_PAGES=y CONFIG_IKCONFIG_PROC=y \
+		CONFIG_DRM_VC4=m CONFIG_SND_BCM2835=m CONFIG_BRCMFMAC=m CONFIG_BT_HCIUART_BCM=y CONFIG_USB_LAN78XX=y \
+		CONFIG_CPU_FREQ=y CONFIG_ARM_RASPBERRYPI_CPUFREQ=y CONFIG_INPUT_EVDEV=y; do
 		grep -qx "${o}" "${kc}" && pass "kernel ${o}" || fail "kernel ${o} not set ($(grep "^${o%%=*}=" "${kc}" || echo unset))"
 	done
 	grep -qx '# CONFIG_DEVPORT is not set' "${kc}" && pass "kernel CONFIG_DEVPORT disabled (no /dev/port on ARM64)" || fail "kernel CONFIG_DEVPORT still enabled"
 fi
+
+echo "== Privacy (no personal data of the build machine in the image)"
+# Compilers record build paths (Rust panic locations, Python sysconfig, C asserts).
+# If the work directory is under /home/<user>, the user name ends up in the image:
+# build with PIONIX_BUILD_DIR set to a neutral path (e.g. /var/tmp/pionix-build).
+for word in "$(id -un)" "$(hostname)"; do
+	[ "${#word}" -ge 4 ] || continue
+	n=$(grep -c -a -F -- "${word}" "${IMG}" || true)
+	if [ "${n}" -eq 0 ]; then pass "build user/host name not found in the image"
+	else fail "the image contains the build user or host name ${n} times (set PIONIX_BUILD_DIR to a path without personal data)"; fi
+done
 
 echo
 echo "SUMMARY: ${PASS} passed, ${FAIL} failed"

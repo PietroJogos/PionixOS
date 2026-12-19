@@ -1,0 +1,38 @@
+#!/bin/sh
+#
+# Pionix OS: system clock. The Raspberry Pi has no battery-backed clock:
+# the time saved at the last shutdown is restored at boot (if later than
+# the current clock), then BusyBox ntpd sets it from the internet unless
+# disabled in Configurações > Idioma e região (/etc/pionix/ntp = off).
+#
+
+. /usr/libexec/pionix/functions.sh
+
+SAVED=/var/lib/pionix/clock
+
+start() {
+	saved=$(cat "${SAVED}" 2>/dev/null)
+	now=$(date +%s)
+	if [ -n "${saved}" ] && [ "${saved}" -gt "${now}" ] 2>/dev/null; then
+		date -s "@${saved}" >/dev/null 2>&1 && pionix_log "time: restored saved clock"
+	fi
+	if [ "$(cat /etc/pionix/ntp 2>/dev/null)" != off ]; then
+		ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com 2>/dev/null &&
+			pionix_log "time: ntpd started"
+	fi
+	return 0
+}
+
+stop() {
+	killall ntpd 2>/dev/null
+	mkdir -p /var/lib/pionix
+	date +%s > "${SAVED}"
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart) killall ntpd 2>/dev/null; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

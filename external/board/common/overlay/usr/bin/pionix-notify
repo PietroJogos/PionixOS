@@ -1,0 +1,47 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""pionix-notify [-i ICON] [-t MS] [-r ID] [-p] SUMMARY [BODY]
+Send a desktop notification (org.freedesktop.Notifications). -p prints the id."""
+import sys
+
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+
+def main(argv):
+    icon, timeout, replaces, show_id, rest = "", -1, 0, False, []
+    it = iter(argv[1:])
+    for a in it:
+        if a == "-i":
+            icon = next(it, "")
+        elif a == "-t":
+            timeout = int(next(it, "-1"))
+        elif a == "-r":
+            replaces = int(next(it, "0") or 0)
+        elif a == "-p":
+            show_id = True
+        elif a in ("-h", "--help"):
+            print(__doc__)
+            return 0
+        else:
+            rest.append(a)
+    if not rest:
+        print(__doc__, file=sys.stderr)
+        return 2
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        res = bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                            "org.freedesktop.Notifications", "Notify",
+                            GLib.Variant("(susssasa{sv}i)", ("pionix-notify", replaces, icon, rest[0],
+                                                             rest[1] if len(rest) > 1 else "", [], {}, timeout)),
+                            GLib.VariantType("(u)"), Gio.DBusCallFlags.NONE, 3000, None)
+    except GLib.Error as exc:
+        print("pionix-notify:", exc.message, file=sys.stderr)
+        return 1
+    if show_id:
+        print(res.unpack()[0])
+    return 0
+
+
+sys.exit(main(sys.argv))

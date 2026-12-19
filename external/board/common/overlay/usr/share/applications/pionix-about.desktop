@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Sobre o Pionix OS
+Name[en]=About Pionix OS
+Comment=Versão e informações do sistema
+Comment[en]=Version and system information
+Exec=pionix-settings --page sobre
+Icon=pionix-about
+Categories=Pionix;Settings;
+X-Pionix-Order=31
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+Keywords=sobre;versão;about;version;

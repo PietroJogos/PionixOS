@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Arquivos
+Name[en]=Files
+Comment=Navegue pelas suas pastas e arquivos
+Comment[en]=Browse your folders and files
+Exec=pionix-files %U
+Icon=pionix-files
+Categories=Pionix;System;FileManager;
+X-Pionix-Order=11
+X-Pionix-Favorite=true
+X-Pionix-Desktop=true
+Keywords=arquivos;pastas;explorador;files;folders;explorer;
+MimeType=inode/directory;

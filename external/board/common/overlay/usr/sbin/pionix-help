@@ -1,24 +1,38 @@
 #!/bin/sh
-# pionix-help: list Pionix OS commands
-cat <<'EOF'
-Pionix OS 0.0.1 Alpha - console commands
+# pionix-help: Pionix OS quick help (desktop shortcuts and console commands)
+[ -r /etc/pionix-release ] && . /etc/pionix-release
+cat <<EOF
+Pionix OS ${PIONIX_VERSION:-?} ${PIONIX_STAGE:-} - ajuda rápida / quick help
 
-  pionix-info            system identification (version, kernel, board, RAM)
-  pionix-diag [--save]   hardware/boot diagnostics (HDMI, USB keyboard, SD, ...)
-  pionix-diag --export   copy logs to the boot partition (pionix-logs folder,
-                         readable when the card is inserted in a PC)
-  pionix-keymap [layout] show/set keyboard layout (e.g. pionix-keymap br-abnt2)
-  poweroff | desligar    shut down (then unplug when the green LED stops)
-  reboot   | reiniciar   restart the system
-  Ctrl+Alt+Del           restart the system
+ÁREA DE TRABALHO (Pionix Desktop)
+  Logotipo / tecla Super     menu de aplicativos (digite para pesquisar)
+  Super+S                    pesquisar aplicativos e configurações
+  Super+Enter, Ctrl+Alt+T    terminal
+  Super+E                    arquivos          Super+I   configurações
+  Super+N                    notificações      Super+X / Ctrl+Alt+Del  desligar
+  Alt+F4                     fechar janela     Super+setas  maximizar / lados
+  Botão direito na área de trabalho: papel de parede, terminal, configurações
+  Clique duplo no título da janela: maximizar / restaurar
 
-Logs and diagnostics
-  /var/log/pionix/boot.log       per-boot events (5 boots kept)
-  /var/log/pionix/init.log       init scripts output and exit codes
-  /var/log/pionix/dmesg-boot.log kernel log of the current boot
-  /var/log/pionix/diag-boot.txt  diagnostics captured at boot
-  /var/log/messages              system log (syslogd)
+  A área de trabalho inicia sozinha no monitor HDMI (tty1). Para ficar no modo
+  texto: Ctrl+C na contagem de 2 segundos, ou crie o arquivo pionix-nogui na
+  partição de boot. Para iniciar manualmente: pionix-session
+  Registro da sessão: ~/.local/state/pionix/session.log
 
-The boot partition (config.txt, cmdline.txt) is mounted read-only on /boot.
-To edit it:  mount -o remount,rw /boot
+CONSOLE (root no cabo serial; usuário pionix no HDMI)
+  pionix-info            identificação do sistema (versão, kernel, placa, RAM)
+  pionix-diag [--save]   diagnóstico de hardware e inicialização
+  pionix-diag --export   copia os registros para a partição de boot (pionix-logs)
+  pionix-keymap [layout] mostra/define o teclado do console (ex.: br-abnt2)
+  poweroff | desligar    desligar (root; no desktop use o botão Desligar)
+  reboot   | reiniciar   reiniciar (root)
+
+REGISTROS / LOGS
+  /var/log/pionix/boot.log       eventos de cada inicialização
+  /var/log/pionix/init.log       saída dos scripts de inicialização
+  /var/log/pionix/admin.log      ações administrativas feitas pelo desktop
+  /var/log/messages              registro do sistema (syslogd)
+
+A partição de boot (config.txt, cmdline.txt) fica em /boot, somente leitura.
+Configurações > Tela grava as opções HDMI nela com segurança.
 EOF

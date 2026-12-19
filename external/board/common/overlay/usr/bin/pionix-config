@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""pionix-config: desktop configuration helper.
+
+  pionix-config init            create ~/.config/pionix/settings.json and derived files
+  pionix-config apply           regenerate GTK/labwc/ALSA files and reload the compositor
+  pionix-config apply-display   apply the saved resolution/scale (wlr-randr)
+  pionix-config dpms on|off     turn every output on or off (used by pionix-idle)
+  pionix-config get KEY         print one setting (dotted keys, e.g. power.blank_minutes)
+"""
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/pionix")
+from pionix import config, util  # noqa: E402
+
+
+def outputs():
+    rc, out, _ = util.run(["wlr-randr"], timeout=5)
+    return [l.split()[0] for l in out.splitlines() if l and not l[0].isspace()] if rc == 0 else []
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else "help"
+    s = config.load()
+    if cmd == "init":
+        config.save(s)
+        config.write_all(s)
+        home = os.path.expanduser("~")
+        for d in ("Documentos", "Downloads", "Imagens"):
+            os.makedirs(os.path.join(home, d), exist_ok=True)
+        return 0
+    if cmd == "apply":
+        config.write_all(s)
+        config.reconfigure_compositor()
+        return 0
+    if cmd == "apply-display":
+        ok, msg = config.apply_display(s)
+        if not ok:
+            print("pionix-config: apply-display:", msg, file=sys.stderr)
+        return 0 if ok else 1
+    if cmd == "dpms" and len(argv) > 2 and argv[2] in ("on", "off"):
+        for o in outputs():
+            util.run(["wlr-randr", "--output", o, "--" + argv[2]], timeout=5)
+        if argv[2] == "on":
+            config.apply_display(s)
+        return 0
+    if cmd == "get" and len(argv) > 2:
+        v = s
+        for part in argv[2].split("."):
+            v = v.get(part) if isinstance(v, dict) else None
+        print("" if v is None else v)
+        return 0 if v is not None else 1
+    print(__doc__.strip())
+    return 0 if cmd in ("help", "-h", "--help") else 2
+
+
+sys.exit(main(sys.argv))

@@ -1,0 +1,149 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# pionix-admin: the only privileged entry point used by the Pionix Desktop.
+# The desktop user runs it through `sudo -n` (rule in /etc/sudoers.d/pionix).
+# Every subcommand and argument is validated against a fixed whitelist;
+# every call is logged to /var/log/pionix/admin.log.
+#
+#   poweroff | reboot
+#   timezone Region/City          set-time "YYYY-MM-DD HH:MM[:SS]"
+#   ntp on|off                    governor <name>
+#   keymap <console-keymap>       wifi-country <CC>
+#   dhcp-renew <iface>            bootcfg <key> <value|->
+#   export-logs
+
+. /usr/libexec/pionix/functions.sh
+
+LOG=/var/log/pionix/admin.log
+mkdir -p /var/log/pionix /etc/pionix /var/lib/pionix
+
+log() { printf '%s [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "${SUDO_USER:-$(id -un)}" "$*" >> "${LOG}"; }
+die() { echo "pionix-admin: $*" >&2; log "ERROR: $*"; exit 1; }
+[ "$(id -u)" = 0 ] || die "must run as root (sudo -n $0 ...)"
+
+cmd="$1"
+[ -n "${cmd}" ] || die "missing command"
+shift
+log "${cmd} $*"
+
+boot_rw() { grep -q ' /boot ' /proc/mounts || die "/boot is not mounted"; mount -o remount,rw /boot || die "cannot remount /boot"; }
+boot_ro() { sync; mount -o remount,ro /boot 2>/dev/null; }
+
+# set_bootcfg KEY VALUE: set (or remove with "-") KEY inside the Pionix-managed
+# block of /boot/config.txt; the same key outside the block is commented out.
+set_bootcfg() {
+	f=/boot/config.txt
+	begin='# --- Pionix Settings (managed block; edited by Configurações > Tela) ---'
+	end='# --- end Pionix Settings ---'
+	grep -qF "${begin}" "${f}" || printf '\n%s\n%s\n' "${begin}" "${end}" >> "${f}"
+	awk -v k="$1" -v v="$2" -v b="${begin}" -v e="${end}" '
+		$0 == b { inb = 1; print; next }
+		$0 == e { if (v != "-" && !done) print k "=" v; inb = 0; print; next }
+		inb && index($0, k "=") == 1 { if (v != "-" && !done) { print k "=" v; done = 1 }; next }
+		!inb && index($0, k "=") == 1 { print "#" $0 " # disabled by Pionix Settings"; next }
+		{ print }' "${f}" > /boot/config.txt.pionix-tmp && mv /boot/config.txt.pionix-tmp "${f}"
+}
+
+case "${cmd}" in
+poweroff) exec /usr/sbin/pionix-power off ;;
+reboot) exec /usr/sbin/pionix-power reboot ;;
+
+timezone)
+	z="$1"
+	echo "${z}" | grep -Eq '^[A-Z][A-Za-z_]+(/[A-Za-z0-9_+-]+){1,2}$' || die "invalid time zone"
+	case "${z}" in *..*) die "invalid time zone" ;; esac
+	[ -f "/usr/share/zoneinfo/${z}" ] || die "unknown time zone ${z}"
+	ln -sf "../usr/share/zoneinfo/${z}" /etc/localtime
+	echo "${z}" > /etc/timezone
+	;;
+
+set-time)
+	t="$1"
+	echo "${t}" | grep -Eq '^20[0-9]{2}-[01][0-9]-[0-3][0-9] [0-2][0-9]:[0-5][0-9](:[0-5][0-9])?$' || die "invalid date/time"
+	date -s "${t}" >/dev/null || die "date failed"
+	date +%s > /var/lib/pionix/clock
+	;;
+
+ntp)
+	case "$1" in
+	on) echo on > /etc/pionix/ntp; /etc/init.d/S42pionix-time restart >/dev/null 2>&1 ;;
+	off) echo off > /etc/pionix/ntp; killall ntpd 2>/dev/null; true ;;
+	*) die "usage: ntp on|off" ;;
+	esac
+	;;
+
+governor)
+	g="$1"
+	echo "${g}" | grep -Eq '^[a-z]+$' || die "invalid governor"
+	avail=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors 2>/dev/null)
+	echo " ${avail} " | grep -q " ${g} " || die "governor not available: ${g}"
+	for c in /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor; do
+		echo "${g}" > "${c}" 2>/dev/null
+	done
+	echo "${g}" > /etc/pionix/cpu-governor
+	;;
+
+keymap)
+	k="$1"
+	echo "${k}" | grep -Eq '^[a-z0-9_-]{2,24}$' || die "invalid keymap"
+	/usr/sbin/pionix-keymap "${k}" >/dev/null 2>&1 || die "cannot load keymap ${k}"
+	;;
+
+wifi-country)
+	cc="$1"
+	echo "${cc}" | grep -Eq '^([A-Z]{2}|00)$' || die "invalid country code"
+	echo "${cc}" > /etc/pionix/wifi-country
+	iw reg set "${cc}" 2>/dev/null || true
+	;;
+
+dhcp-renew)
+	i="$1"
+	echo "${i}" | grep -Eq '^(eth|en)[a-z0-9]{1,12}$' || die "invalid interface"
+	[ -d "/sys/class/net/${i}" ] || die "no interface ${i}"
+	pid=$(cat "/run/udhcpc.${i}.pid" 2>/dev/null)
+	if [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null; then
+		kill -USR1 "${pid}"
+	else
+		ip link set "${i}" up
+		udhcpc -i "${i}" -b -S -p "/run/udhcpc.${i}.pid" -s /usr/libexec/pionix/udhcpc.script >/dev/null 2>&1
+	fi
+	;;
+
+bootcfg)
+	k="$1"; v="$2"
+	case "${k}" in
+	hdmi_force_hotplug | disable_overscan) echo "${v}" | grep -Eq '^([01]|-)$' || die "invalid value" ;;
+	hdmi_drive) echo "${v}" | grep -Eq '^([12]|-)$' || die "invalid value" ;;
+	config_hdmi_boost) echo "${v}" | grep -Eq '^([0-9]|1[01]|-)$' || die "invalid value" ;;
+	video) echo "${v}" | grep -Eq '^([0-9]{3,4}x[0-9]{3,4}@[0-9]{2,3}|-)$' || die "invalid value" ;;
+	*) die "key not allowed: ${k}" ;;
+	esac
+	boot_rw
+	if [ "${k}" = video ]; then
+		line=$(sed 's/ *video=HDMI-A-1:[^ ]*//g' /boot/cmdline.txt | tr -d '\n')
+		[ "${v}" != - ] && line="${line} video=HDMI-A-1:${v}"
+		echo "${line}" > /boot/cmdline.txt.pionix-tmp && mv /boot/cmdline.txt.pionix-tmp /boot/cmdline.txt
+	else
+		set_bootcfg "${k}" "${v}"
+	fi
+	boot_ro
+	;;
+
+export-logs)
+	boot_rw
+	d="/boot/pionix-logs/$(date '+%Y%m%d-%H%M%S')"
+	mkdir -p "${d}" || { boot_ro; die "cannot create ${d}"; }
+	cp -r /var/log/pionix "${d}/pionix" 2>/dev/null
+	cp /var/log/messages* "${d}/" 2>/dev/null
+	dmesg > "${d}/dmesg.txt" 2>&1
+	for h in /home/*; do
+		[ -d "${h}/.local/state/pionix" ] && cp -r "${h}/.local/state/pionix" "${d}/session-$(basename "${h}")" 2>/dev/null
+	done
+	/usr/sbin/pionix-diag > "${d}/diag.txt" 2>&1
+	{ uname -a; cat /etc/pionix-release; cat /proc/cpuinfo; free; df -h; lsmod 2>/dev/null; ip addr; } > "${d}/system.txt" 2>&1
+	boot_ro
+	echo "${d}"
+	;;
+
+*) die "unknown command: ${cmd}" ;;
+esac

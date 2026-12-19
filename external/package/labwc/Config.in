@@ -1,0 +1,20 @@
+config BR2_PACKAGE_LABWC
+	bool "labwc"
+	depends on BR2_PACKAGE_WLROOTS
+	select BR2_PACKAGE_CAIRO
+	select BR2_PACKAGE_CAIRO_PNG
+	select BR2_PACKAGE_LIBGLIB2
+	select BR2_PACKAGE_LIBINPUT
+	select BR2_PACKAGE_LIBPNG
+	select BR2_PACKAGE_LIBXML2
+	select BR2_PACKAGE_PANGO
+	select BR2_PACKAGE_PIXMAN
+	help
+	  labwc: a lightweight, openbox-inspired Wayland window-stacking
+	  compositor based on wlroots. Used as the Pionix Desktop window
+	  manager/compositor.
+
+	  https://labwc.github.io
+
+comment "labwc needs wlroots"
+	depends on !BR2_PACKAGE_WLROOTS

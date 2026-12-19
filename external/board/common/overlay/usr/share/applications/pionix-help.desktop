@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Ajuda
+Name[en]=Help
+Comment=Primeiros passos e atalhos do Pionix OS
+Comment[en]=Getting started and Pionix OS shortcuts
+Exec=foot --app-id=pionix-help --title=Ajuda --hold pionix-help
+Icon=pionix-help
+Categories=Pionix;Utility;
+X-Pionix-Order=30
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=pionix-help
+Keywords=ajuda;atalhos;manual;help;shortcuts;

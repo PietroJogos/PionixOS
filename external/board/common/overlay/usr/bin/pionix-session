@@ -1,0 +1,72 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# pionix-session: start the Pionix Desktop (labwc Wayland compositor + pionix-shell).
+# GPU rendering (Mesa vc4) is tried first; if the compositor fails to start it is
+# retried with software rendering (pixman). If that fails too the user is
+# returned to the text console. "Started" means labwc ran its autostart, which
+# leaves the marker ${XDG_RUNTIME_DIR}/pionix-labwc-up (elapsed time is not a
+# reliable signal: on a slow system a failing start can take more than 20 s).
+# Log: ~/.local/state/pionix/session.log
+
+uid=$(id -u)
+export XDG_RUNTIME_DIR="/run/user/${uid}"
+if [ ! -d "${XDG_RUNTIME_DIR}" ] || [ ! -O "${XDG_RUNTIME_DIR}" ]; then
+	XDG_RUNTIME_DIR="/tmp/pionix-runtime-${uid}"
+	mkdir -p "${XDG_RUNTIME_DIR}" && chmod 0700 "${XDG_RUNTIME_DIR}"
+fi
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=Pionix:wlroots
+export XDG_SESSION_DESKTOP=pionix
+export LIBSEAT_BACKEND=seatd
+export XCURSOR_THEME=Pionix
+
+state="${XDG_STATE_HOME:-${HOME}/.local/state}/pionix"
+mkdir -p "${state}"
+log="${state}/session.log"
+[ -f "${log}" ] && mv -f "${log}" "${log}.1"
+
+lang=$(pionix-config get language 2>/dev/null)
+case "${lang}" in en*) export LANG=en_US.UTF-8 ;; *) export LANG=pt_BR.UTF-8 ;; esac
+
+{
+	echo "=== Pionix Desktop session $(date '+%Y-%m-%d %H:%M:%S') ==="
+	echo "kernel: $(uname -r)  tty: $(tty)  runtime: ${XDG_RUNTIME_DIR}"
+	ls -l /dev/dri 2>&1
+} >> "${log}"
+
+pionix-config init >> "${log}" 2>&1
+
+run_labwc() {
+	up="${XDG_RUNTIME_DIR}/pionix-labwc-up"
+	rm -f "${up:?}"
+	t0=$(cut -d. -f1 /proc/uptime)
+	echo "starting labwc (WLR_RENDERER=${WLR_RENDERER:-auto})" >> "${log}"
+	dbus-run-session -- labwc >> "${log}" 2>&1
+	rc=$?
+	t1=$(cut -d. -f1 /proc/uptime)
+	echo "labwc exited rc=${rc} after $((t1 - t0)) s (WLR_RENDERER=${WLR_RENDERER:-auto})" >> "${log}"
+	# The desktop came up (autostart ran): the session ended by logout or a late
+	# crash, so do not retry. Otherwise it never started: try the next renderer.
+	if [ -e "${up}" ]; then
+		rm -f "${up:?}"
+		echo "labwc session had started; not retrying" >> "${log}"
+		return 0
+	fi
+	[ "${rc}" -eq 0 ]
+}
+
+if [ -n "${WLR_RENDERER}" ]; then
+	run_labwc && exit 0
+else
+	run_labwc && exit 0
+	echo "Pionix: a aceleração gráfica falhou; tentando renderização por software..."
+	export WLR_RENDERER=pixman
+	run_labwc && exit 0
+fi
+
+echo
+echo "Pionix: não foi possível iniciar a área de trabalho gráfica."
+echo "        Veja o registro em ${log}"
+echo "        Para tentar de novo: pionix-session"
+tail -n 15 "${log}"
+exit 1

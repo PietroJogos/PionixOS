@@ -1,0 +1,9 @@
+config BR2_PACKAGE_GTK_LAYER_SHELL
+	bool "gtk-layer-shell"
+	depends on BR2_PACKAGE_LIBGTK3_WAYLAND
+	help
+	  Library to create panels and other desktop components for
+	  Wayland using the wlr-layer-shell protocol (GTK3), with
+	  GObject introspection data for Python.
+
+	  https://github.com/wmww/gtk-layer-shell

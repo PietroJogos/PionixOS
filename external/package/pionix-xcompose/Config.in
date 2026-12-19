@@ -1,0 +1,9 @@
+config BR2_PACKAGE_PIONIX_XCOMPOSE
+	bool "pionix-xcompose"
+	help
+	  X11 Compose tables (nls/ data of libX11, MIT) for libxkbcommon,
+	  without building libX11 itself. They give Wayland clients that
+	  use xkbcommon compose (e.g. the foot terminal) working dead keys,
+	  needed for accents on the Brazilian ABNT2 keyboard.
+
+	  https://gitlab.freedesktop.org/xorg/lib/libx11

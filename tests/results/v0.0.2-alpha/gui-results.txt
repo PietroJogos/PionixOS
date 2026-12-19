@@ -1,0 +1,33 @@
+PASS  test copy of the SD image prepared  [PionixOS-0.0.2-Alpha-ARM64.img]
+PASS  Pionix startup screen (virt machine)  [11s]
+PASS  root shell on the serial console
+PASS  Pionix Desktop started automatically on tty1 (labwc + pionix-shell)  [27s after power-on]
+PASS  renderer used in QEMU (GPU first, pixman fallback)  [pixman]
+PASS  session processes running (labwc, pionix-shell, pionix-toplevel)  [root     /usr/bin/seatd -g video; pionix   dbus-run-session -- labwc; pionix   labwc; pionix   {pionix-shell} /usr/bin/python3 /usr/bin/pionix-shell; pionix   swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on; pionix   /usr/libexec/pionix/pionix-toplevel]
+PASS  compositor runs as the unprivileged user 'pionix'
+PASS  screenshot: desktop
+PASS  screenshot: app menu opened by clicking the Pionix logo
+PASS  screenshot: menu search 'conf'
+PASS  typing in the menu search + Enter launches Settings
+PASS  screenshot: Settings > Sistema
+PASS  all nine Settings pages opened in one Settings window (single instance)
+PASS  window maximize through wlr-foreign-toplevel (Settings)
+PASS  window restore (unmaximize)
+PASS  window dragged by the title bar (compare screenshots 14/15)
+PASS  window minimize
+PASS  window restore from minimized
+PASS  Files, Text Editor and Terminal started  [warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance]
+PASS  terminal uses the generated Pionix foot.ini without config or compose errors  [warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance]
+PASS  keyboard input reaches the focused terminal window
+PASS  ABNT2 dead key in the terminal: tilde + a = ã (X11 Compose tables)  [['.cache', '.config', '.local', 'Documentos', 'Downloads', 'Imagens', 'pionix-teclado-ok', 'pionix-\xe3'] 0]
+PASS  notification accepted by the Pionix notification server
+PASS  screenshot: light theme, English, violet accent
+PASS  desktop user changes the time zone through pionix-admin
+PASS  pionix-admin rejects an invalid argument
+PASS  sudo allows nothing but pionix-admin
+PASS  administrative actions are logged (admin.log)
+PASS  Ethernet configured by DHCP (udhcpc + resolvconf)
+PASS  no Python exceptions in the desktop logs
+PASS  no kernel Oops/BUG/panic
+PASS  power-off requested by the desktop user shuts the system down
+SUMMARY: 32 passed, 0 failed

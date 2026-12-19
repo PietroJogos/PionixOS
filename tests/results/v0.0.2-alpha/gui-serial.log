@@ -1,0 +1,817 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+[    0.000000] Linux version 6.12.61-pionix-qemu (pionix@pionix-build) (aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0, GNU ld (GNU Binutils) 2.43.1) #1 SMP PREEMPT Sat Dec 19 00:12:14 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fdfda40-0x7fe0007f]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007cc00000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 25 pages/cpu s62168 r8192 d32040 u102400
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM erratum 845719
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: root=/dev/vda2 rootfstype=ext4 rootwait console=ttyAMA0 console=tty1
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 262144
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=4.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.000000] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000046] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.007411] Console: colour dummy device 80x25
+[    0.007790] printk: legacy console [tty1] enabled
+[    0.011852] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.012008] pid_max: default: 32768 minimum: 301
+[    0.013480] LSM: initializing lsm=capability
+[    0.016685] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.016749] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.042059] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.054942] rcu: Hierarchical SRCU implementation.
+[    0.055013] rcu: 	Max phase no-delay instances is 1000.
+[    0.056644] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.061344] EFI services will not be available.
+[    0.062212] smp: Bringing up secondary CPUs ...
+[    0.066098] Detected VIPT I-cache on CPU1
+[    0.067182] CPU1: Booted secondary processor 0x0000000001 [0x410fd034]
+[    0.072148] Detected VIPT I-cache on CPU2
+[    0.073459] CPU2: Booted secondary processor 0x0000000002 [0x410fd034]
+[    0.075203] Detected VIPT I-cache on CPU3
+[    0.075527] CPU3: Booted secondary processor 0x0000000003 [0x410fd034]
+[    0.075998] smp: Brought up 1 node, 4 CPUs
+[    0.076109] SMP: Total of 4 processors activated.
+[    0.076152] CPU: All CPU(s) started at EL1
+[    0.076391] CPU features: detected: 32-bit EL0 Support
+[    0.076425] CPU features: detected: 32-bit EL1 Support
+[    0.076494] CPU features: detected: CRC32 instructions
+[    0.084182] alternatives: applying system-wide alternatives
+[    0.112266] Memory: 950704K/1048576K available (18240K kernel code, 4920K rwdata, 12152K rodata, 2944K init, 744K bss, 60716K reserved, 32768K cma-reserved)
+[    0.136286] devtmpfs: initialized
+[    0.158399] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.159007] futex hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.162457] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.162532] 0 pages in range for non-PLT usage
+[    0.162575] 514480 pages in range for PLT usage
+[    0.165173] pinctrl core: initialized pinctrl subsystem
+[    0.176707] DMI not present or invalid.
+[    0.275928] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.287558] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.288610] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.289819] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.290072] audit: initializing netlink subsys (disabled)
+[    0.293016] audit: type=2000 audit(0.272:1): state=initialized audit_enabled=0 res=1
+[    0.297502] thermal_sys: Registered thermal governor 'step_wise'
+[    0.297541] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.298301] cpuidle: using governor menu
+[    0.299362] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.300439] ASID allocator initialised with 32768 entries
+[    0.307625] Serial: AMBA PL011 UART driver
+[    0.347525] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.348911] printk: legacy console [ttyAMA0] enabled
+[    0.385581] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.385841] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.386011] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.386181] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.386344] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.387789] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.388345] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.388518] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.400481] ACPI: Interpreter disabled.
+[    0.405850] iommu: Default domain type: Translated
+[    0.406076] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.408187] SCSI subsystem initialized
+[    0.411626] usbcore: registered new interface driver usbfs
+[    0.412069] usbcore: registered new interface driver hub
+[    0.412360] usbcore: registered new device driver usb
+[    0.414575] pps_core: LinuxPPS API ver. 1 registered
+[    0.414775] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.415128] PTP clock support registered
+[    0.415705] EDAC MC: Ver: 3.0.0
+[    0.417936] scmi_core: SCMI protocol bus registered
+[    0.420764] FPGA manager framework
+[    0.421878] Advanced Linux Sound Architecture Driver Initialized.
+[    0.435964] vgaarb: loaded
+[    0.438486] clocksource: Switched to clocksource arch_sys_counter
+[    0.440730] VFS: Disk quotas dquot_6.6.0
+[    0.441773] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.448523] pnp: PnP ACPI: disabled
+[    0.483289] NET: Registered PF_INET protocol family
+[    0.485040] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.490886] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.491220] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.491543] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.492846] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.493248] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.495535] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.495885] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.497002] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.501080] RPC: Registered named UNIX socket transport module.
+[    0.503085] RPC: Registered udp transport module.
+[    0.503267] RPC: Registered tcp transport module.
+[    0.503443] RPC: Registered tcp-with-tls transport module.
+[    0.503623] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.503882] PCI: CLS 0 bytes, default 64
+[    0.508693] kvm [1]: HYP mode not available
+[    0.512307] Initialise system trusted keyrings
+[    0.514054] workingset: timestamp_bits=42 max_order=18 bucket_order=0
+[    0.518683] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.521432] NFS: Registering the id_resolver key type
+[    0.521947] Key type id_resolver registered
+[    0.522121] Key type id_legacy registered
+[    0.522925] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.523162] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.524146] 9p: Installing v9fs 9p2000 file system support
+[    0.573716] Key type asymmetric registered
+[    0.573976] Asymmetric key parser 'x509' registered
+[    0.574505] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    0.574876] io scheduler mq-deadline registered
+[    0.575067] io scheduler kyber registered
+[    0.575494] io scheduler bfq registered
+[    0.596393] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.600683] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.604035] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.604780] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.605449] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.605701] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.606671] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.607330] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.608721] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.609146] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.609353] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.609546] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.609722] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.611876] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.617157] pci 0000:00:01.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    0.617589] pci 0000:00:01.0: BAR 0 [io  0x0000-0x007f]
+[    0.617813] pci 0000:00:01.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.618027] pci 0000:00:01.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.618814] pci 0000:00:02.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
+[    0.619105] pci 0000:00:02.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.619323] pci 0000:00:02.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.619937] pci 0000:00:03.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+[    0.620232] pci 0000:00:03.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.620454] pci 0000:00:03.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.620883] pci 0000:00:04.0: [1af4:1052] type 00 class 0x098000 conventional PCI endpoint
+[    0.621118] pci 0000:00:04.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.621294] pci 0000:00:04.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.621693] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    0.621927] pci 0000:00:05.0: BAR 0 [io  0x0000-0x001f]
+[    0.622123] pci 0000:00:05.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.622599] pci 0000:00:05.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.622856] pci 0000:00:05.0: ROM [mem 0x00000000-0x0007ffff pref]
+[    0.624836] pci 0000:00:05.0: ROM [mem 0x10000000-0x1007ffff pref]: assigned
+[    0.625205] pci 0000:00:01.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]: assigned
+[    0.625508] pci 0000:00:02.0: BAR 4 [mem 0x8000004000-0x8000007fff 64bit pref]: assigned
+[    0.625756] pci 0000:00:03.0: BAR 4 [mem 0x8000008000-0x800000bfff 64bit pref]: assigned
+[    0.626007] pci 0000:00:04.0: BAR 4 [mem 0x800000c000-0x800000ffff 64bit pref]: assigned
+[    0.626230] pci 0000:00:05.0: BAR 4 [mem 0x8000010000-0x8000013fff 64bit pref]: assigned
+[    0.626531] pci 0000:00:01.0: BAR 1 [mem 0x10080000-0x10080fff]: assigned
+[    0.626726] pci 0000:00:02.0: BAR 1 [mem 0x10081000-0x10081fff]: assigned
+[    0.626931] pci 0000:00:03.0: BAR 1 [mem 0x10082000-0x10082fff]: assigned
+[    0.627244] pci 0000:00:04.0: BAR 1 [mem 0x10083000-0x10083fff]: assigned
+[    0.627474] pci 0000:00:05.0: BAR 1 [mem 0x10084000-0x10084fff]: assigned
+[    0.627731] pci 0000:00:01.0: BAR 0 [io  0x1000-0x107f]: assigned
+[    0.627976] pci 0000:00:05.0: BAR 0 [io  0x1080-0x109f]: assigned
+[    0.628385] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.628561] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.628728] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.680234] virtio-pci 0000:00:01.0: enabling device (0000 -> 0003)
+[    0.684566] virtio-pci 0000:00:02.0: enabling device (0000 -> 0002)
+[    0.687205] virtio-pci 0000:00:03.0: enabling device (0000 -> 0002)
+[    0.689284] virtio-pci 0000:00:04.0: enabling device (0000 -> 0002)
+[    0.692084] virtio-pci 0000:00:05.0: enabling device (0000 -> 0003)
+[    0.701417] input: QEMU Virtio Keyboard as /devices/platform/4010000000.pcie/pci0000:00/0000:00:03.0/virtio2/input/input0
+[    0.703880] input: QEMU Virtio Tablet as /devices/platform/4010000000.pcie/pci0000:00/0000:00:04.0/virtio3/input/input1
+[    0.722967] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.729925] msm_serial: driver initialized
+[    0.730795] SuperH (H)SCI(F) driver initialized
+[    0.731184] STM32 USART driver initialized
+[    0.737938] [drm] pci: virtio-gpu-pci detected at 0000:00:02.0
+[    0.738647] [drm] features: -virgl +edid -resource_blob -host_visible
+[    0.738668] [drm] features: -context_init
+[    0.739769] [drm] number of scanouts: 1
+[    0.739916] [drm] number of cap sets: 0
+[    0.749210] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:02.0 on minor 0
+[    0.801509] Console: switching to colour frame buffer device 160x50
+[    0.808570] virtio-pci 0000:00:02.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+[    0.831032] loop: module loaded
+[    0.832682] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    0.837880] virtio_blk virtio0: [vda] 3153920 512-byte logical blocks (1.61 GB/1.50 GiB)
+[    0.850675]  vda: vda1 vda2
+[    0.857033] megasas: 07.727.03.00-rc1
+[    0.863648] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.866205] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.867662] Intel/Sharp Extended Query Table at 0x0031
+[    0.869743] Using buffer write method
+[    0.871047] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.873085] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.874146] Intel/Sharp Extended Query Table at 0x0031
+[    0.876690] Using buffer write method
+[    0.877485] Concatenating MTD devices:
+[    0.878102] (0): "0.flash"
+[    0.878831] (1): "0.flash"
+[    0.879153] into device "0.flash"
+[    0.904304] tun: Universal TUN/TAP device driver, 1.6
+[    0.915289] thunder_xcv, ver 1.0
+[    0.919042] thunder_bgx, ver 1.0
+[    0.920856] nicpf, ver 1.0
+[    0.925635] hns3: Hisilicon Ethernet Network Driver for Hip08 Family - version
+[    0.928519] hns3: Copyright (c) 2017 Huawei Corporation.
+[    0.931375] hclge is initializing
+[    0.933623] e1000: Intel(R) PRO/1000 Network Driver
+[    0.935947] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.938199] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.942437] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.945032] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.949063] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.952409] igbvf: Intel(R) Gigabit Virtual Function Network Driver
+[    0.954853] igbvf: Copyright (c) 2009 - 2012 Intel Corporation.
+[    0.957515] sky2: driver version 1.30
+[    0.963269] VFIO - User Level meta-driver version: 0.3
+[    0.972137] usbcore: registered new interface driver usb-storage
+[    0.986324] rtc-pl031 9010000.pl031: registered as rtc0
+[    0.989931] rtc-pl031 9010000.pl031: setting system clock to 2026-12-19T05:04:10 UTC (1797656650)
+[    0.994153] i2c_dev: i2c /dev entries driver
+[    1.010987] sdhci: Secure Digital Host Controller Interface driver
+[    1.013411] sdhci: Copyright(c) Pierre Ossman
+[    1.016893] Synopsys Designware Multimedia Card Interface Driver
+[    1.020738] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.032954] usbcore: registered new interface driver usbhid
+[    1.036196] usbhid: USB HID core driver
+[    1.049203] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    1.069116] NET: Registered PF_PACKET protocol family
+[    1.074027] 9pnet: Installing 9P2000 support
+[    1.077333] Key type dns_resolver registered
+[    1.101064] registered taskstats version 1
+[    1.105697] Loading compiled-in X.509 certificates
+[    1.120923] Demotion targets for Node 0: null
+[    1.133119] input: gpio-keys as /devices/platform/gpio-keys/input/input2
+[    1.144846] clk: Disabling unused clocks
+[    1.147985] PM: genpd: Disabling unused power domains
+[    1.150713] ALSA device list:
+[    1.152995]   No soundcards found.
+[    1.206133] EXT4-fs (vda2): orphan cleanup on readonly fs
+[    1.209934] EXT4-fs (vda2): mounted filesystem fd886a16-866f-4413-9618-b089c79e0462 ro with ordered data mode. Quota mode: none.
+[    1.212715] VFS: Mounted root (ext4 filesystem) readonly on device 254:2.
+[    1.218639] devtmpfs: mounted
+[    1.284216] Freeing unused kernel memory: 2944K
+[    1.290011] Run /sbin/init as init process
+[    1.483547] EXT4-fs (vda2): re-mounted fd886a16-866f-4413-9618-b089c79e0462 r/w.
+[    3.244082] udevd[179]: starting version 3.2.14
+[    3.315998] udevd[179]: starting eudev-3.2.14
+
+PIONIX OS
+Version 0.0.2 Alpha
+Architecture: ARM64
+Hardware: Raspberry Pi 3 Model B+
+(detected board: linux,dummy-virt)
+System initialized.
+
+
+Pionix OS 0.0.1 Alpha - experimental build, not for production use.
+Type 'pionix-help' for commands. Logs: /var/log/pionix/
+root@pionix:~# 
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open('/tmp/as-user','wb')
+.write(base64.b64decode(sys.argv[1]))" IyEvYmluL3NoCnBpZD0kKHBncmVwIC1mIC91c3IvY
+mluL3Bpb25peC1zaGVsbCB8IGhlYWQgLW4gMSkKWyAtbiAiJHBpZCIgXSB8fCB7IGVjaG8gIm5vIHBpb
+25peC1zaGVsbCI7IGV4aXQgOTA7IH0KZm9yIHYgaW4gJCh0ciAnXDAnICdcbicgPCAvcHJvYy8kcGlkL
+2Vudmlyb24gfCBncmVwIC1FICdeKERCVVNfU0VTU0lPTl9CVVNfQUREUkVTU3xXQVlMQU5EX0RJU1BMQ
+Vl8WERHX1JVTlRJTUVfRElSfExBTkd8SE9NRXxYREdfQ1VSUkVOVF9ERVNLVE9QKT0nKTsgZG8KCWV4c
+G9ydCAiJHYiCmRvbmUKZXhlYyBzdSAtcyAvYmluL3NoIHBpb25peCAtYyAiY2QgL2hvbWUvcGlvbml4I
+CYmIGV4cG9ydCBEQlVTX1NFU1NJT05fQlVTX0FERFJFU1M9JyREQlVTX1NFU1NJT05fQlVTX0FERFJFU
+1MnIFdBWUxBTkRfRElTUExBWT0nJFdBWUxBTkRfRElTUExBWScgWERHX1JVTlRJTUVfRElSPSckWERHX
+1JVTlRJTUVfRElSJyBMQU5HPSckTEFORycgSE9NRT0vaG9tZS9waW9uaXg7ICQqIgo= && chmod 075
+5 /tmp/as-user; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open('/tmp/tl.sh','wb').w
+rite(base64.b64decode(sys.argv[1]))" IyEvYmluL3NoCiMgdXNhZ2U6IHRsLnNoIEFQUF9JRCB
+DT01NQU5EICAgKGFzIHRoZSBkZXNrdG9wIHVzZXIsIGluc2lkZSB0aGUgc2Vzc2lvbikKcm0gLWYgL3R
+tcC90bC5vdXQgL3RtcC90bC5pbjsgbWtmaWZvIC90bXAvdGwuaW4KL3Vzci9saWJleGVjL3Bpb25peC9
+waW9uaXgtdG9wbGV2ZWwgPCAvdG1wL3RsLmluID4gL3RtcC90bC5vdXQgMj4mMSAmCmV4ZWMgMz4vdG1
+wL3RsLmluCnNsZWVwIDIKaWQ9JChncmVwICciYXBwX2lkIicgL3RtcC90bC5vdXQgfCBncmVwICJcIiQ
+xXCIiIHwgc2VkICdzLy4qImlkIjpcKFswLTldKlwpLiovXDEvJyB8IGhlYWQgLW4gMSkKWyAtbiAiJGl
+kIiBdICYmIGVjaG8gIiQyICRpZCIgPiYzCnNsZWVwIDMKZXhlYyAzPiYtCnNsZWVwIDEKY2F0IC90bXA
+vdGwub3V0Cg== && chmod 0755 /tmp/tl.sh; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; for i in $(seq 1 200); do grep -q ready /home/pionix/.l
+ocal/state/pionix/shell.log 2>/dev/null && break; sleep 2; done; cat /home/pioni
+x/.local/state/pionix/session.log; cat /home/pionix/.local/state/pionix/shell.lo
+g; echo @@E$?
+@@B
+=== Pionix Desktop session 2026-12-19 02:04:19 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 19 02:04 by-path
+crw-rw----    1 root     video     226,   0 Dec 19 02:04 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 19 02:04 renderD128
+starting labwc (WLR_RENDERER=auto)
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.874 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.904 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "eglInitialize"
+00:00:00.922 [ERROR] [render/egl.c:269] Failed to initialize EGL
+00:00:00.923 [ERROR] [render/egl.c:611] Failed to initialize EGL context
+00:00:00.923 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL
+00:00:00.924 [ERROR] [render/wlr_renderer.c:279] Could not initialize renderer
+00:00:00.924 [ERROR] [../src/server.c:508] unable to create renderer
+labwc exited rc=1 after 1 s (WLR_RENDERER=auto)
+starting labwc (WLR_RENDERER=pixman)
+Fontconfig warning: using without calling FcInit()
+pionix-shell 0.0.2: ready
+@@E0
+root@pionix:~# echo @@B; ps -o user,args | grep -E 'labwc|pionix-shell|pionix-to
+plevel|swayidle|seatd' | grep -v grep; echo @@E$?
+@@B
+root     /usr/bin/seatd -g video
+pionix   dbus-run-session -- labwc
+pionix   labwc
+pionix   {pionix-shell} /usr/bin/python3 /usr/bin/pionix-shell
+pionix   swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+pionix   /usr/libexec/pionix/pionix-toplevel
+@@E0
+root@pionix:~# echo @@B; for i in $(seq 1 60); do pgrep -f /usr/bin/pionix-setti
+ngs >/dev/null && break; sleep 1; done; pgrep -f /usr/bin/pionix-settings; echo 
+@@E$?
+@@B
+598
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page tela; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page personalizacao; ech
+o @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page dispositivos; echo 
+@@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page audio; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page rede; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page idioma; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page energia; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page sobre; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; ls /home/pionix/.local/state/pionix/; ps -o args | grep
+ -c '[p]ionix-settings'; echo @@E$?
+@@B
+[0;0msession.log[m  [0;0mshell.log[m
+1
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings maximize; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unmaximize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings activate; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'pionix-files /usr/share/pionix >/dev/null
+ 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'pionix-editor /etc/os-release >/dev/null 
+2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'foot >/tmp/foot.log 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; ps -o args | grep -E '[p]ionix-files|[p]ionix-editor|^f
+oot'; echo ---; cat /tmp/foot.log; echo @@E$?
+@@B
+{pionix-files} /usr/bin/python3 /usr/bin/pionix-files /usr/share/pionix
+{pionix-editor} /usr/bin/python3 /usr/bin/pionix-editor /etc/os-release
+foot
+---
+warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance
+@@E0
+root@pionix:~# echo @@B; head -n 4 /home/pionix/.config/foot/foot.ini; echo @@E$
+?
+@@B
+# Generated by Pionix Settings - changes here are overwritten
+[main]
+font=DejaVu Sans Mono:size=11.0
+title=Terminal
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh foot activate; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":3}
+@@E0
+root@pionix:~# echo @@B; ls /home/pionix; echo @@E$?
+@@B
+[1;34mDocumentos[m         [1;34mDownloads[m          [1;34mImagens[m            [0;0mpionix-teclado-ok[m
+@@E0
+root@pionix:~# echo @@B; python3 -c "import os; print(ascii(sorted(os.listdir('/
+home/pionix'))))"; grep -c 'Compose file' /tmp/foot.log; echo @@E$?
+@@B
+['.cache', '.config', '.local', 'Documentos', 'Downloads', 'Imagens', 'pionix-teclado-ok', 'pionix-\xe3']
+0
+@@E1
+root@pionix:~# echo @@B; python3 -c "import os; [os.remove('/home/pionix/' + n) 
+for n in os.listdir('/home/pionix') if n.startswith('pionix-')]"; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user "pionix-notify 'Teste do Pionix' 'Notifica
+ção enviada pelo teste automático'"; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --notifications; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh foot minimize; /tmp/as-user /tm
+p/tl.sh org.pionix.Files minimize; /tmp/as-user /tmp/tl.sh org.pionix.Editor min
+imize; /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":3}
+{"ev":"done","id":1}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":2}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":2}
+{"ev":"done","id":4}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":4}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --power; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open('/tmp/theme.py','wb'
+).write(base64.b64decode(sys.argv[1]))" aW1wb3J0IHN5cwpzeXMucGF0aC5pbnNlcnQoMCwg
+Jy91c3IvbGliL3Bpb25peCcpCmZyb20gcGlvbml4IGltcG9ydCBjb25maWcKcyA9IGNvbmZpZy5sb2Fk
+KCkKcy51cGRhdGUodGhlbWU9J2xpZ2h0JywgbGFuZ3VhZ2U9J2VuJywgYWNjZW50PSd2aW9sZXQnLCB3
+YWxscGFwZXI9J2F1cm9yYScpCmNvbmZpZy5zYXZlKHMpCmNvbmZpZy53cml0ZV9hbGwocykKY29uZmln
+LnJlY29uZmlndXJlX2NvbXBvc2l0b3IoKQo= && chmod 0644 /tmp/theme.py; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'python3 /tmp/theme.py'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --restart; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --menu; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":4}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone America/Recife' && cat /etc/timezone; echo @@E$?
+@@B
+America/Recife
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone ../../etc/passwd'; echo @@E$?
+@@B
+pionix-admin: invalid time zone
+@@E1
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /bin/sh -c id'; echo @@E$?
+@@B
+sudo: uma senha é necessária
+@@E1
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone America/Sao_Paulo'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /var/log/pionix/admin.log; echo @@E$?
+@@B
+2026-12-19 02:09:57 [pionix] timezone America/Recife
+2026-12-19 02:09:58 [pionix] timezone ../../etc/passwd
+2026-12-19 02:09:58 [pionix] ERROR: invalid time zone
+2026-12-19 02:09:59 [pionix] timezone America/Sao_Paulo
+@@E0
+root@pionix:~# echo @@B; ip -4 addr show eth0; cat /etc/resolv.conf; echo @@E$?
+@@B
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast qlen 1000
+    inet 10.0.2.15/24 scope global eth0
+       valid_lft forever preferred_lft forever
+# Generated by Pionix resolvconf
+nameserver 10.0.2.3
+@@E0
+root@pionix:~# echo @@B; grep -hE -B2 -A12 'Traceback|^[A-Za-z]+Error:|^[A-Za-z]
++Warning:' /home/pionix/.local/state/pionix/*.log | head -n 80; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kerne
+l panic'; echo @@E$?
+@@B
+0
+@@E1
+root@pionix:~# echo @@B; free -m; ps -o pid,user,rss,args | sort -k3 -n -r | hea
+d -n 12; echo @@E$?
+@@B
+              total        used        free      shared  buff/cache   available
+Mem:            968         149         711          27         107         727
+Swap:             0           0           0
+  825 pionix   9244 foot
+  179 root     2536 /sbin/udevd
+  563 pionix   2224 dbus-daemon --nofork --print-address 4 --session
+ 1106 root     2032 ps -o pid,user,rss,args
+  826 pionix   1980 /bin/sh
+  537 pionix   1928 {pionix-session} /bin/sh /usr/bin/pionix-session
+  289 dbus     1844 /usr/bin/dbus-daemon --system --syslog
+  526 root     1788 -sh
+  525 pionix   1680 -sh
+  139 root     1620 /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+  151 root     1596 /sbin/klogd -n
+ 1107 root     1524 sort -k3 -n -r
+@@E0
+root@pionix:~# echo @@B; cat /home/pionix/.local/state/pionix/session.log /home/
+pionix/.local/state/pionix/shell.log; echo @@E$?
+@@B
+=== Pionix Desktop session 2026-12-19 02:04:19 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 19 02:04 by-path
+crw-rw----    1 root     video     226,   0 Dec 19 02:04 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 19 02:04 renderD128
+starting labwc (WLR_RENDERER=auto)
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.874 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.904 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "eglInitialize"
+00:00:00.922 [ERROR] [render/egl.c:269] Failed to initialize EGL
+00:00:00.923 [ERROR] [render/egl.c:611] Failed to initialize EGL context
+00:00:00.923 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL
+00:00:00.924 [ERROR] [render/wlr_renderer.c:279] Could not initialize renderer
+00:00:00.924 [ERROR] [../src/server.c:508] unable to create renderer
+labwc exited rc=1 after 1 s (WLR_RENDERER=auto)
+starting labwc (WLR_RENDERER=pixman)
+Fontconfig warning: using without calling FcInit()
+pionix-shell 0.0.2: ready
+pionix-shell 0.0.2: ready
+@@E0
+root@pionix:~# /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin poweroff'
+Pionix OS: shutting down... (wait for the green LED to stop, then unplug)
+root@pionix:~# [  359.582668] EXT4-fs (vda2): re-mounted fd886a16-866f-4413-9618-b089c79e0462 ro.
+[  361.626318] Flash device refused suspend due to active operation (state 20)
+[  361.629981] Flash device refused suspend due to active operation (state 20)
+[  361.633301] reboot: Power down

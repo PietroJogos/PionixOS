@@ -1,0 +1,477 @@
+$ for i in $(seq 1 200); do grep -q ready /home/pionix/.local/state/pionix/shell.log 2>/dev/null && break; sleep 2; done; cat /home/pionix/.local/state/pionix/session.log; cat /home/pionix/.local/state/pionix/shell.log
+=== Pionix Desktop session 2026-12-19 02:04:19 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 19 02:04 by-path
+crw-rw----    1 root     video     226,   0 Dec 19 02:04 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 19 02:04 renderD128
+starting labwc (WLR_RENDERER=auto)
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.874 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.904 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "eglInitialize"
+00:00:00.922 [ERROR] [render/egl.c:269] Failed to initialize EGL
+00:00:00.923 [ERROR] [render/egl.c:611] Failed to initialize EGL context
+00:00:00.923 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL
+00:00:00.924 [ERROR] [render/wlr_renderer.c:279] Could not initialize renderer
+00:00:00.924 [ERROR] [../src/server.c:508] unable to create renderer
+labwc exited rc=1 after 1 s (WLR_RENDERER=auto)
+starting labwc (WLR_RENDERER=pixman)
+Fontconfig warning: using without calling FcInit()
+pionix-shell 0.0.2: ready
+[rc=0]
+
+$ ps -o user,args | grep -E 'labwc|pionix-shell|pionix-toplevel|swayidle|seatd' | grep -v grep
+root     /usr/bin/seatd -g video
+pionix   dbus-run-session -- labwc
+pionix   labwc
+pionix   {pionix-shell} /usr/bin/python3 /usr/bin/pionix-shell
+pionix   swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+pionix   /usr/libexec/pionix/pionix-toplevel
+[rc=0]
+
+$ for i in $(seq 1 60); do pgrep -f /usr/bin/pionix-settings >/dev/null && break; sleep 1; done; pgrep -f /usr/bin/pionix-settings
+598
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page tela
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page personalizacao
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page dispositivos
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page audio
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page rede
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page idioma
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page energia
+
+[rc=0]
+
+$ /tmp/as-user pionix-settings --page sobre
+
+[rc=0]
+
+$ ls /home/pionix/.local/state/pionix/; ps -o args | grep -c '[p]ionix-settings'
+session.log  shell.log
+1
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings maximize
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings unmaximize
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings activate
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":1}
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+[rc=0]
+
+$ /tmp/as-user 'pionix-files /usr/share/pionix >/dev/null 2>&1 &'
+
+[rc=0]
+
+$ /tmp/as-user 'pionix-editor /etc/os-release >/dev/null 2>&1 &'
+
+[rc=0]
+
+$ /tmp/as-user 'foot >/tmp/foot.log 2>&1 &'
+
+[rc=0]
+
+$ ps -o args | grep -E '[p]ionix-files|[p]ionix-editor|^foot'; echo ---; cat /tmp/foot.log
+{pionix-files} /usr/bin/python3 /usr/bin/pionix-files /usr/share/pionix
+{pionix-editor} /usr/bin/python3 /usr/bin/pionix-editor /etc/os-release
+foot
+---
+warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance
+[rc=0]
+
+$ head -n 4 /home/pionix/.config/foot/foot.ini
+# Generated by Pionix Settings - changes here are overwritten
+[main]
+font=DejaVu Sans Mono:size=11.0
+title=Terminal
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh foot activate
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":3}
+[rc=0]
+
+$ ls /home/pionix
+Documentos         Downloads          Imagens            pionix-teclado-ok
+[rc=0]
+
+$ python3 -c "import os; print(ascii(sorted(os.listdir('/home/pionix'))))"; grep -c 'Compose file' /tmp/foot.log
+['.cache', '.config', '.local', 'Documentos', 'Downloads', 'Imagens', 'pionix-teclado-ok', 'pionix-\xe3']
+0
+[rc=1]
+
+$ python3 -c "import os; [os.remove('/home/pionix/' + n) for n in os.listdir('/home/pionix') if n.startswith('pionix-')]"
+
+[rc=0]
+
+$ /tmp/as-user "pionix-notify 'Teste do Pionix' 'Notificação enviada pelo teste automático'"
+
+[rc=0]
+
+$ /tmp/as-user pionix-shell --notifications
+
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh foot minimize; /tmp/as-user /tmp/tl.sh org.pionix.Files minimize; /tmp/as-user /tmp/tl.sh org.pionix.Editor minimize; /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":3}
+{"ev":"done","id":1}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":2}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":2}
+{"ev":"done","id":4}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":4}
+[rc=0]
+
+$ /tmp/as-user pionix-shell --power
+
+[rc=0]
+
+$ /tmp/as-user 'python3 /tmp/theme.py'
+
+[rc=0]
+
+$ /tmp/as-user pionix-shell --restart
+
+[rc=0]
+
+$ /tmp/as-user pionix-shell --menu
+
+[rc=0]
+
+$ /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"title","id":1,"v":"pionix — Arquivos"}
+{"ev":"app_id","id":1,"v":"org.pionix.Files"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":2,"v":"org.pionix.Editor"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Terminal"}
+{"ev":"app_id","id":3,"v":"foot"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Configurações"}
+{"ev":"app_id","id":4,"v":"org.pionix.Settings"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":4,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":4}
+[rc=0]
+
+$ /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin timezone America/Recife' && cat /etc/timezone
+America/Recife
+[rc=0]
+
+$ /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin timezone ../../etc/passwd'
+pionix-admin: invalid time zone
+[rc=1]
+
+$ /tmp/as-user 'sudo -n /bin/sh -c id'
+sudo: uma senha é necessária
+[rc=1]
+
+$ /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin timezone America/Sao_Paulo'
+
+[rc=0]
+
+$ cat /var/log/pionix/admin.log
+2026-12-19 02:09:57 [pionix] timezone America/Recife
+2026-12-19 02:09:58 [pionix] timezone ../../etc/passwd
+2026-12-19 02:09:58 [pionix] ERROR: invalid time zone
+2026-12-19 02:09:59 [pionix] timezone America/Sao_Paulo
+[rc=0]
+
+$ ip -4 addr show eth0; cat /etc/resolv.conf
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast qlen 1000
+    inet 10.0.2.15/24 scope global eth0
+       valid_lft forever preferred_lft forever
+# Generated by Pionix resolvconf
+nameserver 10.0.2.3
+[rc=0]
+
+$ grep -hE -B2 -A12 'Traceback|^[A-Za-z]+Error:|^[A-Za-z]+Warning:' /home/pionix/.local/state/pionix/*.log | head -n 80
+
+[rc=0]
+
+$ dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kernel panic'
+0
+[rc=1]
+
+$ free -m; ps -o pid,user,rss,args | sort -k3 -n -r | head -n 12
+              total        used        free      shared  buff/cache   available
+Mem:            968         149         711          27         107         727
+Swap:             0           0           0
+  825 pionix   9244 foot
+  179 root     2536 /sbin/udevd
+  563 pionix   2224 dbus-daemon --nofork --print-address 4 --session
+ 1106 root     2032 ps -o pid,user,rss,args
+  826 pionix   1980 /bin/sh
+  537 pionix   1928 {pionix-session} /bin/sh /usr/bin/pionix-session
+  289 dbus     1844 /usr/bin/dbus-daemon --system --syslog
+  526 root     1788 -sh
+  525 pionix   1680 -sh
+  139 root     1620 /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+  151 root     1596 /sbin/klogd -n
+ 1107 root     1524 sort -k3 -n -r
+[rc=0]
+
+              total        used        free      shared  buff/cache   available
+Mem:            968         149         711          27         107         727
+Swap:             0           0           0
+  825 pionix   9244 foot
+  179 root     2536 /sbin/udevd
+  563 pionix   2224 dbus-daemon --nofork --print-address 4 --session
+ 1106 root     2032 ps -o pid,user,rss,args
+  826 pionix   1980 /bin/sh
+  537 pionix   1928 {pionix-session} /bin/sh /usr/bin/pionix-session
+  289 dbus     1844 /usr/bin/dbus-daemon --system --syslog
+  526 root     1788 -sh
+  525 pionix   1680 -sh
+  139 root     1620 /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+  151 root     1596 /sbin/klogd -n
+ 1107 root     1524 sort -k3 -n -r
+$ cat /home/pionix/.local/state/pionix/session.log /home/pionix/.local/state/pionix/shell.log
+=== Pionix Desktop session 2026-12-19 02:04:19 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 19 02:04 by-path
+crw-rw----    1 root     video     226,   0 Dec 19 02:04 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 19 02:04 renderD128
+starting labwc (WLR_RENDERER=auto)
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.874 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.904 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+libEGL warning: egl: failed to create dri2 screen
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+00:00:00.922 [ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "eglInitialize"
+00:00:00.922 [ERROR] [render/egl.c:269] Failed to initialize EGL
+00:00:00.923 [ERROR] [render/egl.c:611] Failed to initialize EGL context
+00:00:00.923 [ERROR] [render/gles2/renderer.c:499] Could not initialize EGL
+00:00:00.924 [ERROR] [render/wlr_renderer.c:279] Could not initialize renderer
+00:00:00.924 [ERROR] [../src/server.c:508] unable to create renderer
+labwc exited rc=1 after 1 s (WLR_RENDERER=auto)
+starting labwc (WLR_RENDERER=pixman)
+Fontconfig warning: using without calling FcInit()
+pionix-shell 0.0.2: ready
+pionix-shell 0.0.2: ready
+[rc=0]

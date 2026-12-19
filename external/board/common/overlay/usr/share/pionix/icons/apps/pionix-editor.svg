@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pionix icon "pionix-editor". Original artwork, Pionix OS project (MIT). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4338CA"/></linearGradient></defs>
+  <rect x="3" y="3" width="42" height="42" rx="11" fill="url(#g)"/>
+  <rect x="3" y="3" width="42" height="21" rx="11" fill="#FFFFFF" opacity="0.08"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12 h13 l6 6 v18 h-19 z" fill="#FFFFFF" fill-opacity="0.2"/><path d="M19 22 h10 M19 27 h10 M19 32 h6"/></g>
+</svg>

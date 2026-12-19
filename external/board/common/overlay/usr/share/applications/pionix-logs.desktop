@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Registros do sistema
+Name[en]=System Logs
+Comment=Registro de inicialização e mensagens do sistema
+Comment[en]=Boot log and system messages
+Exec=foot --app-id=pionix-logs --title=Registros --hold sh -c 'cat /var/log/pionix/boot.log; echo; tail -n 120 /var/log/messages'
+Icon=pionix-logs
+Categories=Pionix;System;
+X-Pionix-Order=21
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=pionix-logs
+Keywords=logs;registros;mensagens;eventos;events;

@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnóstico
+Name[en]=Diagnostics
+Comment=Verificação rápida do hardware e do sistema
+Comment[en]=Quick hardware and system check
+Exec=foot --app-id=pionix-diagnostics --title=Diagnóstico --hold pionix-diag
+Icon=pionix-diagnostics
+Categories=Pionix;System;
+X-Pionix-Order=22
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=pionix-diagnostics
+Keywords=diagnóstico;teste;hardware;diagnostics;test;

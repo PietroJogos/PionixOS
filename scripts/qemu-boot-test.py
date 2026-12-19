@@ -25,6 +25,8 @@ import threading
 import time
 import zlib
 
+VERSION = os.environ.get("PIONIX_VERSION", "0.0.2")
+
 ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b[=>]")
 RESULTS = []
 
@@ -151,7 +153,7 @@ def ppm_to_png(ppm_path, png_path):
 def boot(img, kernel, dtb, cmdline, work, tag, logprefix):
     q = Qemu(img, kernel, dtb, cmdline, work, tag, logprefix)
     t0 = time.time()
-    banner = (r"PIONIX OS\nVersion 0\.0\.1 Alpha\nArchitecture: ARM64\n"
+    banner = (r"PIONIX OS\nVersion " + re.escape(VERSION) + r" Alpha\nArchitecture: ARM64\n"
               r"Hardware: Raspberry Pi 3 Model B\+\n(?:\(detected board: [^\n]*\)\n)?System initialized\.")
     m = q.wait_for(banner, 420)
     record(bool(m), f"[{tag}] startup screen shown on serial console", f"{time.time() - t0:.1f}s after power-on")
@@ -217,13 +219,28 @@ def main():
             record("-pionix" in out and "aarch64" in out, "kernel is *-pionix on aarch64",
                    (re.search(r"Linux pionix (\S+)", out) or [None, "?"])[1])
             rc, out = run("pionix-info")
-            record(rc == 0 and "Pionix OS 0.0.1 Alpha" in out, "pionix-info runs")
+            record(rc == 0 and f"Pionix OS {VERSION} Alpha" in out, "pionix-info runs")
             rc, out = run("cat /var/log/pionix/expand.log; df -m / | tail -n1")
             mb = re.search(r"\s(\d+)\s+\d+\s+\d+\s+\d+%\s+/\s*$", out, re.M)
             record(bool(mb) and int(mb.group(1)) > 1500, "first boot expanded root FS to fill the (2 GiB) card",
                    f"root size {mb.group(1) if mb else '?'} MiB")
             rc, out = run("cat /proc/consoles; cat /sys/class/graphics/fb0/virtual_size")
             record(rc == 0 and "tty1" in out, "HDMI framebuffer console (fb0 + tty1) active", out.strip().replace("\n", " | "))
+            # 0.0.2: tty1 (HDMI) logs in the desktop user and starts the Pionix
+            # Desktop. QEMU raspi3b has no VC4 KMS, so the session must fall back
+            # (GPU -> pixman -> text console) and leave a usable shell on tty1.
+            rc, out = run("for i in $(seq 1 60); do grep -q 'exited rc=.*(WLR_RENDERER=pixman)' /home/pionix/.local/state/pionix/session.log "
+                          "2>/dev/null && ! pgrep -x labwc >/dev/null && break; sleep 2; done; "
+                          "cat /home/pionix/.local/state/pionix/session.log; ps | grep -c '[l]abwc'", 150)
+            # both attempts must really have run (not just the word "pixman" in labwc's own help text)
+            tried = ("starting labwc (WLR_RENDERER=auto)" in out and "starting labwc (WLR_RENDERER=pixman)" in out
+                     and "(WLR_RENDERER=pixman)\n" in out.replace("\r", ""))
+            record(tried and "had started" not in out and out.strip().endswith("0"),
+                   "desktop session without GPU falls back to the text console (GPU -> pixman -> console)")
+            rc, out = run("ps -o user,args | grep -E '^ *pionix +-?sh' | head -n 2")
+            record("pionix" in out, "tty1 shell runs as the desktop user 'pionix'", out.strip().replace("\n", " | "))
+            rc, out = run("ls /dev/dri 2>&1; lsmod 2>/dev/null | grep -c vc4")
+            transcript.append(out)
             rc, out = run("grep -E '^N:|^H:' /proc/bus/input/devices")
             record("kbd" in out, "USB keyboard detected by the kernel (input handler kbd)",
                    " ".join(l for l in out.splitlines() if l.startswith("N:")))

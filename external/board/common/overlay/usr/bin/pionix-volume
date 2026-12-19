@@ -1,0 +1,58 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+"""pionix-volume up|down|mute|get|set PERCENT  (volume keys of the Pionix Desktop)"""
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/pionix")
+from pionix import audio, config  # noqa: E402
+from pionix.i18n import Translator  # noqa: E402
+
+
+def osd(text):
+    idf = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "pionix-volume.id")
+    try:
+        old = open(idf).read().strip()
+    except OSError:
+        old = "0"
+    try:
+        out = subprocess.run(["pionix-notify", "-p", "-t", "1500", "-r", old or "0", "-i", "pionix-volume", text],
+                             capture_output=True, text=True, timeout=4).stdout.strip()
+        if out.isdigit():
+            with open(idf, "w") as fh:
+                fh.write(out)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def main(argv):
+    s = config.load()
+    _ = Translator(s.get("language")).gettext
+    card = audio.default_card(s)
+    cmd = argv[1] if len(argv) > 1 else "get"
+    if card is None:
+        print(_("Nenhum dispositivo de áudio encontrado."), file=sys.stderr)
+        return 1
+    if cmd == "up":
+        audio.set_muted(card, False)
+        audio.step(card, 5)
+    elif cmd == "down":
+        audio.step(card, -5)
+    elif cmd == "mute":
+        _v, muted, _c = audio.get(card)
+        audio.set_muted(card, not muted)
+    elif cmd == "set" and len(argv) > 2 and argv[2].isdigit():
+        audio.set_volume(card, int(argv[2]))
+    vol, muted, _c = audio.get(card)
+    if vol is None:
+        print(_("Este dispositivo não tem controle de volume."))
+        return 1
+    text = _("Mudo") if muted else _("Volume: {v}%").format(v=vol)
+    print(text)
+    if cmd != "get":
+        osd(text)
+    return 0
+
+
+sys.exit(main(sys.argv))

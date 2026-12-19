@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Name[en]=Terminal
+Comment=Linha de comando do Pionix OS
+Comment[en]=Pionix OS command line
+Exec=foot
+Icon=pionix-terminal
+Categories=Pionix;System;TerminalEmulator;
+X-Pionix-Order=10
+X-Pionix-Favorite=true
+X-Pionix-Desktop=true
+StartupWMClass=foot
+Keywords=terminal;console;shell;linha de comando;comandos;

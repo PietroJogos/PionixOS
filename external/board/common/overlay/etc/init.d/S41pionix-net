@@ -1,0 +1,36 @@
+#!/bin/sh
+#
+# Pionix OS: wired network (DHCP on eth0 with udhcpc) and Wi-Fi regulatory
+# domain. Wi-Fi itself is managed by iwd (S40iwd) and Configurações > Rede.
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	cc=$(cat /etc/pionix/wifi-country 2>/dev/null)
+	[ -n "${cc}" ] || cc=BR
+	command -v iw >/dev/null 2>&1 && iw reg set "${cc}" 2>/dev/null
+	ip link set lo up 2>/dev/null
+	for i in /sys/class/net/eth* /sys/class/net/en*; do
+		[ -e "${i}" ] || continue
+		n=$(basename "${i}")
+		ip link set "${n}" up
+		udhcpc -i "${n}" -b -S -t 4 -T 3 -p "/run/udhcpc.${n}.pid" \
+			-s /usr/libexec/pionix/udhcpc.script >/dev/null 2>&1
+		pionix_log "net: DHCP started on ${n}"
+	done
+}
+
+stop() {
+	for p in /run/udhcpc.*.pid; do
+		[ -f "${p}" ] && kill "$(cat "${p}")" 2>/dev/null
+	done
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart) stop; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

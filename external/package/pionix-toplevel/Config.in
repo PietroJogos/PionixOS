@@ -1,0 +1,8 @@
+config BR2_PACKAGE_PIONIX_TOPLEVEL
+	bool "pionix-toplevel"
+	depends on !BR2_STATIC_LIBS # wayland
+	depends on BR2_TOOLCHAIN_HAS_THREADS # wayland
+	select BR2_PACKAGE_WAYLAND
+	help
+	  Window list bridge (wlr-foreign-toplevel-management -> JSON)
+	  used by the Pionix Desktop taskbar.

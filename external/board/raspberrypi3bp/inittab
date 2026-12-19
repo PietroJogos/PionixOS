@@ -17,8 +17,10 @@ null::sysinit:/bin/ln -sf /proc/self/fd/2 /dev/stderr
 ::sysinit:/etc/init.d/rcS
 
 # Terminals: HDMI console (tty1) and serial console (ttyAMA0, GPIO14/15)
-# Alpha builds log in automatically as root (no network services run).
-tty1::respawn:/sbin/getty -L -n -l /usr/libexec/pionix/autologin 0 tty1 linux
+# tty1 logs in the desktop user "pionix" and starts Pionix Desktop (falls back
+# to the text console if the graphical session cannot start). The serial
+# console logs in as root for diagnostics.
+tty1::respawn:/sbin/getty -L -n -l /usr/libexec/pionix/autologin-desktop 0 tty1 linux
 ttyAMA0::respawn:/sbin/getty -L -n -l /usr/libexec/pionix/autologin 115200 ttyAMA0 vt100
 
 # Ctrl+Alt+Del on the USB keyboard reboots

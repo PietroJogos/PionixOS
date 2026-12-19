@@ -1,0 +1,30 @@
+#!/bin/sh
+# Pionix OS udhcpc event script: configure the address and route, and hand
+# DNS servers to resolvconf (shared with iwd).
+[ -n "$1" ] || exit 1
+mkdir -p /var/log/pionix
+case "$1" in
+deconfig)
+	ip -4 addr flush dev "${interface}" 2>/dev/null
+	ip link set "${interface}" up
+	resolvconf -d "${interface}" 2>/dev/null
+	;;
+renew | bound)
+	ip -4 addr flush dev "${interface}"
+	ip -4 addr add "${ip}/${mask:-24}" ${broadcast:+broadcast "${broadcast}"} dev "${interface}"
+	if [ -n "${router}" ]; then
+		while ip -4 route del default dev "${interface}" 2>/dev/null; do :; done
+		metric=10
+		for r in ${router}; do
+			ip -4 route add default via "${r}" dev "${interface}" metric "${metric}"
+			metric=$((metric + 1))
+		done
+	fi
+	{
+		[ -n "${domain}" ] && echo "search ${domain}"
+		for d in ${dns}; do echo "nameserver ${d}"; done
+	} | resolvconf -a "${interface}"
+	echo "$(date '+%F %T') ${interface} ${1}: ${ip} via ${router} dns ${dns}" >> /var/log/pionix/net.log
+	;;
+esac
+exit 0

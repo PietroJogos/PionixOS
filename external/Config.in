@@ -1,1 +1,7 @@
-# Pionix OS external tree: no custom packages yet (0.0.1 Alpha).
+menu "Pionix OS packages"
+	source "$BR2_EXTERNAL_PIONIX_PATH/package/labwc/Config.in"
+	source "$BR2_EXTERNAL_PIONIX_PATH/package/gtk-layer-shell/Config.in"
+	source "$BR2_EXTERNAL_PIONIX_PATH/package/swayidle/Config.in"
+	source "$BR2_EXTERNAL_PIONIX_PATH/package/pionix-toplevel/Config.in"
+	source "$BR2_EXTERNAL_PIONIX_PATH/package/pionix-xcompose/Config.in"
+endmenu

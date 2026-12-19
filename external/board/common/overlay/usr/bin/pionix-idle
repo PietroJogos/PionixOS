@@ -1,0 +1,8 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# pionix-idle: turn the screen off after the idle time set in
+# Configurações > Energia (power.blank_minutes; 0 = never). Uses swayidle.
+min=$(pionix-config get power.blank_minutes 2>/dev/null)
+case "${min}" in '' | *[!0-9]*) min=10 ;; esac
+[ "${min}" -gt 0 ] || exit 0
+exec swayidle -w timeout $((min * 60)) 'pionix-config dpms off' resume 'pionix-config dpms on'

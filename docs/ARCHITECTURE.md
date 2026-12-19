@@ -1,82 +1,143 @@
-# Arquitetura do Pionix OS 0.0.1 Alpha
+# Arquitetura do Pionix OS 0.0.2 Alpha
 
 ## Camadas
 
 ```
-+---------------------------------------------------------------+
-| Ferramentas Pionix: pionix-info, pionix-diag, pionix-power,   |
-| pionix-keymap, pionix-help  (shell POSIX, /usr/sbin)          |
-+---------------------------------------------------------------+
-| Inicialização: BusyBox init + rcS Pionix (logado) + scripts   |
-| S00 early/bootcount, S01 syslogd, S02 klogd, S10 mdev,        |
-| S11 /boot, S12 expansão do rootfs, S20 teclado,               |
-| S98 diagnóstico de boot, S99 tela inicial                     |
-+---------------------------------------------------------------+
-| Userland mínima: BusyBox, glibc, util-linux (sfdisk/partx),   |
-| e2fsprogs (resize2fs), kbd (layouts), kmod                    |
-+---------------------------------------------------------------+
-| Kernel Linux (fork oficial Raspberry Pi, bcm2711_defconfig    |
-| + fragmento Pionix, LOCALVERSION "-pionix"), ARM64            |
-+---------------------------------------------------------------+
-| Firmware de boot Raspberry Pi: bootcode.bin, start.elf,       |
-| fixup.dat, config.txt, cmdline.txt, DTBs, overlays            |
-+---------------------------------------------------------------+
-| Hardware: Raspberry Pi 3 Model B+ (BCM2837B0, 4x Cortex-A53)  |
-+---------------------------------------------------------------+
++---------------------------------------------------------------------+
+| Aplicativos Pionix (Python 3 + GTK 3, /usr/lib/pionix):             |
+|  Configurações, Arquivos, Editor de texto; Terminal = foot           |
++---------------------------------------------------------------------+
+| Pionix Desktop: pionix-shell (área de trabalho, barra de tarefas,   |
+|  menu + pesquisa, calendário, rede, volume, notificações, energia)  |
+|  + pionix-toplevel (C, lista de janelas) + pionix-idle (swayidle)   |
++---------------------------------------------------------------------+
+| Compositor Wayland: labwc 0.9 (wlroots 0.19), decoração de janelas, |
+|  tema e cursores Pionix; seatd (acesso ao vídeo/entrada sem root)   |
++---------------------------------------------------------------------+
+| Gráficos: Mesa (Gallium vc4, EGL/GLES2/GBM) ou pixman (software);   |
+|  libinput, xkbcommon, GTK 3, librsvg, gtk-layer-shell, PyGObject    |
++---------------------------------------------------------------------+
+| Serviços: eudev, D-Bus, iwd (Wi-Fi), BlueZ, udhcpc, ntpd, ALSA,     |
+|  sudo (só pionix-admin), syslogd                                    |
++---------------------------------------------------------------------+
+| Inicialização: BusyBox init + rcS Pionix (logado) + scripts S??     |
++---------------------------------------------------------------------+
+| Kernel Linux 6.12 (fork Raspberry Pi) "-pionix", ARM64, com VC4 KMS,|
+|  áudio bcm2835, brcmfmac (Wi-Fi), Bluetooth HCI UART, cpufreq       |
++---------------------------------------------------------------------+
+| Firmware Raspberry Pi: bootcode.bin, start.elf, config.txt (+KMS)   |
++---------------------------------------------------------------------+
+| Hardware: Raspberry Pi 3 Model B+ (BCM2837B0, 4x Cortex-A53, 1 GB)  |
++---------------------------------------------------------------------+
 ```
 
-## Fluxo de boot
+## Fluxo de boot até a área de trabalho
 
-1. ROM do SoC lê `bootcode.bin` da partição FAT32.
-2. `bootcode.bin` carrega o firmware da GPU `start.elf` (+ `fixup.dat`).
-3. `start.elf` lê `config.txt` (`arm_64bit=1`, `kernel=Image`, `gpu_mem=64`,
-   UART PL011 em GPIO14/15), escolhe `bcm2710-rpi-3-b-plus.dtb`, aplica
-   `overlays/miniuart-bt.dtbo` e inicia o kernel com `cmdline.txt`.
-4. O kernel monta `/dev/mmcblk0p2` (EXT4) como raiz e executa `/sbin/init` (BusyBox).
-5. `/etc/inittab` monta os pseudo-sistemas de arquivos e chama `/etc/init.d/rcS`,
-   que executa cada `S??*` e grava saída e código de retorno em
-   `/var/log/pionix/init.log`.
-6. `S99pionix-banner` mostra a tela inicial na HDMI (tty1) e na serial (ttyAMA0).
-7. `getty` inicia o terminal com login automático em tty1 e ttyAMA0.
+1. ROM → `bootcode.bin` → `start.elf` lê `config.txt` (`arm_64bit=1`,
+   `dtoverlay=vc4-kms-v3d`, `dtparam=audio=on`, `miniuart-bt`) → kernel.
+2. BusyBox init → `rcS` executa os scripts e registra cada um em
+   `/var/log/pionix/init.log`:
+
+   | Script | Função |
+   |---|---|
+   | S00pionix-early | contador de boots, rotação de logs |
+   | S01syslogd, S02klogd | registro do sistema |
+   | S10udevd, S11modules | eudev: dispositivos, módulos (vc4, som, Wi-Fi), regras de entrada; `S11modules` carrega `/etc/modules-load.d/pionix-wifi.conf` (criptografia AF_ALG do iwd) |
+   | S11pionix-bootpart | `/boot` (FAT32) somente leitura |
+   | S12pionix-expand | expansão única da raiz no 1º boot |
+   | S20pionix-keymap | teclado do console |
+   | S21pionix-power | perfil da CPU (cpufreq) |
+   | S30dbus-daemon | barramento de sistema |
+   | S40iwd, S40bluetoothd | Wi-Fi e Bluetooth |
+   | S41pionix-net | DHCP na Ethernet + região do Wi-Fi |
+   | S42pionix-time | restaura a hora salva + NTP |
+   | S45pionix-desktop | `/run/user/1000` |
+   | S70seatd | acesso a DRM/entrada para o grupo `video` |
+   | S98/S99 | diagnóstico de boot e tela inicial |
+3. tty1 (HDMI): login automático do usuário **`pionix`** (sem senha, uid 1000).
+   `/etc/profile.d/pionix-desktop.sh` mostra uma contagem de 2 s (Ctrl+C = ficar no
+   texto) e executa `pionix-session`.
+   ttyAMA0 (serial): continua com login automático de `root` para manutenção.
+4. `pionix-session` prepara o ambiente (XDG, idioma), gera a configuração do
+   usuário (`pionix-config init`) e inicia `dbus-run-session labwc`. Se o labwc
+   falhar em menos de 15 s, repete com `WLR_RENDERER=pixman`; se falhar de novo,
+   mostra o registro e devolve o console de texto.
+5. labwc lê `~/.config/labwc/autostart`: aplica a resolução salva, inicia
+   `pionix-shell` e `pionix-idle`.
+
+## Pionix Desktop
+
+| Peça | Tecnologia | Função |
+|---|---|---|
+| labwc | C, wlroots, licença GPL-2.0 | compositor Wayland, janelas, decoração, atalhos, tema |
+| pionix-shell | Python + GTK 3 + gtk-layer-shell | superfícies *layer-shell*: fundo (área de trabalho), topo (barra), sobreposição (menus e painéis); servidor de notificações D-Bus |
+| pionix-toplevel | C (protocolo wlr-foreign-toplevel) | eventos de janelas em JSON; comandos ativar/minimizar/maximizar/fechar |
+| pionix-idle | swayidle + wlr-randr | desligar a tela por inatividade |
+| pionix-settings | Python + GTK 3 | nove categorias; grava `~/.config/pionix/settings.json` |
+| pionix-config | Python | gera GTK `settings.ini`/`gtk.css`, labwc `rc.xml`/`menu.xml`/`environment`/`autostart`/tema, `.asoundrc`, `foot.ini`; recarrega o labwc |
+| pionix-admin | shell POSIX via `sudo -n` | única porta para ações de root, com lista fechada de comandos e validação de argumentos; registro em `/var/log/pionix/admin.log` |
+| pionix-xcompose | dados `nls/` do libX11 (MIT) | tabelas Compose em `/usr/share/X11/locale` para teclas mortas no terminal (xkbcommon) |
+
+Toda a interface lê um único arquivo de preferências; o shell e os aplicativos
+Pionix observam o arquivo (Gio.FileMonitor; `pionix/livetheme.py` nos apps) e
+aplicam mudanças de tema, cor, papel de parede e barra na hora.
+
+Restrições do Buildroot que moldam o código: o PyGObject é compilado sem
+integração pycairo e o librsvg sem o carregador do GdkPixbuf. Por isso nenhum
+widget desenha com cairo em Python (fundos e cores vêm de CSS) e todo SVG é
+renderizado por `pionix/svg.py` com `Rsvg.Handle`. O `app_id` Wayland de cada
+aplicativo é o id do seu `.desktop` (via `GLib.set_prgname`).
+
+### Privilégios
+
+O usuário gráfico não é root. O `sudo` só permite
+`/usr/libexec/pionix/pionix-admin`, que aceita apenas: `poweroff`, `reboot`,
+`timezone`, `set-time`, `ntp`, `governor`, `keymap`, `wifi-country`,
+`dhcp-renew`, `bootcfg` (5 chaves HDMI fixas) e `export-logs`. Wi-Fi e Bluetooth
+são controlados por D-Bus: a política do iwd libera o grupo `netdev` (o usuário
+`pionix` faz parte dele) e a do BlueZ libera chamadas a `org.bluez` para todos
+os usuários locais (padrão do BlueZ).
 
 ## Layout do cartão
 
 | Partição | Tipo | Tamanho na imagem | Conteúdo |
 |---|---|---|---|
 | p1 `PIONIXBOOT` | FAT32 LBA (0x0C), bootável, início em 4 MiB | 256 MiB | firmware, `config.txt`, `cmdline.txt`, kernel `Image`, DTBs, overlays |
-| p2 `pionix-root` | EXT4 (0x83) | 512 MiB → cresce até o fim do cartão no 1º boot | sistema de arquivos raiz |
-
-A imagem tem ~772 MiB. No primeiro boot, `S12pionix-expand` usa `sfdisk` +
-`partx` + `resize2fs` (online) para ocupar todo o cartão de 64 GB; a operação é
-registrada em `/var/log/pionix/expand.log` e executada uma única vez.
+| p2 `pionix-root` | EXT4 (0x83) | 1280 MiB → cresce até o fim do cartão no 1º boot | sistema de arquivos raiz |
 
 ## Estrutura do repositório
 
 ```
-build.sh                      sistema de build (wrapper do Buildroot fixado)
-external/                     árvore BR2_EXTERNAL "PIONIX"
-  pionix.version              versão/estágio/arquitetura (fonte única)
+build.sh                        sistema de build (wrapper do Buildroot fixado)
+external/                       árvore BR2_EXTERNAL "PIONIX"
+  pionix.version                versão/estágio/arquitetura (fonte única)
   configs/pionix_<alvo>_defconfig
-  board/<placa>/              config.txt, cmdline.txt, genimage, post-build/-image,
-                              fragmentos de kernel e BusyBox, inittab
-  board/common/overlay/       arquivos independentes de arquitetura (scripts Pionix)
-  package/                    (futuro) pacotes nativos Pionix
-scripts/                      check-deps, verify-image, qemu-boot-test, ferramentas
-docs/                         documentação
-legal/                        manifesto de licenças dos componentes da imagem
+  package/                      labwc, gtk-layer-shell, swayidle, pionix-toplevel, pionix-xcompose
+  board/<placa>/                config.txt, cmdline.txt, genimage, post-build/-image,
+                                fragmentos de kernel e BusyBox, inittab
+  board/common/users.table      usuário gráfico pionix
+  board/common/art/             gerador dos cursores
+  board/common/overlay/         scripts, apps Python, arte (SVG), configuração
+scripts/                        check-deps, verify-image, qemu-boot-test,
+                                qemu/ (kernel de teste virt + teste da interface)
+docs/                           ARCHITECTURE, DESIGN, HARDWARE_TEST, design/
+legal/                          manifesto de licenças dos componentes da imagem
 ```
 
-## Preparação para outras arquiteturas (x86 / x64)
+## Testes em emulador
 
-- Cada alvo é um par `configs/pionix_<placa>_<arquitetura>_defconfig` +
-  `board/<placa>/`; `./build.sh --target <placa>_<arquitetura>` escolhe o alvo.
-  Um alvo PC x86-64 (ex.: `pc_x64`) pode reutilizar todo o `board/common/overlay`.
-- Os scripts do overlay não assumem arquitetura: `pionix_arch_label` traduz
-  `uname -m` (aarch64→ARM64, x86_64→x64, i?86→x86) e caminhos de dispositivo
-  específicos de placa ficam isolados (`/dev/mmcblk0*` apenas nos scripts de
-  boot/expansão, que se desativam quando a raiz não é `mmcblk0p2`).
-- O kernel ARM64 já habilita `CONFIG_COMPAT` (userspace ARM 32 bits) e páginas
-  de 4 KiB, pré-requisitos para futuras camadas Box86/Box64. A libc escolhida é a
-  glibc, exigida por Box64/Wine.
-- **Nada de Box86, Box64 ou Wine está incluído nesta versão** (aguardando autorização
-  para a próxima etapa).
+- `scripts/qemu-boot-test.py` (máquina `raspi3b`, kernel real da imagem): boot,
+  console, teclado USB, expansão, persistência, desligamento, e o **retorno ao
+  texto** quando não há GPU.
+- `scripts/qemu/gui-test.py` (máquina `virt`, `virtio-gpu`): a raiz da imagem com
+  um kernel de teste compilado da mesma fonte + virtio. Exercita a sessão gráfica
+  completa com renderização por software (o QEMU não emula a VideoCore IV).
+
+## Preparação para outras arquiteturas
+
+- Cada alvo é `configs/pionix_<placa>_<arquitetura>_defconfig` + `board/<placa>/`;
+  o overlay comum e todo o Pionix Desktop (Python/GTK, labwc) não dependem de
+  arquitetura.
+- O kernel ARM64 mantém `CONFIG_COMPAT` e páginas de 4 KiB, e a libc é glibc —
+  pré-requisitos de futuras camadas Box86/Box64/Wine. **Nada disso está incluído**
+  (aguardando autorização).

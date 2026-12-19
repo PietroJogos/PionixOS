@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Monitor do sistema
+Name[en]=System Monitor
+Comment=Processos, CPU e memória em tempo real
+Comment[en]=Live processes, CPU and memory
+Exec=foot --app-id=pionix-monitor --title=Monitor top
+Icon=pionix-monitor
+Categories=Pionix;System;Monitor;
+X-Pionix-Order=20
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=pionix-monitor
+Keywords=processos;tarefas;gerenciador;cpu;memória;top;task manager;processes;

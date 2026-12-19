@@ -1,49 +1,88 @@
 # Avisos de terceiros (Third-party notices)
 
-A imagem do Pionix OS 0.0.1 Alpha é montada a partir dos componentes de código
-aberto abaixo (e do firmware de boot da Raspberry Pi). Cada um mantém sua licença
-original; os arquivos originais do Pionix OS estão sob a [licença MIT](LICENSE).
-O manifesto gerado pelo Buildroot (`make legal-info`) está em
-[legal/manifest.csv](legal/manifest.csv) e os textos de licença em
+A imagem do Pionix OS 0.0.2 Alpha é montada a partir dos componentes de código
+aberto abaixo e de firmwares binários redistribuíveis da Raspberry Pi e da
+Broadcom/Cypress. Cada componente mantém sua licença original. Os arquivos
+originais do Pionix OS (código, logotipo, ícones, cursores, papéis de parede)
+estão sob a [licença MIT](LICENSE).
+
+O manifesto gerado pelo Buildroot (`./build.sh legal-info`) está em
+[legal/manifest.csv](legal/manifest.csv). Ele lista os 80 pacotes da imagem, com
+versão, licença e origem. Os textos de licença estão em
 [legal/licenses/](legal/licenses/).
 
-| Componente | Versão | Licença | Na imagem |
-|---|---|---|---|
-| Linux (fork Raspberry Pi) | 6.12.61, commit `21b410140c47` | GPL-2.0 (DTBs: GPL-2.0 / MIT) | kernel `Image`, módulos, DTBs, overlays |
-| BusyBox | 1.37.0 | GPL-2.0, bzip2-1.0.4 | init, shell, utilitários |
-| GNU C Library (toolchain Bootlin 2025.08-1) | 2.41 | LGPL-2.1+ | bibliotecas em `/lib` |
-| GCC runtime (libgcc, libstdc++) | 14.3.0 | GPL-3.0 com GCC Runtime Library Exception | bibliotecas em `/lib`, `/usr/lib` |
-| util-linux | 2.41.4 | GPL-2.0+, BSD-4-Clause, LGPL-2.1+ (libblkid, libfdisk, libmount), BSD-3-Clause (libuuid), BSD-2-Clause (xxhash), ISC (rfkill), MIT (hardlink, flock) | sfdisk, partx, lsblk, ... |
-| e2fsprogs | 1.47.3 | GPL-2.0, MIT-like com cláusula de publicidade (libss, libet) | e2fsck, resize2fs |
-| kbd | 2.9.0 | GPL-2.0+ | loadkeys, layouts de teclado |
-| kmod | 33 | LGPL-2.1+ (lib), GPL-2.0+ (ferramentas) | modprobe, lsmod |
-| xz | 5.8.3 | Domínio público, 0BSD, GPL-2.0+, GPL-3.0+, LGPL-2.1+ | liblzma, xz |
-| Scripts de init do Buildroot (initscripts, skeleton, urandom-scripts) | 2026.02.3 | GPL-2.0 | `/etc/init.d` (parcial) |
-| Firmware Raspberry Pi | commit `063bcab6c8a9` | Binário proprietário redistribuível sem modificação, apenas para dispositivos Raspberry Pi (o Buildroot o classifica como "BSD-3-Clause"); ver [legal/LICENCE.broadcom](legal/LICENCE.broadcom) | `bootcode.bin`, `start.elf`, `fixup.dat` |
+## Base do sistema
 
-Ferramentas usadas só no build (não incluídas na imagem): Buildroot 2026.02.3
-(GPL-2.0), toolchain Bootlin aarch64 glibc stable 2025.08-1, genimage, dosfstools,
-mtools, host-e2fsprogs.
+| Componente | Versão | Licença |
+|---|---|---|
+| Linux (fork Raspberry Pi) | 6.12.61, commit `21b410140c47` | GPL-2.0 (DTBs: GPL-2.0 / MIT) |
+| BusyBox | 1.37.0 | GPL-2.0, bzip2-1.0.4 |
+| GNU C Library (toolchain Bootlin 2025.08-1) | 2.41 | LGPL-2.1+ |
+| GCC runtime (libgcc, libstdc++) | 14.3.0 | GPL-3.0 com GCC Runtime Library Exception |
+| eudev | 3.2.14 | GPL-2.0+ (programas), LGPL-2.1+ (bibliotecas) |
+| util-linux | 2.41.4 | GPL-2.0+, BSD-4-Clause, LGPL-2.1+, BSD-3-Clause, BSD-2-Clause, ISC, MIT |
+| e2fsprogs | 1.47.3 | GPL-2.0; libss/libet: MIT-like com cláusula de publicidade |
+| kbd / kmod / xz | 2.9.0 / 33 / 5.8.3 | GPL-2.0+ / LGPL-2.1+ e GPL-2.0+ / domínio público, 0BSD, GPL, LGPL |
+| D-Bus | 1.14.10 | AFL-2.1 ou GPL-2.0+ |
+| sudo | 1.9.17p2 | ISC, BSD-3-Clause |
+| ncurses / readline / libxcrypt | 6.6 / 8.3 / 4.5.2 | MIT com cláusula de publicidade / GPL-3.0+ / LGPL-2.1+ |
+| tzdata | 2026b | domínio público |
+| Scripts de init do Buildroot | 2026.02.3 | GPL-2.0 |
 
-## Código-fonte (GPL/LGPL)
+## Interface gráfica
 
-O código-fonte exato de cada componente é obtido e verificado por hash pelo
-`build.sh` (Buildroot com `BR2_DOWNLOAD_FORCE_CHECK_HASHES=y`). As fontes
-correspondentes a esta versão também são publicadas como arquivo na
-Pre-release `v0.0.1-alpha` (`PionixOS-0.0.1-Alpha-sources.tar`, gerado por
-`./build.sh legal-info`): Linux, BusyBox, util-linux, e2fsprogs, kbd, kmod, xz,
-textos de licença e a árvore de build do Pionix.
+| Componente | Versão | Licença |
+|---|---|---|
+| labwc (compositor) | 0.9.8 | GPL-2.0 |
+| wlroots | 0.19.2 | MIT |
+| Wayland / wayland-protocols | 1.24.0 / 1.45 | MIT |
+| libinput / libevdev / libxkbcommon / xkeyboard-config | 1.31.1 / 1.13.5 / 1.9.2 / 2.38 | MIT |
+| libdrm / libdisplay-info / pixman / seatd | 2.4.131 / 0.3.0 / 0.46.4 / 0.9.1 | MIT |
+| Mesa 3D (driver vc4) | 26.0.1 | MIT, SGI, Khronos |
+| GTK 3 | 3.24.51 | LGPL-2.0+ |
+| GLib / GdkPixbuf / Pango / ATK-SPI (at-spi2-core) | 2.86.5 / 2.42.12 / 1.56.4 / 2.58.2 | LGPL-2.1+ / LGPL-2.1+ / LGPL-2.0+ / LGPL-2.1+ |
+| cairo / pycairo | 1.18.4 / 1.29.0 | LGPL-2.1 ou MPL-1.1 |
+| HarfBuzz / FreeType / fontconfig / FriBidi | 12.3.2 / 2.14.3 / 2.17.1 / 1.0.16 | MIT / FTL ou GPL-2.0+ / licença fontconfig / LGPL-2.1+ |
+| librsvg | 2.50.9 | LGPL-2.1+ |
+| libepoxy / libpng / zlib / expat / libxml2 / PCRE2 / libffi | — | MIT / Libpng-2.0 / Zlib / MIT / MIT / BSD-3-Clause / MIT |
+| gtk-layer-shell | 0.10.1 | LGPL-3.0+ (biblioteca), MIT (protocolos) |
+| swayidle / wlr-randr | 1.9.1 / 0.5.0 | MIT |
+| foot (terminal) / fcft / tllist | 1.24.0 / 3.3.2 / 1.1.0 | MIT |
+| Python | 3.14.5 | Python-2.0 (PSF) e outras indicadas no pacote |
+| PyGObject / gobject-introspection | 3.54.5 / 1.84.0 | LGPL-2.1+ / LGPL-2.0+, GPL-2.0+, BSD-2-Clause |
+| Fontes DejaVu | 2.37 | licença DejaVu (Bitstream Vera + domínio público) |
+| adwaita-icon-theme / hicolor-icon-theme | 3.37.2 / 0.18 | LGPL-3.0 ou CC-BY-SA-3.0 / GPL-2.0 |
+| shared-mime-info / hwdata | 1.12 / 0.403 | GPL-2.0 / GPL-2.0+, BSD-3-Clause, XFree86 1.0 |
+| Tabelas Compose do X11 (`pionix-xcompose`, só os dados `nls/` do libX11) | libX11 1.8.12 | MIT |
 
-As bibliotecas de runtime vêm da toolchain pré-compilada Bootlin
-`aarch64--glibc--stable-2025.08-1`; o código-fonte correspondente (glibc 2.41,
-GCC 14.3.0) é publicado pela Bootlin em
-<https://toolchains.bootlin.com/downloads/releases/sources/>.
+## Rede, áudio e Bluetooth
 
-## Firmware Raspberry Pi
+| Componente | Versão | Licença |
+|---|---|---|
+| iwd / ell | 3.10 / 0.81 | LGPL-2.1+, GPL-3.0+ (cliente) / LGPL-2.1+ |
+| iw / wireless-regdb / libnl | 6.17 / 2026.05.30 / 3.11.0 | ISC / ISC / LGPL-2.1+ |
+| BlueZ | 5.79 | GPL-2.0+, LGPL-2.1+ |
+| alsa-lib / alsa-utils | 1.2.15.3 / 1.2.15.2 | LGPL-2.1+ / GPL-2.0 |
+| openresolv | 3.13.2 | BSD-2-Clause |
 
-O firmware da GPU é necessário para inicializar qualquer Raspberry Pi; ele é
-distribuído pela Raspberry Pi Ltd em forma binária, sem modificações, e só pode ser
-usado com dispositivos Raspberry Pi. Aviso exigido pela licença:
+O iwd traz o openresolv como dependência. Na imagem, o comando
+`/sbin/resolvconf` é substituído pelo script do Pionix (MIT); os outros
+arquivos do openresolv permanecem.
+
+## Firmwares binários (proprietários, redistribuíveis)
+
+Esses arquivos são distribuídos pelos fabricantes **somente em forma binária**,
+sem modificações. São necessários para o boot e para o Wi-Fi e o Bluetooth
+integrados do Raspberry Pi. Não existe código-fonte deles e nenhum deles foi
+alterado pelo Pionix.
+
+| Firmware | Versão | Licença / texto |
+|---|---|---|
+| Firmware de boot Raspberry Pi (`bootcode.bin`, `start.elf`, `fixup.dat`) | commit `063bcab6c8a9` | redistribuível sem modificação, apenas para dispositivos Raspberry Pi; [legal/LICENCE.broadcom](legal/LICENCE.broadcom) |
+| Wi-Fi Broadcom/Cypress (`brcm/brcmfmac*`, do linux-firmware) | 20251011 | `LICENCE.broadcom_bcm43xx` e `LICENCE.cypress` em [legal/licenses/linux-firmware-20251011/](legal/licenses/linux-firmware-20251011/) |
+| Bluetooth BCM4345C0 e afins (`brcm/*.hcd`, de LibreELEC/brcmfmac_sdio-firmware-rpi) | commit `6596d332eaad` | licença binária Broadcom/Cypress em [legal/licenses/brcmfmac_sdio-firmware-rpi-6596d332eaadd63e2413e3937715a084f61c39e2/LICENSE](legal/licenses/brcmfmac_sdio-firmware-rpi-6596d332eaadd63e2413e3937715a084f61c39e2/LICENSE) |
+
+Aviso exigido pela licença do firmware Raspberry Pi:
 
 ```
 Copyright (c) 2006, Broadcom Corporation.
@@ -51,6 +90,26 @@ Copyright (c) 2015, Raspberry Pi (Trading) Ltd
 All rights reserved.
 ```
 
-Texto completo e isenção de garantias: [legal/LICENCE.broadcom](legal/LICENCE.broadcom).
+## Código-fonte (GPL/LGPL)
 
-O Pionix OS **não** contém nenhum componente, arquivo ou código do Microsoft Windows.
+O `build.sh` obtém o código-fonte exato de cada componente e o verifica por hash
+(Buildroot com `BR2_DOWNLOAD_FORCE_CHECK_HASHES=y`). As fontes desta versão
+também são publicadas como arquivo junto à versão: `PionixOS-0.0.2-Alpha-sources.tar`,
+gerado por `./build.sh legal-info`. Ele contém o manifesto, os textos de licença,
+o código-fonte de todos os pacotes da imagem e a árvore de build do Pionix.
+Ficam de fora apenas os binários sem fonte: os firmwares acima e a toolchain
+pré-compilada.
+
+As bibliotecas de runtime vêm da toolchain pré-compilada Bootlin
+`aarch64--glibc--stable-2025.08-1`; o código-fonte correspondente (glibc 2.41,
+GCC 14.3.0) é publicado pela Bootlin em
+<https://toolchains.bootlin.com/downloads/releases/sources/>.
+
+Ferramentas usadas só no build (não incluídas na imagem): Buildroot 2026.02.3
+(GPL-2.0), genimage, dosfstools, mtools, host-e2fsprogs, Meson, Ninja, Rust
+(para o librsvg).
+
+O Pionix OS **não** contém nenhum componente, arquivo, código ou recurso gráfico
+do Microsoft Windows nem de outros sistemas proprietários. A identidade visual
+(logotipo, ícones, cursores, papéis de parede, tema) é original; veja
+[docs/DESIGN.md](docs/DESIGN.md).

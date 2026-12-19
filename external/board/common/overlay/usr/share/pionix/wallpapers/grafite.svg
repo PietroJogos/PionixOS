@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pionix wallpaper "Grafite" (minimal). Original artwork, Pionix OS project (MIT). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F2933"/>
+      <stop offset="1" stop-color="#111820"/>
+    </linearGradient>
+    <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="24" r="1.4" fill="#FFFFFF" opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#dots)"/>
+  <g transform="translate(960 520)" opacity="0.16">
+    <rect x="-118" y="-118" width="236" height="236" rx="58" fill="none" stroke="#5EEAD4" stroke-width="4"/>
+    <rect x="-60" y="-78" width="30" height="146" rx="15" fill="#5EEAD4"/>
+    <circle cx="10" cy="-30" r="43" fill="none" stroke="#5EEAD4" stroke-width="20"/>
+  </g>
+</svg>

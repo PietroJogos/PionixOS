@@ -1,0 +1,11 @@
+config BR2_PACKAGE_SWAYIDLE
+	bool "swayidle"
+	depends on !BR2_STATIC_LIBS # wayland
+	depends on BR2_TOOLCHAIN_HAS_THREADS # wayland
+	select BR2_PACKAGE_WAYLAND
+	select BR2_PACKAGE_WAYLAND_PROTOCOLS
+	help
+	  Idle management daemon for Wayland (used by Pionix for screen
+	  blanking after inactivity).
+
+	  https://github.com/swaywm/swayidle
