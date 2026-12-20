@@ -1,0 +1,45 @@
+#!/bin/sh
+#
+# Pionix OS: compressed swap in RAM (zram). With 1 GB of RAM (Pi 3 B+) a web
+# browser can exhaust memory; without swap the system then stalls while the
+# kernel evicts code pages ("freezes"). zram keeps rarely used pages compressed
+# in RAM (typically 2-3x), which turns those stalls into a small CPU cost.
+# Size: half of the RAM, at most 2 GiB. Disable: touch /etc/pionix/no-zram
+#
+
+. /usr/libexec/pionix/functions.sh
+
+start() {
+	[ -e /etc/pionix/no-zram ] && { pionix_log "zram: disabled by /etc/pionix/no-zram"; return 0; }
+	grep -q '^/dev/zram0 ' /proc/swaps 2>/dev/null && return 0
+	modprobe zram num_devices=1 2>/dev/null
+	[ -e /sys/block/zram0/disksize ] || { pionix_log "zram: not available in this kernel"; return 0; }
+	for alg in lz4 zstd lzo-rle; do
+		if grep -qw "${alg}" /sys/block/zram0/comp_algorithm 2>/dev/null; then
+			echo "${alg}" > /sys/block/zram0/comp_algorithm 2>/dev/null && break
+		fi
+	done
+	mem_kb=$(awk '/^MemTotal:/ { print $2 }' /proc/meminfo)
+	size_kb=$(( mem_kb / 2 ))
+	[ "${size_kb}" -le 2097152 ] || size_kb=2097152
+	echo "$(( size_kb * 1024 ))" > /sys/block/zram0/disksize || { pionix_log "zram: cannot set size"; return 1; }
+	mkswap /dev/zram0 >/dev/null 2>&1 || { pionix_log "zram: mkswap FAILED"; return 1; }
+	swapon -p 100 /dev/zram0 2>/dev/null || swapon /dev/zram0 || { pionix_log "zram: swapon FAILED"; return 1; }
+	# swap to compressed RAM is cheap: prefer it to dropping file pages, and
+	# read single pages (no readahead clusters)
+	echo 100 > /proc/sys/vm/swappiness 2>/dev/null
+	echo 0 > /proc/sys/vm/page-cluster 2>/dev/null
+	pionix_log "zram: $(( size_kb / 1024 )) MiB swap ($(sed -n 's/.*\[\(.*\)\].*/\1/p' /sys/block/zram0/comp_algorithm))"
+}
+
+stop() {
+	grep -q '^/dev/zram0 ' /proc/swaps 2>/dev/null && swapoff /dev/zram0
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart) stop; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

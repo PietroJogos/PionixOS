@@ -11,10 +11,11 @@ banner() {
 	printf 'PIONIX OS\n'
 	printf 'Version %s %s\n' "${PIONIX_VERSION:-0.0.1}" "${PIONIX_STAGE:-Alpha}"
 	printf 'Architecture: %s\n' "$(pionix_arch_label)"
-	printf 'Hardware: %s\n' "${PIONIX_TARGET_HW:-Raspberry Pi 3 Model B+}"
+	# the image runs on several Raspberry Pi models: show the one detected
 	case "${model}" in
-	*"3 Model B Plus"* | *"3 Model B+"*) ;;
-	*) printf '(detected board: %s)\n' "${model:-unknown}" ;;
+	"Raspberry Pi "*) printf 'Hardware: %s\n' "${model}" ;;
+	*) printf 'Hardware: %s\n' "${PIONIX_TARGET_HW:-Raspberry Pi}"
+	   printf '(detected board: %s)\n' "${model:-unknown}" ;;
 	esac
 	printf 'System initialized.\n'
 	printf '\n'

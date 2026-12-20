@@ -1,16 +1,13 @@
 #!/bin/sh
 #
-# Pionix OS: one-time growth of the root partition (mmcblk0p2) and its EXT4
-# filesystem to use the whole SD card (e.g. 64 GB). Runs online, on first boot.
+# Pionix OS: one-time growth of the root partition (partition 2 of the boot
+# disk: mmcblk0p2, mmcblk1p2 or sda2) and its EXT4 filesystem to use the whole
+# SD card or USB drive (e.g. 64 GB). Runs online, on first boot.
 # Disable by creating /etc/pionix/no-expand before the first boot.
 #
 
 . /usr/libexec/pionix/functions.sh
 
-DISK=/dev/mmcblk0
-PART="${DISK}p2"
-SYSDISK=/sys/block/mmcblk0
-SYSPART="${SYSDISK}/mmcblk0p2"
 FLAG="${PIONIX_LIB_DIR}/rootfs-expanded"
 LOG="${PIONIX_LOG_DIR}/expand.log"
 MIN_FREE_SECTORS=131072   # 64 MiB: below this there is nothing worth doing
@@ -21,12 +18,20 @@ start() {
 		pionix_log "expand: disabled by /etc/pionix/no-expand"
 		return 0
 	fi
-	if ! grep -q "root=${PART}" /proc/cmdline || [ ! -b "${PART}" ] || [ ! -d "${SYSPART}" ]; then
-		pionix_log "expand: root is not ${PART}; skipped"
+	root=$(pionix_root_part) && disk=$(pionix_disk_of "${root}") || {
+		pionix_log "expand: cannot find the root partition; skipped"
+		return 0
+	}
+	DISK="/dev/${disk}"
+	PART="/dev/${root}"
+	SYSDISK="/sys/block/${disk}"
+	SYSPART="${SYSDISK}/${root}"
+	if [ "$(cat "${SYSPART}/partition")" != 2 ] || [ ! -b "${PART}" ]; then
+		pionix_log "expand: root is not partition 2 (${root}); skipped"
 		return 0
 	fi
 	# Only grow p2 if it is the last partition
-	if [ -d "${SYSDISK}/mmcblk0p3" ]; then
+	if pionix_part_of "${disk}" 3 >/dev/null; then
 		pionix_log "expand: more than 2 partitions; skipped"
 		touch "${FLAG}"
 		return 0
@@ -42,7 +47,7 @@ start() {
 		return 0
 	fi
 
-	echo "Pionix: first boot - expanding root filesystem to fill the SD card..."
+	echo "Pionix: first boot - expanding root filesystem to fill ${DISK}..."
 	{
 		echo "=== expand $(date -u) uptime $(pionix_uptime)s ==="
 		echo "disk sectors=${disk_size} p2 start=${p2_start} size=${p2_size} free=${free}"

@@ -4,7 +4,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BUILD_DIR="${PIONIX_BUILD_DIR:-${HOME}/pionix-build}"
-SRC_O="${1:-${BUILD_DIR}/output/rpi3bp_arm64}"
+SRC_O="${1:-${BUILD_DIR}/output/rpi_arm64}"
 SRC="${SRC_O}/build/linux-custom"
 OUT="${BUILD_DIR}/qemu-kernel"
 CC_PREFIX="$(ls "${SRC_O}"/host/bin/aarch64-*linux*-gcc | sed -n 1p)"
@@ -21,7 +21,7 @@ make -C "${OUT}/src" ARCH=arm64 mrproper >/dev/null
 make -C "${OUT}/src" O="${OUT}/obj" ARCH=arm64 CROSS_COMPILE="${CC_PREFIX}" defconfig >/dev/null
 "${OUT}/src/scripts/kconfig/merge_config.sh" -m -O "${OUT}/obj" "${OUT}/obj/.config" "${HERE}/virt-kernel.fragment" >/dev/null
 make -C "${OUT}/src" O="${OUT}/obj" ARCH=arm64 CROSS_COMPILE="${CC_PREFIX}" olddefconfig >/dev/null
-for o in DRM_VIRTIO_GPU VIRTIO_BLK VIRTIO_INPUT DEVTMPFS_MOUNT EXT4_FS SERIAL_AMBA_PL011_CONSOLE; do
+for o in DRM_VIRTIO_GPU VIRTIO_BLK VIRTIO_INPUT DEVTMPFS_MOUNT EXT4_FS SERIAL_AMBA_PL011_CONSOLE ZRAM USER_NS SECCOMP_FILTER USB_XHCI_PCI USB_STORAGE; do
 	grep -q "^CONFIG_${o}=y" "${OUT}/obj/.config" || { echo "CONFIG_${o} not built in" >&2; exit 1; }
 done
 make -C "${OUT}/src" O="${OUT}/obj" ARCH=arm64 CROSS_COMPILE="${CC_PREFIX}" "${KHOST[@]}" -j"$(nproc)" Image

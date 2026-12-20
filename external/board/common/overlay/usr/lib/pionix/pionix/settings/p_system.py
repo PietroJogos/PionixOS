@@ -148,12 +148,13 @@ class SystemPage(W.Page):
 
 LIMITATIONS = [
     "Versão Alpha experimental: não é estável e pode perder configurações.",
-    "A interface gráfica foi testada em emulação (QEMU, GPU virtual); o teste em um "
-    "Raspberry Pi 3 B+ físico com monitor HDMI ainda é necessário.",
-    "Aceleração 3D (Mesa vc4) depende do hardware real; em caso de falha a sessão usa "
+    "A interface gráfica foi testada em emulação (QEMU); o teste em um Raspberry Pi 3 B+ "
+    "ou Raspberry Pi 4 físico com monitor HDMI ainda é necessário.",
+    "Aceleração 3D (Mesa vc4 / v3d) depende do hardware real; em caso de falha a sessão usa "
     "renderização por software (mais lenta).",
     "Wi-Fi e Bluetooth dependem do firmware Broadcom/Cypress e não foram testados em hardware real.",
-    "Não há navegador web, loja de aplicativos nem atualizações automáticas nesta versão.",
+    "O Pionix Browser (WebKitGTK) foi testado em emulação; sites pesados podem ficar lentos com 1 GB de RAM.",
+    "Não há loja de aplicativos nem atualizações automáticas nesta versão.",
     "Aplicativos do Windows não são suportados nesta versão.",
 ]
 
@@ -176,7 +177,7 @@ class AboutPage(W.Page):
         hero.pack_start(t, False, False, 0)
         hero.pack_start(Gtk.Label(label=_("Versão {v} {s}").format(v=osi["version"], s=osi["stage"])),
                         False, False, 0)
-        hero.pack_start(Gtk.Label(label=_("Sistema operacional experimental para Raspberry Pi 3 Model B+ (ARM64)")),
+        hero.pack_start(Gtk.Label(label=_("Sistema operacional experimental para Raspberry Pi 3 Model B+ e Raspberry Pi 4 (ARM64)")),
                         False, False, 4)
         self.append(hero)
 

@@ -20,7 +20,7 @@
 #    clean        remove the build output of the selected target
 #
 #  Options / environment:
-#    --target NAME         build target (default: rpi3bp_arm64)
+#    --target NAME         build target (default: rpi_arm64)
 #    PIONIX_BUILD_DIR      work directory (default: $HOME/pionix-build)
 #    PIONIX_OUT_DIR        where final artifacts go (default: repository root)
 #
@@ -36,7 +36,7 @@ BR_VERSION="2026.02.3"                                   # Buildroot LTS
 BR_COMMIT="679b9ead7620bbf193620d1ebf56f53c1764d37a"
 BR_GIT_URL="https://gitlab.com/buildroot.org/buildroot.git"
 
-TARGET="rpi3bp_arm64"
+TARGET="rpi_arm64"
 BUILD_DIR="${PIONIX_BUILD_DIR:-${HOME}/pionix-build}"
 OUT_DIR="${PIONIX_OUT_DIR:-${ROOT_DIR}}"
 CMD="all"
@@ -139,7 +139,19 @@ cmd_build() {
 	local blog="${LOG_DIR}/build-${TARGET}-${STAMP}.log"
 	log "Building (log: ${blog}) - first build takes 30-90 min"
 	local t0=${SECONDS}
-	br_make 2>&1 | tee "${blog}"
+	# WebKitGTK needs up to ~3.7 GB of RAM per compile job (measured: WebCore
+	# unified sources, GCC 14): build it alone, with the parallelism limited by
+	# the host memory (PIONIX_WEBKIT_JOBS overrides), then the rest at full speed.
+	if grep -q '^BR2_PACKAGE_WEBKITGTK=y' "${O_DIR}/.config" && [ ! -e "${O_DIR}/build/webkitgtk-"*/.stamp_target_installed ]; then
+		local mem_gb wk_jobs
+		mem_gb=$(awk '/^MemTotal:/ { m = $2 } /^SwapTotal:/ { s = $2 } END { print int((m + s / 2) / 1048576) }' /proc/meminfo)
+		wk_jobs=${PIONIX_WEBKIT_JOBS:-$(( mem_gb / 4 ))}; [ "${wk_jobs}" -ge 1 ] || wk_jobs=1
+		[ "${wk_jobs}" -le "$(nproc)" ] || wk_jobs=$(nproc)
+		log "Building the WebKitGTK dependencies, then WebKitGTK with ${wk_jobs} jobs (${mem_gb} GB RAM)"
+		br_make webkitgtk-depends 2>&1 | tee "${blog}"
+		br_make webkitgtk BR2_JLEVEL="${wk_jobs}" 2>&1 | tee -a "${blog}"
+	fi
+	br_make 2>&1 | tee -a "${blog}"
 	log "Build finished in $(( (SECONDS - t0) / 60 )) min $(( (SECONDS - t0) % 60 )) s"
 	[ -f "${O_DIR}/images/sdcard.img" ] || die "sdcard.img was not produced"
 }
@@ -194,7 +206,7 @@ cmd_legal_info() {
 	stage_external
 	br_make legal-info
 	local L="${O_DIR}/legal-info" src_tar
-	src_tar="${OUT_DIR}/PionixOS-${PIONIX_VERSION}-${PIONIX_STAGE}-sources.tar"
+	src_tar="${OUT_DIR}/PionixOS-${PIONIX_VERSION}-${PIONIX_STAGE}-all-sources.tar"
 	log "Legal info: ${L}"
 
 	# Repository copy: manifest + license texts (buildroot.config is NOT copied:
@@ -215,6 +227,7 @@ cmd_legal_info() {
 		--exclude='sources/linux-firmware-*' --exclude='sources/brcmfmac_sdio-firmware-rpi-*' \
 		manifest.csv licenses sources
 	tar -C "${ROOT_DIR}" -rf "${src_tar}" --owner=0 --group=0 --numeric-owner \
+		--exclude='__pycache__' --exclude='*.pyc' \
 		--transform 's#^#pionix-tree/#' build.sh external scripts
 	( cd "${OUT_DIR}" && sha256sum "$(basename "${src_tar}")" > "$(basename "${src_tar}").sha256" )
 	log "Sources archive: ${src_tar} ($(du -h "${src_tar}" | cut -f1))"

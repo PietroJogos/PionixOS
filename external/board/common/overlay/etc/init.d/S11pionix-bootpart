@@ -6,13 +6,13 @@
 
 . /usr/libexec/pionix/functions.sh
 
-BOOTDEV=/dev/mmcblk0p1
-
 start() {
 	mkdir -p /boot
 	if grep -q ' /boot ' /proc/mounts; then
 		return 0
 	fi
+	# partition 1 of the disk holding the root filesystem (SD or USB)
+	BOOTDEV="/dev/$(pionix_boot_part)"
 	if [ ! -b "${BOOTDEV}" ]; then
 		pionix_log "bootpart: ${BOOTDEV} not found, /boot not mounted"
 		echo "Pionix: boot partition not found (${BOOTDEV})"

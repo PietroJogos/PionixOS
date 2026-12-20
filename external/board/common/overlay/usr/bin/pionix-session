@@ -55,6 +55,21 @@ run_labwc() {
 	[ "${rc}" -eq 0 ]
 }
 
+# Without the Pi's 3D driver (vc4 on the Pi 3, v3d on the Pi 4) the only OpenGL
+# available is Mesa's software rasterizer (softpipe, there for the browser), which
+# is much slower than pixman for the compositor: go straight to pixman.
+if [ -z "${WLR_RENDERER}" ]; then
+	gpu=""
+	for d in /sys/class/drm/card*/device/driver; do
+		[ -e "${d}" ] || continue
+		case "$(basename "$(readlink "${d}")")" in vc4* | v3d*) gpu=yes ;; esac
+	done
+	if [ -z "${gpu}" ]; then
+		echo "no vc4/v3d GPU driver: software rendering (pixman)" >> "${log}"
+		export WLR_RENDERER=pixman
+	fi
+fi
+
 if [ -n "${WLR_RENDERER}" ]; then
 	run_labwc && exit 0
 else

@@ -1,0 +1,37 @@
+# Pionix OS SD card layout (generated into BINARIES_DIR by post-image.sh)
+#   p1: FAT32 (LBA, 0x0C) 256 MiB  "PIONIXBOOT" - firmware, kernel, DTBs
+#   p2: EXT4  (0x83)     1280 MiB  "pionix-root" - root filesystem
+# MBR disk signature 0x50494f4e ("PION"): the kernel finds the root partition as
+# PARTUUID=50494f4e-02 on any boot device (SD on the Pi 3 or Pi 4, USB on the Pi 4).
+# The root partition is grown to fill the card on first boot
+# (see /etc/init.d/S12pionix-expand).
+
+image boot.vfat {
+	vfat {
+		extraargs = "-F 32 -n PIONIXBOOT"
+		files = {
+#BOOT_FILES#
+		}
+	}
+
+	size = 256M
+}
+
+image sdcard.img {
+	hdimage {
+		partition-table-type = "mbr"
+		disk-signature = 0x50494f4e
+	}
+
+	partition boot {
+		partition-type = 0xC
+		bootable = "true"
+		image = "boot.vfat"
+		offset = 4M
+	}
+
+	partition rootfs {
+		partition-type = 0x83
+		image = "rootfs.ext4"
+	}
+}

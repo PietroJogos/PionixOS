@@ -221,6 +221,7 @@ def labwc_rc(s):
     <keybind key="C-A-t"><action name="Execute" command="foot" /></keybind>
     <keybind key="W-Return"><action name="Execute" command="foot" /></keybind>
     <keybind key="W-e"><action name="Execute" command="pionix-files" /></keybind>
+    <keybind key="W-w"><action name="Execute" command="pionix-browser" /></keybind>
     <keybind key="W-i"><action name="Execute" command="pionix-settings" /></keybind>
     <keybind key="A-F4"><action name="Close" /></keybind>
     <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
@@ -288,6 +289,9 @@ def labwc_environment(s):
         f"XCURSOR_SIZE={int(s.get('cursor_size', 24))}",
         f"LANG={lang}",
         "GDK_BACKEND=wayland",
+        # Mesa in Pionix provides OpenGL ES only (vc4/v3d/softpipe), no desktop
+        # OpenGL: GTK must ask for GLES, or libepoxy aborts the application
+        "GDK_GL=gles",
         "NO_AT_BRIDGE=1",
         "MOZ_ENABLE_WAYLAND=1",
     ]

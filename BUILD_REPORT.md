@@ -1,175 +1,175 @@
-# Relatório de build e testes — Pionix OS 0.0.2 Alpha
+# Relatório de build e testes — Pionix OS 0.0.3 Alpha
 
-- **Data:** 2026-12-19 (UTC)
-- **Alvo:** `rpi3bp_arm64` — Raspberry Pi 3 Model B+ (BCM2837B0), ARM64
-- **Situação:** compilado e testado em emulador. **A interface gráfica não foi
-  testada em um Raspberry Pi físico.** A versão 0.0.1 inicializou em um Pi 3 B+
-  real, segundo o mantenedor; a 0.0.2 ainda não passou por esse teste.
+- **Data:** 2026-12-20 (UTC)
+- **Alvo:** `rpi_arm64`: Raspberry Pi 3 Model B+ (BCM2837B0) e Raspberry Pi 4
+  Model B (BCM2711), ARM64, uma única imagem para as duas placas
+- **Situação:** compilado e testado em emulador. **Nada desta versão foi testado
+  em um Raspberry Pi físico**, nem no Pi 3 B+ nem no Pi 4.
 
-Todas as evidências citadas estão em [tests/results/v0.0.2-alpha/](tests/results/v0.0.2-alpha/).
-Nenhum resultado foi simulado: os números abaixo foram copiados dos logs dessa pasta.
+As evidências citadas estão em [tests/results/v0.0.3-alpha/](tests/results/v0.0.3-alpha/).
+Nenhum resultado foi simulado: os números abaixo foram copiados dos logs dessa
+pasta. O que cada teste cobre e o que depende do hardware está em
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). O relatório da 0.0.2 continua no
+histórico do Git e na página da versão 0.0.2 no GitHub.
 
 ## 1. Ambiente de build
 
 | Item | Valor |
 |---|---|
 | Host | Windows 11 + WSL2, Ubuntu 26.04 LTS, kernel 6.18.33.2-microsoft-standard-WSL2 x86_64 |
-| CPU / RAM do host | 12 threads / 15 GiB |
+| CPU / RAM do WSL | 12 threads / 15 GiB |
 | GCC do host | 15.2.0 (Ubuntu 15.2.0-16ubuntu1) |
 | Buildroot | 2026.02.3 LTS, commit `679b9ead7620bbf193620d1ebf56f53c1764d37a` (verificado pelo `build.sh`) |
 | Toolchain | Bootlin aarch64 glibc stable 2025.08-1 (GCC 14.3.0, glibc 2.41) |
-| Kernel | Linux 6.12.61 (fork raspberrypi/linux `21b410140c47`) + `linux-pionix.fragment` → `6.12.61-pionix` |
-| Kernel de teste (só QEMU, fora da imagem) | mesmo código-fonte, `virt` + virtio-gpu/blk/input/net → `6.12.61-pionix-qemu` |
+| Kernel | Linux 6.12.61 (fork raspberrypi/linux) + `linux-pionix.fragment` → `6.12.61-pionix` |
+| Kernel de teste (só QEMU, fora da imagem) | mesmo código-fonte, `virt` + virtio → `6.12.61-pionix-qemu` |
+| Pasta de build | `PIONIX_BUILD_DIR=/var/tmp/pionix-build` |
 
-Principais componentes novos: labwc 0.9.8, wlroots 0.19.2, Mesa 26.0.1, GTK 3.24.51,
-gtk-layer-shell 0.10.1, Python 3.14.5, PyGObject 3.54.5, librsvg 2.50.9,
-foot 1.24.0, iwd 3.10, BlueZ 5.79, eudev 3.2.14, seatd 0.9.1, swayidle 1.9.1.
-A lista completa está em [legal/manifest.csv](legal/manifest.csv) (80 pacotes).
+Componentes novos: WebKitGTK 2.52.3 (API WebKit2 4.1, GTK 3), libsoup 3.6.6,
+glib-networking 2.76.0 + GnuTLS 3.8.13, GStreamer 1.24.13 (base, good, bad,
+libav), FFmpeg 6.1.5 (LGPL), bubblewrap 0.11.2, xdg-dbus-proxy 0.1.7,
+libseccomp 2.6.0, OpenSSH 10.2p1, OpenSSL 3.6.2, Mesa 26.0.1 com vc4, v3d e
+softpipe. Lista completa: [legal/manifest.csv](legal/manifest.csv) (117 pacotes).
 
 ## 2. Compilação
 
 | Etapa | Resultado |
 |---|---|
-| Primeiro build completo (`./build.sh build`, com a GUI, downloads incluídos) | **OK**, exit 0, 87 min 45 s |
-| Build final do zero em `/var/tmp/pionix-build` (downloads já verificados) | **OK**, exit 0, 72 min 53 s ([build-time.log](tests/results/v0.0.2-alpha/build-time.log)) |
-| Recompilações incrementais (correções da seção 6) | OK, exit 0 |
+| Build completo com o WebKitGTK | **OK**, cerca de 116 min. A primeira tentativa foi interrompida pelo *OOM killer* (6 compilações paralelas do WebKit, ~3,6 GB cada); o `build.sh` passou a usar 1 compilação do WebKit para cada 4 GB de RAM (`PIONIX_WEBKIT_JOBS`) e o build foi retomado |
+| Recompilações incrementais (correções da seção 6) | OK, exit 0 (build final: 55 s) |
 | `./build.sh legal-info` | OK |
-
-Durante o build, o tarball do fcft 3.3.2 baixado do codeberg.org tinha um hash
-diferente do registrado no Buildroot. O Buildroot o rejeitou e usou a cópia do
-espelho `sources.buildroot.net`, cujo SHA-256 confere com o registrado
-Nenhum arquivo com hash divergente entrou na imagem.
 
 Artefatos:
 
 | Arquivo | Tamanho | SHA-256 |
 |---|---|---|
-| `PionixOS-0.0.2-Alpha-ARM64.img` | 1 614 807 040 B (1540 MiB) | `ab28400fc93480b6a0739b73cd853d0139ac4e8b8f1c1099e34d62f32befb6c5` |
-| `PionixOS-0.0.2-Alpha-ARM64.img.xz` | 83 301 208 B (79 MiB) | `d1bc12d3c27a7e48488f1484487888d153fd445173542b5989dba687683bc2b6` |
-| `PionixOS-0.0.2-Alpha-sources.tar` | ver `PionixOS-0.0.2-Alpha-sources.tar.sha256` | código-fonte GPL/LGPL + árvore do Pionix |
+| `PionixOS-0.0.3-Alpha-ARM64.img` | 1 614 807 040 B (1540 MiB) | `f68f3257896acfd4668ad1ad1feb81b8539efc2ec244cd2808fcf92244f0c3c5` |
+| `PionixOS-0.0.3-Alpha-ARM64.img.xz` | 146 282 648 B (140 MiB) | `5cf405cf591d4678518631078bfb998396c6a140b787e38cfc54f2578fd1176f` |
+| `PionixOS-0.0.3-Alpha-all-sources.tar` | 755 128 320 B (721 MiB) | `3bf49883c87248c092f3145bc39c9767d81164c1f6dcd16f4424989ac1264e04` |
 
-Composição: a partição raiz tem 297 MiB usados de 1280 MiB e cresce até o fim
-do cartão no 1º boot. A partição de boot tem 31 MiB usados de 256 MiB.
+O arquivo de fontes contém o manifesto, os textos de licença, o código-fonte de
+todos os pacotes da imagem e a árvore do Pionix (`pionix-tree/`); ficam de fora
+só os binários sem fonte (firmwares e a toolchain pré-compilada, ver
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## 3. Verificação offline da imagem — 156/156 PASS
+## 3. Verificação offline da imagem — 229/229 PASS
 
-`./build.sh verify` ([verify-image.log](tests/results/v0.0.2-alpha/verify-image.log)),
-sem root e sem dispositivos de loop. São 156 verificações. Além das 88 da 0.0.1 (partições,
-FAT32/EXT4 íntegros, firmware, `config.txt`, `cmdline.txt`, kernel, DTBs, scripts),
-a 0.0.2 verifica:
+`./build.sh verify` ([verify-image.log](tests/results/v0.0.3-alpha/verify-image.log)),
+sem root e sem dispositivos de loop. Além das verificações da 0.0.2, a 0.0.3
+confere:
 
-- presença de labwc, foot, swayidle, wlr-randr, seatd, python3, `pionix-toplevel`,
-  `pionix-admin`, todos os lançadores `pionix-*`, módulos do shell e das
-  Configurações, typelibs `Gtk-3.0` e `GtkLayerShell-0.1`, cursores Pionix,
-  ícones, papéis de parede, logotipo, layouts xkb, fuso `America/Sao_Paulo`,
-  tabelas Compose (`/usr/share/X11/locale`);
-- modos dos scripts (0755) e do `sudoers.d/pionix` (0440);
-- usuário `pionix` (uid 1000, sem senha) nos grupos video, audio, input,
-  render, netdev, plugdev e seat;
-- kernel com `DRM_VC4`, `SND_BCM2835`, `BRCMFMAC`, `BT_HCIUART_BCM`,
-  `USB_LAN78XX`, `CPU_FREQ`, `ARM_RASPBERRYPI_CPUFREQ`, `INPUT_EVDEV`;
-- que a imagem não contém o nome do usuário nem o da máquina de build
-(2 verificações). Separadamente, o `.img.xz`, o arquivo de fontes, o `manifest.csv`,
-as evidências e o repositório também foram verificados com `grep`: 0 ocorrências.
+- firmware e device trees do Pi 4 (`start4.elf`, `fixup4.dat`,
+  `bcm2711-rpi-4-b/400/cm4.dtb`, `vc4-kms-v3d-pi4`), `config.txt` sem
+  `start_file`/`fixup_file` e com a seção `[pi4]`;
+- opções do kernel para o BCM2711 (PCIe, xHCI, GENET, emmc2, V3D), zram,
+  namespaces e seccomp (para o bubblewrap), USB storage, exFAT/NTFS;
+- raiz por `PARTUUID=50494f4e-02` e assinatura de disco fixa;
+- navegador: WebKitGTK, processos `WebKitWebProcess`/`WebKitNetworkProcess`,
+  bubblewrap, xdg-dbus-proxy, GStreamer e plugins, certificados de CA;
+- Mesa: `dri_gbm.so` e os drivers vc4, v3d e softpipe dentro do `libgallium`;
+- SSH: `sshd`, `sftp-server`, `sshd_config` sem login de root, nenhuma chave de
+  host na imagem (são geradas no aparelho), `S50sshd` desligado por padrão;
+- senha de root bloqueada; `/etc/motd` com a versão certa;
+- privacidade: nenhum nome de usuário ou de máquina do build na imagem.
 
-## 4. Teste da interface gráfica em QEMU — 32/32 PASS
+## 4. Teste da interface gráfica em QEMU — 62/62 PASS
 
-`scripts/qemu/gui-test.py` com QEMU 10.2.1, máquina `virt` (Cortex-A53, 4 núcleos,
-1 GiB), virtio-gpu 1280×800, teclado e tablet virtio, rede de usuário, kernel de
-teste ([gui-results.txt](tests/results/v0.0.2-alpha/gui-results.txt),
-[transcrição](tests/results/v0.0.2-alpha/gui-transcript.txt),
-[23 capturas](tests/results/v0.0.2-alpha/gui-shots/)). O mouse e o teclado são
-acionados pelo QMP (cliques, arrastos, teclas reais) e o estado é conferido pela serial.
+`scripts/qemu/gui-test.py` na máquina `virt` (GPU virtio, renderização por
+software, rede do QEMU com internet real). Resultados:
+[gui-results.txt](tests/results/v0.0.3-alpha/gui-results.txt), transcrição e
+32 capturas em [gui-shots/](tests/results/v0.0.3-alpha/gui-shots/).
 
-| # | Verificação | Resultado |
+Além do que a 0.0.2 testava (sessão, menu, Configurações, janelas, teclado
+ABNT2, notificações, tema, idioma, desligamento), a 0.0.3 testa:
+
+- **Pionix Browser em sites reais:** `example.com` digitado vira
+  `https://example.com/` com o certificado validado; `expired`, `self-signed` e
+  `wrong.host.badssl.com` recusados com a página "Conexão não segura"; página
+  HTML5 local (ES2022, CSS grid, canvas, localStorage, WebAssembly, fetch);
+  MP4/WebM anunciados como suportados; download de 3 MiB com SHA-256 conferido;
+  pesquisa no DuckDuckGo; Ctrl+D (favorito) e F11 (tela cheia); janela privada
+  fora do histórico; abas num único processo web (modo econômico);
+- **isolamento:** o processo web roda em namespaces user/pid/net/mnt próprios
+  (diferentes dos do navegador) com `Seccomp: 2`;
+- **USB:** pendrive FAT32 conectado com o sistema ligado é montado em
+  `/media/PIONIXUSB` (`nosuid,nodev`, dono `pionix`), aparece em Arquivos e é
+  ejetado;
+- **SSH/SFTP:** desligado por padrão; senha definida e SSH ligado pelas
+  Configurações; impressão digital da chave conferida; login por senha e por
+  chave; senha errada e root recusados; envio e recebimento por SFTP.
+
+Memória medida durante o teste (emulador com 2 GB, `ps`): processo do navegador
+326 MB de RSS (Python + GTK + WebKit), processo web da janela normal 230 MB,
+processo de rede 72 MB. Esses números vêm da emulação e não substituem uma
+medição no Pi.
+
+## 5. Teste de boot nos Raspberry Pi emulados
+
+`./build.sh qemu-test` com `PIONIX_QEMU_MACHINE=raspi3b` e `raspi4b` (kernel e
+DTB da imagem, cartão de 2 GiB, dois boots com reinício e desligamento).
+
+| Máquina | Imagem final | Todas as execuções do dia |
 |---|---|---|
-| 1-3 | Imagem preparada, tela inicial (11 s), shell root na serial | PASS |
-| 4 | Pionix Desktop iniciou sozinho na tty1 | PASS — 27 s após ligar (emulado) |
-| 5 | Renderizador: a GPU falha (o Mesa da imagem só tem vc4) e a sessão repete com pixman | PASS — `pixman` |
-| 6-7 | labwc, pionix-shell, pionix-toplevel e swayidle rodando; compositor como `pionix`, não root | PASS |
-| 8-12 | Capturas: área de trabalho, menu aberto pelo logotipo, busca "conf"; Enter na busca abre as Configurações | PASS |
-| 13 | As 9 páginas das Configurações abertas numa única janela | PASS |
-| 14-18 | Maximizar, restaurar, arrastar pela barra de título, minimizar, restaurar (wlr-foreign-toplevel) | PASS |
-| 19 | Arquivos, Editor de texto e Terminal abertos | PASS |
-| 20 | Terminal com o `foot.ini` gerado, sem erros de configuração ou de Compose | PASS |
-| 21 | Teclado chega à janela do terminal em foco | PASS |
-| 22 | Tecla morta do ABNT2 no terminal: til + a = "ã" | PASS |
-| 23 | Notificação aceita pelo servidor do Pionix | PASS |
-| 24 | Captura com tema claro, inglês e cor de destaque violeta | PASS |
-| 25-28 | `pionix-admin` via sudo: muda o fuso, rejeita argumento inválido, `sudo` não permite mais nada, ações registradas | PASS |
-| 29 | Ethernet por DHCP (udhcpc + resolvconf) | PASS |
-| 30 | Nenhuma exceção Python nos logs da sessão | PASS |
-| 31 | Nenhum Oops/BUG/panic | PASS |
-| 32 | "Desligar" pedido pelo usuário gráfico desliga o sistema | PASS |
+| `raspi3b` (DTB `bcm2710-rpi-3-b-plus`) | **28/28 PASS** | 5 de 6 aprovadas; a 1ª falhou (ver abaixo) |
+| `raspi4b` (DTB `bcm2711-rpi-4-b`) | **26/26 PASS** | 4 de 4 aprovadas |
 
-As capturas também mostram, sem verificação automática, o calendário, a central
-de notificações, o menu de contexto da área de trabalho e o diálogo de desligar.
-
-Memória medida ao fim do teste (`free -m`, sessão gráfica com renderização por
-software e as janelas abertas durante o teste): **149 MiB usados** de 968 MiB,
-727 MiB disponíveis.
-
-## 5. Teste de boot no Raspberry Pi 3 emulado — 26/26 PASS
-
-`./build.sh qemu-test` (QEMU `raspi3b`, 1 GiB, cópia da imagem ampliada para
-2 GiB, teclado `usb-kbd`; [raspi3b-results.txt](tests/results/v0.0.2-alpha/raspi3b-results.txt)).
-As 24 verificações da 0.0.1 continuam passando: tela inicial (41,6 s e 34,2 s),
-terminal, expansão da raiz, framebuffer HDMI, teclado USB, `pionix-diag`
-13 OK, scripts de init, reboot, persistência e poweroff. Duas verificações são novas:
-
-- **Fallback sem GPU:** o QEMU `raspi3b` não emula a VC4. A sessão tentou a GPU
-  (falhou após 20 s), depois o pixman (falhou após 11 s, sem dispositivo DRM) e
-  voltou ao console de texto.
-- **tty1 como `pionix`:** o shell da tty1 é do usuário gráfico, não root.
-
-Memória no console de texto (`free -m`): 33 MiB usados de 918 MiB.
+Resultados, registros seriais e telas: `raspi3b-*` e `raspi4b-*` em
+[tests/results/v0.0.3-alpha/](tests/results/v0.0.3-alpha/);
+[boot-test-history.txt](tests/results/v0.0.3-alpha/boot-test-history.txt) tem
+todas as execuções do dia, inclusive a que falhou (na primeira execução
+`raspi3b`, nada apareceu no console serial em 420 s; a causa não foi
+encontrada). O QEMU `raspi4b` não emula USB, rede, HDMI nem o bootloader
+EEPROM: ali só o boot do kernel com o DTB do Pi 4 é testado.
 
 ## 6. Problemas encontrados pelos testes e corrigidos
 
 | # | Problema (evidência) | Correção |
 |---|---|---|
-| 1 | Sem papel de parede, ícones nem logotipo; `TypeError: Couldn't find foreign struct converter for 'cairo.Context'` no log | O Buildroot compila o PyGObject sem integração pycairo e o librsvg sem o carregador do GdkPixbuf. Agora todo SVG passa por `pionix/svg.py` (`Rsvg.Handle`) e fundos e cores vêm de CSS, sem desenho cairo em Python |
-| 2 | Maximizar/minimizar pelo teste não achava a janela: o `app_id` era `pionix-settings` | `GLib.set_prgname("org.pionix.Settings")` etc.: `app_id` = id do `.desktop`, e a barra de tarefas mostra o ícone certo |
-| 3 | Terminal não abria quando iniciado fora da pasta pessoal | aplicativos iniciados pelo shell rodam na pasta pessoal |
-| 4 | Sem teclas mortas no terminal (`couldn't find a Compose file for locale "pt_BR.UTF-8"`) — acentos do ABNT2 não funcionavam | pacote `pionix-xcompose` (tabelas Compose do libX11, sem o libX11) e lista de locales ajustada: o *locale purge* do Buildroot apagava `/usr/share/X11/locale` |
-| 5 | Terminal com fonte de 8 pt e cores próprias | `foot.ini` gerado pelas Configurações (fonte segue o tamanho do texto, cores do tema, título "Terminal") |
-| 6 | Editor abria com o foco no botão "Novo": a barra de espaço apagava o texto | foco inicial no texto; botões não roubam o foco |
-| 7 | Menu de contexto da área de trabalho não abria (a camada do papel de parede recebia o clique) | clique tratado na própria camada |
-| 8 | Avisos de sintaxe obsoleta no `rc.xml` (labwc 0.9) | `<osd>` e `<range inner/outer>` |
-| 9 | Fallback de renderização: no Pi emulado o labwc levou 22 s para falhar e o script, que usava "rodou mais de 15 s = sessão normal", não tentou o pixman; o teste passou por engano ao achar a palavra "pixman" na mensagem de ajuda do labwc | o `autostart` do labwc cria uma marca em `$XDG_RUNTIME_DIR`: sem a marca, a tentativa falhou e a próxima é feita. O teste agora exige as duas tentativas no log |
-| 10 | Rótulos da área de trabalho ilegíveis no papel de parede claro | fundo translúcido escuro atrás do rótulo |
-| 11 | Aplicativos abertos não mudavam de tema | `pionix/livetheme.py`: Arquivos e Editor seguem tema e cor de destaque na hora |
-| 12 | Página Rede mostrava o erro bruto do D-Bus | mensagem em português indicando a exportação de logs |
-| 13 | `sudoers.d/pionix` (0440) impedia a reconstrução incremental | o `post-build.sh` remove o arquivo antes de gravar |
-| 14 | O teste digitava `>` e `/`, que não são qcodes válidos e estão em outra posição no ABNT2 | o teste usa só teclas na mesma posição nos dois layouts |
-| 15 | O `grep` final de privacidade encontrou o caminho `/home/<usuário>/pionix-build` em 12 arquivos da imagem (panics do Rust no librsvg, `sysconfig` do Python, GTK, `loaders.cache`) e no `manifest.csv`. A 0.0.1 não tinha esse problema (0 ocorrências) | imagem reconstruída do zero em `PIONIX_BUILD_DIR=/var/tmp/pionix-build`. O `post-build.sh` neutraliza o campo `userbase` (`~/.local` do usuário de build) que o Python grava em `_sysconfig_vars_*.json`. O `verify-image.sh` agora falha se a imagem contiver o nome do usuário ou da máquina de build |
+| 1 | Build interrompido: o *OOM killer* matou o `cc1plus` (3,6 GB) com 6 compilações paralelas do WebKit | 1 compilação do WebKit a cada 4 GB de RAM, ajustável por `PIONIX_WEBKIT_JOBS` |
+| 2 | `verify`: root com senha vazia (`root::`) desde a 0.0.1; com SSH, `su` sem senha viraria risco | senha de root bloqueada no `post-build.sh` e verificada |
+| 3 | `verify`: `/usr/lib/dri/*_dri.so` não existe | o Mesa 26 junta os drivers no `libgallium`; a verificação passou a procurar o `dri_gbm.so` e os drivers dentro do `libgallium` |
+| 4 | `motd` dizia "0.0.1"; shell, notificações e Sobre diziam "0.0.2" | versão lida de `/etc/pionix-release`; `motd` gerado no build |
+| 5 | Navegador na imagem: o processo web abortava (`Could not create surfaceless EGL display`): no QEMU não há vc4/v3d | Mesa softpipe como renderizador de software; a sessão escolhe pixman quando não há GPU vc4/v3d |
+| 6 | Em seguida: `Couldn't open libGL.so.1` (o GTK 3 tentava OpenGL de desktop) | `GDK_GL=gles` na sessão e no navegador |
+| 7 | Isolamento do processo web **desligado**: namespaces iguais aos do navegador, `Seccomp: 0` | na API WebKit2 4.1 o sandbox precisa ser ativado (`set_sandbox_enabled`); o navegador o ativa, libera só Downloads e `/media` (leitura) e mostra o estado em Sobre |
+| 8 | Ctrl+D e F11 falhavam no teste: a janela Downloads tem o mesmo `app_id` e recebia as teclas | o teste escolhe a janela principal pelo título |
+| 9 | Páginas de erro entravam no histórico | marcação em duas etapas da carga da página de erro |
+| 10 | Título da janela "Pionix Browser — Pionix Browser" | título corrigido |
+| 11 | Recusa de certificado às vezes chegava como "Operation was cancelled" (2 de 6 cargas no emulador) e mostrava um erro genérico | o navegador repete a carga uma vez (no máximo a cada 30 s por endereço); teste seguinte: 6 de 6 páginas de certificado corretas |
+| 12 | Ícones das páginas de erro como quadrados (o 🔒 não existe nas fontes da imagem) | ícones em SVG embutido |
+| 13 | A chave SSH descartável do teste levava como comentário o `usuário@máquina` do host, que apareceu nos logs | o teste usa o comentário `pionix-test` |
+| 14 | Arquivo de fontes com `__pycache__` do ambiente de desenvolvimento | excluídos no `build.sh` |
 
 ## 7. O que NÃO foi testado (limitações dos testes)
 
-- **Hardware físico**: a 0.0.2 não foi testada em um Raspberry Pi 3 Model B+.
-- **GPU real (VideoCore IV / Mesa vc4)**: no QEMU a sessão sempre usa o pixman. O
-  desempenho e a estabilidade da aceleração no Pi são desconhecidos.
-- **HDMI real**: EDID, resoluções e taxas, mudança de resolução com reversão,
-  opções HDMI gravadas no `config.txt`. No `virt` só existe a saída virtual.
-- **Áudio** (bcm2835 HDMI/P2): não há placa de som nos testes.
-- **Wi-Fi e Bluetooth**: no kernel de teste os módulos de Bluetooth e de
-  criptografia do iwd não existem, então iwd e bluetoothd não ficam em execução
-  no QEMU. Na imagem do Pi os módulos e firmwares estão presentes (verificados
-  offline), mas a conexão real não foi testada.
-- **Mouse físico**: os testes usam um tablet virtio (coordenadas absolutas); um
-  mouse USB relativo não foi exercitado.
-- **Escala HiDPI acima de 100 %**: não testada; imagens ficam em 1x ampliado.
-- **Tempos**: todos os tempos acima vêm da emulação TCG e não representam o Pi.
+- **Hardware físico:** nenhum Raspberry Pi. Em especial, a correção do Pi 4
+  (firmware `start4.elf`, HDMI, resolução automática) só será confirmada no
+  aparelho: siga [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md).
+- **GPU real** (VideoCore IV/VI, Mesa vc4/v3d), **HDMI real** (EDID, duas
+  saídas micro-HDMI do Pi 4), **áudio**, **Wi-Fi**, **Bluetooth**, **Ethernet do
+  Pi 4** (GENET) e **USB do Pi 4** (VL805/xHCI por PCIe).
+- **Desempenho:** todos os tempos vêm da emulação TCG. O desempenho do
+  navegador com 1 GB de RAM e a reprodução de vídeo não foram medidos.
+- **Pendrives exFAT, NTFS e EXT4:** suporte conferido na imagem, montagem real
+  testada só com FAT32.
+- **SSH sem monitor** (`ssh` + `userconf.txt` na partição de boot): implementado,
+  não testado.
+- **Fontes:** a imagem não tem fontes CJK nem emoji; textos em chinês, japonês e
+  coreano aparecem como quadrados.
 
 ## 8. Como reproduzir
 
 ```bash
-./build.sh                          # check, fetch, configure, build, package, verify
-./build.sh qemu-test                # boot em QEMU raspi3b (26 verificações)
-scripts/qemu/build-virt-kernel.sh   # kernel de teste virtio (fora da imagem)
-python3 scripts/qemu/gui-test.py PionixOS-0.0.2-Alpha-ARM64.img \
-    ~/pionix-build/qemu-kernel/Image logs/gui   # interface gráfica (32 verificações)
-./build.sh legal-info               # licenças + PionixOS-0.0.2-Alpha-sources.tar
+./build.sh                                          # check, fetch, configure, build, package, verify
+./build.sh qemu-test                                # boot em QEMU raspi3b
+PIONIX_QEMU_MACHINE=raspi4b ./build.sh qemu-test    # boot em QEMU raspi4b
+scripts/qemu/build-virt-kernel.sh                   # kernel de teste virtio (fora da imagem)
+python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
+    /var/tmp/pionix-build/qemu-kernel/Image logs/gui    # interface, navegador, USB, SSH
+./build.sh legal-info                               # licenças + PionixOS-0.0.3-Alpha-all-sources.tar
 ```
+
+Com pouco espaço no disco do repositório, `PIONIX_OUT_DIR=<pasta>` grava a
+imagem e o arquivo de fontes em outra pasta.
 
 Teste no hardware real: [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md).

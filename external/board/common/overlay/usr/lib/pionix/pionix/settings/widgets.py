@@ -243,3 +243,53 @@ def status_label(text="", kind=None):
     if kind:
         l.get_style_context().add_class(f"px-{kind}")
     return l
+
+
+def new_password(parent, title, text, minimum=8):
+    """Ask for a new password twice. Returns it, or None if cancelled."""
+    _ = parent._
+    d = Gtk.Dialog(title=title, transient_for=parent, modal=True)
+    d.add_button(_("Cancelar"), Gtk.ResponseType.CANCEL)
+    ok = d.add_button(_("Salvar senha"), Gtk.ResponseType.OK)
+    ok.get_style_context().add_class("suggested-action")
+    ok.set_sensitive(False)
+    d.set_default_response(Gtk.ResponseType.OK)
+    box = d.get_content_area()
+    box.set_spacing(8)
+    for m in ("top", "bottom", "start", "end"):
+        getattr(box, f"set_margin_{m}")(14)
+    lbl = Gtk.Label(label=text, xalign=0)
+    lbl.set_line_wrap(True)
+    lbl.set_max_width_chars(48)
+    box.pack_start(lbl, False, False, 0)
+    e1, e2 = Gtk.Entry(), Gtk.Entry()
+    for e, ph in ((e1, _("Nova senha")), (e2, _("Repita a senha"))):
+        e.set_visibility(False)
+        e.set_placeholder_text(ph)
+        e.set_activates_default(True)
+        box.pack_start(e, False, False, 0)
+    hint = status_label("")
+    box.pack_start(hint, False, False, 0)
+
+    def check(*_a):
+        a, b = e1.get_text(), e2.get_text()
+        if len(a) < minimum:
+            hint.set_text(_("Use pelo menos {n} caracteres.").format(n=minimum))
+            ok.set_sensitive(False)
+        elif a != b:
+            hint.set_text(_("As senhas não são iguais."))
+            ok.set_sensitive(False)
+        else:
+            hint.set_text("")
+            ok.set_sensitive(True)
+    e1.connect("changed", check)
+    e2.connect("changed", check)
+    check()
+    d.show_all()
+    while True:
+        r = d.run()
+        if r != Gtk.ResponseType.OK or ok.get_sensitive():
+            break
+    val = e1.get_text()
+    d.destroy()
+    return val if r == Gtk.ResponseType.OK else None

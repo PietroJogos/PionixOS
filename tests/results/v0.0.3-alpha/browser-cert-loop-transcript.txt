@@ -1,0 +1,63 @@
+$ for i in $(seq 1 200); do grep -q ready /home/pionix/.local/state/pionix/shell.log 2>/dev/null && break; sleep 2; done; tail -2 /home/pionix/.local/state/pionix/shell.log
+pionix-shell 0.0.3: ready
+[rc=0]
+$ uname -a; zcat /proc/config.gz 2>/dev/null | grep -E 'USER_NS|SECCOMP' ; ls -l /usr/bin/bwrap; cat /proc/sys/user/max_user_namespaces
+Linux pionix 6.12.61-pionix-qemu #1 SMP PREEMPT Sun Dec 20 07:54:13 UTC 2026 aarch64 GNU/Linux
+CONFIG_USER_NS=y
+CONFIG_HAVE_ARCH_SECCOMP=y
+CONFIG_HAVE_ARCH_SECCOMP_FILTER=y
+CONFIG_SECCOMP=y
+CONFIG_SECCOMP_FILTER=y
+# CONFIG_SECCOMP_CACHE_DEBUG is not set
+-rwxr-xr-t    1 root     root         75856 Dec 20 12:03 /usr/bin/bwrap
+3728
+[rc=0]
+$ /tmp/as-user 'bwrap --ro-bind / / --unshare-all --die-with-parent true; echo bwrap-rc=$?' 2>&1
+bwrap-rc=0
+[rc=0]
+$ /tmp/as-user 'unshare -U -r id' 2>&1; dmesg | tail -n 5
+sh: unshare: not found
+[    1.474626] EXT4-fs (vda2): re-mounted 8581d1b9-c090-4c3c-a72a-be91a3952595 r/w.
+[    3.266705] udevd[176]: starting version 3.2.14
+[    3.332676] udevd[176]: starting eudev-3.2.14
+[    7.714459] zram0: detected capacity change from 0 to 990168
+[    7.843672] Adding 495080k swap on /dev/zram0.  Priority:100 extents:1 across:495080k SS
+[rc=0]
+$ /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/t1.log pionix-browser example.com > /tmp/b1.out 2>&1 &'; sleep 60; cat /tmp/t1.log
+{"t": 49.5, "event": "window", "private": false, "tabs": 1}
+{"t": 53.51, "event": "load-failed", "uri": "https://example.com/", "error": "Error receiving data: Connection reset by peer"}
+{"t": 54.09, "event": "error-page", "uri": "https://example.com/", "private": false}
+{"t": 54.31, "event": "title", "uri": "https://example.com/", "title": "Erro", "private": false}
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://expired.badssl.com/'; sleep 40
+
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://self-signed.badssl.com/'; sleep 40
+
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://wrong.host.badssl.com/'; sleep 40
+
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://expired.badssl.com/'; sleep 40
+
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://self-signed.badssl.com/'; sleep 40
+
+[rc=0]
+$ /tmp/as-user 'pionix-browser https://wrong.host.badssl.com/'; sleep 40
+
+[rc=0]
+$ grep -c tls-error /tmp/t1.log; grep -E 'load-failed|load-retry|tls-error' /tmp/t1.log
+6
+{"t": 53.51, "event": "load-failed", "uri": "https://example.com/", "error": "Error receiving data: Connection reset by peer"}
+{"t": 93.79, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["O certificado expirou."]}
+{"t": 137.1, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["O certificado n\u00e3o foi emitido por uma autoridade confi\u00e1vel."]}
+{"t": 180.67, "event": "load-failed", "uri": "https://wrong.host.badssl.com/", "error": "Operation was cancelled"}
+{"t": 180.67, "event": "load-retry", "uri": "https://wrong.host.badssl.com/"}
+{"t": 181.36, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["O certificado pertence a outro site."]}
+{"t": 224.56, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 224.57, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 225.33, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["O certificado expirou."]}
+{"t": 268.71, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["O certificado n\u00e3o foi emitido por uma autoridade confi\u00e1vel."]}
+{"t": 312.23, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["O certificado pertence a outro site."]}
+[rc=0]

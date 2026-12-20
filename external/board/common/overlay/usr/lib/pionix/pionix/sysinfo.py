@@ -85,9 +85,27 @@ def storage(path="/"):
     return {"path": path, "total": total, "free": free, "used": total - st.f_bfree * st.f_frsize}
 
 
+def root_disk():
+    """Name of the disk that holds / (mmcblk0 for a microSD, sda for a USB
+    boot on the Pi 4, vda under QEMU), or None."""
+    try:
+        with open("/proc/self/mountinfo", encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) > 4 and parts[4] == "/":
+                    real = os.path.realpath(f"/sys/dev/block/{parts[2]}")
+                    if os.path.exists(os.path.join(real, "partition")):
+                        real = os.path.dirname(real)
+                    name = os.path.basename(real)
+                    return name if os.path.exists(f"/sys/block/{name}") else None
+    except OSError:
+        pass
+    return None
+
+
 def sd_card_size():
-    for dev in ("mmcblk0", "vda", "sda"):
-        s = util.read_first(f"/sys/block/{dev}/size")
+    for dev in (root_disk(), "mmcblk0", "vda", "sda"):
+        s = util.read_first(f"/sys/block/{dev}/size") if dev else ""
         if s.isdigit():
             return dev, int(s) * 512
     return None, None
@@ -100,6 +118,15 @@ def temperature():
         if t.lstrip("-").isdigit():
             return int(t) / 1000.0
     return None
+
+
+def is_pi4():
+    return board_model().startswith(("Raspberry Pi 4", "Raspberry Pi 400", "Raspberry Pi Compute Module 4"))
+
+
+def psu_text():
+    """Recommended power supply of this board (untranslated pt-BR source text)."""
+    return "5,1 V / 3 A (USB-C)" if is_pi4() else "5,1 V / 2,5 A (micro-USB)"
 
 
 def undervoltage():
@@ -134,7 +161,7 @@ def os_info():
     r = release_info()
     return {
         "name": r.get("PIONIX_NAME", "Pionix OS"),
-        "version": r.get("PIONIX_VERSION", "0.0.2"),
+        "version": r.get("PIONIX_VERSION", "?"),
         "stage": r.get("PIONIX_STAGE", "Alpha"),
         "arch": r.get("PIONIX_ARCH", "ARM64"),
         "build": r.get("PIONIX_BUILD_DATE", ""),

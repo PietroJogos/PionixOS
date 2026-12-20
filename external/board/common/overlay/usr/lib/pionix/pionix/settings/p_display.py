@@ -67,7 +67,7 @@ def read_bootcfg():
         if "=" in line:
             k, v = line.split("=", 1)
             cfg[k.strip()] = v.strip()
-    m = re.search(r"\bvideo=HDMI-A-1:(\S+)", util.read_text("/boot/cmdline.txt"))
+    m = re.search(r"\bvideo=HDMI-A-[12]:(\S+)", util.read_text("/boot/cmdline.txt"))
     cfg["video"] = m.group(1) if m else ""
     return cfg
 

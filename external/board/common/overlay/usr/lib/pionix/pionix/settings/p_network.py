@@ -28,13 +28,16 @@ def _signal_text(dbm):
 class NetworkPage(W.Page):
     def __init__(self, win):
         _ = win._
-        super().__init__(_("Rede"), _("Ethernet, Wi-Fi e Bluetooth."))
+        super().__init__(_("Rede"), _("Ethernet, Wi-Fi, Bluetooth e acesso remoto (SSH/SFTP)."))
         self.win = win
         self.fg = config.palette(win.s)["fg"]
         self.status = self.group(_("Estado da conexão"))
         self.eth = self.group(_("Ethernet (cabo)"))
         self.wifi_g = self.group(_("Wi-Fi"))
         self.bt_g = self.group(_("Bluetooth"))
+        self.ssh_g = self.group(_("Acesso remoto (SSH e SFTP)"),
+                                _("Abra um terminal ou troque arquivos com este Raspberry Pi a partir de "
+                                  "outro computador da mesma rede."))
         self.wifi = net.Wifi()
         self.bt = net.Bluetooth()
         self.wifi_dev = None
@@ -43,6 +46,7 @@ class NetworkPage(W.Page):
         self.refresh_status()
         self.build_wifi()
         self.build_bt()
+        self.build_ssh()
         self.every(4, self.refresh_status)
 
     # ------------------------------------------------------------ status / ethernet
@@ -100,7 +104,7 @@ class NetworkPage(W.Page):
         devs = [d for d in self.wifi.devices()]
         if not devs:
             g.row(_("Nenhum adaptador Wi-Fi encontrado"),
-                  _("No Raspberry Pi 3 B+ o Wi-Fi integrado precisa do firmware brcmfmac43455."),
+                  _("No Raspberry Pi 3 B+ e no Pi 4 o Wi-Fi integrado precisa do firmware brcmfmac43455."),
                   icon=icons.ui_image("wifi-off", 22, self.fg))
             self._country_row(g)
             g.show_all()
@@ -211,7 +215,7 @@ class NetworkPage(W.Page):
             return
         if not ads:
             g.row(_("Nenhum adaptador Bluetooth encontrado"),
-                  _("No Raspberry Pi 3 B+ o Bluetooth integrado usa o firmware BCM4345C0 (incluído)."),
+                  _("No Raspberry Pi 3 B+ e no Pi 4 o Bluetooth integrado usa o firmware BCM4345C0 (incluído)."),
                   icon=icons.ui_image("bluetooth", 22, self.fg))
             g.show_all()
             return
@@ -282,3 +286,77 @@ class NetworkPage(W.Page):
                      self.win._("Esquecer o pareamento com “{n}”?").format(n=d["name"]), self.win._("Remover"), True):
             self.bt.remove(self.bt_adapter["path"], d["path"])
             self.build_bt()
+
+    # ------------------------------------------------------------ SSH / SFTP
+    def _ssh_status(self):
+        rc, out, _err = util.admin("ssh", "status", timeout=15)
+        st = dict(line.split("=", 1) for line in out.splitlines() if "=" in line) if rc == 0 else {}
+        return {k: st.get(k) == "yes" for k in ("enabled", "running", "password", "keys")}, rc == 0
+
+    def build_ssh(self):
+        _ = self.win._
+        g = self.ssh_g
+        g.clear()
+        st, ok = self._ssh_status()
+        if not ok:
+            g.row(_("Estado do servidor SSH indisponível"),
+                  _("Não foi possível consultar o serviço (pionix-admin)."))
+            g.show_all()
+            return False
+        if st["running"]:
+            sub = _("Ligado · porta 22 · SFTP ativo")
+        elif st["enabled"]:
+            sub = _("Ativado, mas o serviço não está em execução (veja Sistema > Diagnóstico)")
+        else:
+            sub = _("Desligado")
+        g.row(_("Servidor SSH"), sub, W.switch(st["enabled"], self._ssh_toggle),
+              icon=icons.ui_image("terminal", 22, self.fg))
+        g.row(_("Senha do usuário pionix"),
+              _("Definida") if st["password"] else
+              _("Não definida: necessária para entrar por SSH/SFTP (o login automático na tela continua sem senha)"),
+              W.button(_("Alterar senha") if st["password"] else _("Definir senha"), self._ssh_password),
+              icon=icons.ui_image("lock", 20, self.fg))
+        if st["running"]:
+            ips = [i["ipv4"] for i in net.interfaces() if i["ipv4"]]
+            ip = ips[0] if ips else _("<endereço IP>")
+            g.info(_("Terminal"), f"ssh pionix@{ip}")
+            g.info(_("Arquivos (SFTP)"), f"sftp://pionix@{ip}")
+            fp = self._fingerprint()
+            if fp:
+                g.info(_("Impressão digital da chave (confira no primeiro acesso)"), fp)
+        g.widget(W.status_label(_("Use somente em redes de confiança. O usuário root não pode entrar por SSH "
+                                  "e senhas vazias são recusadas.")))
+        g.show_all()
+        return False
+
+    @staticmethod
+    def _fingerprint():
+        rc, out, _err = util.run(["ssh-keygen", "-l", "-f", "/etc/ssh/ssh_host_ed25519_key.pub"])
+        parts = out.split()
+        return f"{parts[1]} (ED25519)" if rc == 0 and len(parts) > 1 else ""
+
+    def _ssh_password(self):
+        _ = self.win._
+        pw = W.new_password(self.win, _("Senha do usuário pionix"),
+                            _("Esta senha será pedida ao entrar por SSH ou SFTP. Use pelo menos 8 caracteres."))
+        if pw is None:
+            return False
+        rc, out, err = util.admin("set-password", input_text=pw + "\n")
+        if rc != 0:
+            W.message(self.win, _("Não foi possível definir a senha"), (err or out).strip(), error=True)
+        GLib.idle_add(self.build_ssh)
+        return rc == 0
+
+    def _ssh_toggle(self, on):
+        _ = self.win._
+        st, _ok = self._ssh_status()
+        if on == st["enabled"]:
+            return
+        if on and not st["password"] and not st["keys"]:
+            if not self._ssh_password():
+                GLib.idle_add(self.build_ssh)
+                return
+        rc, out, err = util.admin("ssh", "on" if on else "off", timeout=90)
+        if rc != 0:
+            W.message(self.win, _("Falha no servidor SSH"), (err or out).strip(), error=True)
+        GLib.idle_add(self.build_ssh)

@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Pionix OS - automated boot test in QEMU (machine raspi3b).
+"""Pionix OS - automated boot test in QEMU (machine raspi3b or raspi4b).
 
 Usage: qemu-boot-test.py <PionixOS-...img> <log-prefix>
+       PIONIX_QEMU_MACHINE=raspi4b qemu-boot-test.py <img> <log-prefix>
+
+raspi3b boots bcm2710-rpi-3-b-plus.dtb (Pi 3 B+); raspi4b boots
+bcm2711-rpi-4-b.dtb (Pi 4 B, 2 GiB). QEMU's raspi4b has no PCIe, so it
+emulates neither the USB (VL805 xHCI) nor the Gigabit Ethernet: the keyboard
+test is skipped there and reported as not tested.
 
 What it does (never touches physical disks; works on a temporary copy):
   boot 1: kernel/DTB/cmdline taken from the image's FAT partition, SD card
@@ -25,7 +31,14 @@ import threading
 import time
 import zlib
 
-VERSION = os.environ.get("PIONIX_VERSION", "0.0.2")
+VERSION = os.environ.get("PIONIX_VERSION", "0.0.3")
+MACHINE = os.environ.get("PIONIX_QEMU_MACHINE", "raspi3b")
+MACHINES = {
+    # machine: (device tree in the FAT partition, RAM, USB keyboard emulated)
+    "raspi3b": ("bcm2710-rpi-3-b-plus.dtb", "1G", True),
+    "raspi4b": ("bcm2711-rpi-4-b.dtb", "2G", False),
+}
+DTB, RAM, HAS_USB = MACHINES[MACHINE]
 
 ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b[=>]")
 RESULTS = []
@@ -43,13 +56,12 @@ class Qemu:
         self.buf = b""
         self.lock = threading.Lock()
         cmd = [
-            "qemu-system-aarch64", "-M", "raspi3b", "-m", "1G",
+            "qemu-system-aarch64", "-M", MACHINE, "-m", RAM,
             "-kernel", kernel, "-dtb", dtb, "-append", cmdline,
             "-drive", f"file={img},if=sd,format=raw",
             "-chardev", "stdio,id=ser0,signal=off", "-serial", "chardev:ser0",
             "-monitor", f"unix:{self.mon_path},server=on,wait=off",
-            "-device", "usb-kbd", "-display", "none", "-no-reboot",
-        ]
+        ] + (["-device", "usb-kbd"] if HAS_USB else []) + ["-display", "none", "-no-reboot"]
         print("qemu: " + " ".join(cmd), flush=True)
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT)
@@ -154,9 +166,10 @@ def boot(img, kernel, dtb, cmdline, work, tag, logprefix):
     q = Qemu(img, kernel, dtb, cmdline, work, tag, logprefix)
     t0 = time.time()
     banner = (r"PIONIX OS\nVersion " + re.escape(VERSION) + r" Alpha\nArchitecture: ARM64\n"
-              r"Hardware: Raspberry Pi 3 Model B\+\n(?:\(detected board: [^\n]*\)\n)?System initialized\.")
+              r"Hardware: (Raspberry Pi [34][^\n]*)\n(?:\(detected board: [^\n]*\)\n)?System initialized\.")
     m = q.wait_for(banner, 420)
-    record(bool(m), f"[{tag}] startup screen shown on serial console", f"{time.time() - t0:.1f}s after power-on")
+    record(bool(m), f"[{tag}] startup screen shown on serial console",
+           f"{time.time() - t0:.1f}s after power-on; {m.group(1) if m else '?'}")
     if not m:
         return q, False
     p = q.wait_for(r"root@pionix:[^\n]*# ", 120, m.end())
@@ -186,12 +199,12 @@ def main():
         start = int(re.search(r"sd\.img1 : start=\s*(\d+)", dump).group(1))
         env = dict(os.environ, MTOOLS_SKIP_CHECK="1")
         fat = f"{img}@@{start * 512}"
-        for f in ("Image", "bcm2710-rpi-3-b-plus.dtb", "cmdline.txt", "overlays/miniuart-bt.dtbo"):
+        for f in ("Image", DTB, "cmdline.txt", "overlays/miniuart-bt.dtbo"):
             subprocess.run(["mcopy", "-n", "-i", fat, f"::{f}", os.path.join(work, os.path.basename(f))],
                            check=True, env=env)
         cmdline = open(os.path.join(work, "cmdline.txt")).read().strip()
         kernel = os.path.join(work, "Image")
-        dtb = os.path.join(work, "bcm2710-rpi-3-b-plus.dtb")
+        dtb = os.path.join(work, DTB)
         # QEMU does not run the Pi firmware, which applies config.txt's
         # dtoverlay=miniuart-bt (PL011 -> GPIO14/15 = ttyAMA0). Apply it here.
         fdtoverlay = os.environ.get("PIONIX_FDTOVERLAY") or shutil.which("fdtoverlay")
@@ -233,7 +246,11 @@ def main():
                           "2>/dev/null && ! pgrep -x labwc >/dev/null && break; sleep 2; done; "
                           "cat /home/pionix/.local/state/pionix/session.log; ps | grep -c '[l]abwc'", 150)
             # both attempts must really have run (not just the word "pixman" in labwc's own help text)
-            tried = ("starting labwc (WLR_RENDERER=auto)" in out and "starting labwc (WLR_RENDERER=pixman)" in out
+            # GPU first, then pixman; with no vc4/v3d DRM device at all (QEMU raspi*)
+            # the session skips the GPU attempt and goes straight to pixman
+            skipped = "no vc4/v3d GPU driver: software rendering (pixman)" in out
+            tried = ((skipped or "starting labwc (WLR_RENDERER=auto)" in out)
+                     and "starting labwc (WLR_RENDERER=pixman)" in out
                      and "(WLR_RENDERER=pixman)\n" in out.replace("\r", ""))
             record(tried and "had started" not in out and out.strip().endswith("0"),
                    "desktop session without GPU falls back to the text console (GPU -> pixman -> console)")
@@ -241,14 +258,22 @@ def main():
             record("pionix" in out, "tty1 shell runs as the desktop user 'pionix'", out.strip().replace("\n", " | "))
             rc, out = run("ls /dev/dri 2>&1; lsmod 2>/dev/null | grep -c vc4")
             transcript.append(out)
+            rc, out = run("cat /proc/device-tree/model; echo; cat /proc/cmdline; readlink -f /dev/root; "
+                          "awk '$5 == \"/\"' /proc/self/mountinfo; free -m; swapon -s 2>/dev/null || cat /proc/swaps")
+            record("PARTUUID=50494f4e-02" in out, "root filesystem found by PARTUUID (any boot device)",
+                   out.strip().splitlines()[0] if out.strip() else "")
+            record("zram0" in out, "compressed swap in RAM (zram) active",
+                   " ".join(l for l in out.splitlines() if "zram" in l)[:120])
             rc, out = run("grep -E '^N:|^H:' /proc/bus/input/devices")
-            record("kbd" in out, "USB keyboard detected by the kernel (input handler kbd)",
-                   " ".join(l for l in out.splitlines() if l.startswith("N:")))
+            if HAS_USB:
+                record("kbd" in out, "USB keyboard detected by the kernel (input handler kbd)",
+                       " ".join(l for l in out.splitlines() if l.startswith("N:")))
             # Emulation lag can delay key releases past the 250 ms autorepeat
             # delay ("tooouch"); slow autorepeat down for the duration of the test.
             run("rm -f /tmp/kbd-ok; kbdrate -s -d 1000 -r 2 < /dev/tty1")
             ok_kbd = False
-            for attempt in (1, 2):
+            attempt = 0
+            for attempt in ((1, 2) if HAS_USB else ()):
                 q.monitor("sendkey ret 20")
                 time.sleep(1)
                 type_on_usb_keyboard(q, "touch /tmp/kbd-ok\n")
@@ -257,8 +282,11 @@ def main():
                 if rc == 0:
                     ok_kbd = True
                     break
-            record(ok_kbd, "keys typed on the USB keyboard reach the tty1 (HDMI) shell",
-                   f"attempt {attempt}")
+            if HAS_USB:
+                record(ok_kbd, "keys typed on the USB keyboard reach the tty1 (HDMI) shell",
+                       f"attempt {attempt}")
+            else:
+                print(f"NOT TESTED  USB keyboard: QEMU {MACHINE} emulates no USB controller", flush=True)
             run("kbdrate -s -d 250 -r 30 < /dev/tty1")
             ppm = os.path.join(work, "screen.ppm")
             q.monitor(f"screendump {ppm}")
@@ -275,6 +303,15 @@ def main():
             fails = re.findall(r"<<< (\S+) rc=([1-9]\d*)", out)
             record(rc == 0 and "rcS complete" in out and not fails, "all init scripts succeeded (init.log)",
                    ", ".join(f"{a} rc={b}" for a, b in fails))
+            # boot timing: kernel start -> end of rcS, and the slowest init scripts
+            starts = {n: float(t) for t, n in re.findall(r"\[([0-9.]+)s\] >>> (\S+) start", out)}
+            ends = {n: float(t) for t, n in re.findall(r"\[([0-9.]+)s\] <<< (\S+) rc=", out)}
+            slow = sorted(((ends[n] - starts[n], n) for n in starts if n in ends), reverse=True)[:4]
+            done = re.search(r"\[([0-9.]+)s\] rcS complete", out)
+            print("INFO  boot timing (emulated, much slower than hardware): rcS complete at "
+                  f"{done.group(1) if done else '?'}s; slowest: " + ", ".join(f"{n} {d:.1f}s" for d, n in slow), flush=True)
+            transcript.append("boot timing: " + (done.group(0) if done else "?") + "; " +
+                              ", ".join(f"{n} {d:.1f}s" for d, n in slow))
             run("cat /var/log/pionix/boot.log; ls -l /var/log /var/log/pionix; free -m; ps")
             rc, out = run("dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kernel panic'")
             record(out.strip().endswith("0"), "no kernel Oops/BUG/panic during boot 1", out.strip())

@@ -1,0 +1,5 @@
+# Pionix OS: mount USB drives and SD card readers under /media/<label> when
+# they are plugged in, unmount them when they are removed. The disk the system
+# booted from is never touched (see /usr/libexec/pionix/automount).
+SUBSYSTEM=="block", ACTION=="add", KERNEL=="sd[a-z]*", ENV{ID_FS_USAGE}=="filesystem", RUN+="/usr/libexec/pionix/automount add %k"
+SUBSYSTEM=="block", ACTION=="remove", KERNEL=="sd[a-z]*", RUN+="/usr/libexec/pionix/automount remove %k"

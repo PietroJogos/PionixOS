@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# Pionix OS: OpenSSH server (SSH terminal + SFTP). OFF by default.
+#
+# Enabled when /etc/pionix/ssh-enabled exists (Configurações > Rede > Acesso
+# remoto) or, for a headless setup, when the boot partition holds a file named
+# "ssh" or "ssh.txt" (the file is removed after it turns the server on).
+# A password for the user "pionix" can be given headless in /boot/userconf.txt
+# as "pionix:<encrypted password>" (format of Raspberry Pi OS; create it with
+# "openssl passwd -6"); the file is removed after use.
+# Replaces the init script installed by Buildroot's openssh package.
+#
+
+. /usr/libexec/pionix/functions.sh
+
+DAEMON=/usr/sbin/sshd
+PIDFILE=/var/run/sshd.pid
+ENABLED=/etc/pionix/ssh-enabled
+
+boot_files() {
+	grep -q ' /boot ' /proc/mounts || return 0
+	[ -e /boot/ssh ] || [ -e /boot/ssh.txt ] || [ -e /boot/userconf.txt ] || return 0
+	mount -o remount,rw /boot 2>/dev/null || return 0
+	if [ -e /boot/ssh ] || [ -e /boot/ssh.txt ]; then
+		mkdir -p /etc/pionix && touch "${ENABLED}"
+		rm -f /boot/ssh /boot/ssh.txt
+		pionix_log "ssh: enabled by the file 'ssh' on the boot partition"
+	fi
+	if [ -e /boot/userconf.txt ]; then
+		line=$(head -n 1 /boot/userconf.txt | tr -d '\r')
+		user=${line%%:*}
+		hash=${line#*:}
+		case "${user}:${hash}" in
+		pionix:\$[0-9a-z]*\$*)
+			printf '%s\n' "${line}" | chpasswd -e && pionix_log "ssh: password of 'pionix' set from userconf.txt" ;;
+		*) pionix_log "ssh: userconf.txt ignored (expected pionix:<encrypted password>)" ;;
+		esac
+		rm -f /boot/userconf.txt
+	fi
+	sync
+	mount -o remount,ro /boot 2>/dev/null
+}
+
+start() {
+	boot_files
+	if [ ! -e "${ENABLED}" ]; then
+		pionix_log "ssh: server disabled (enable in Configurações > Rede)"
+		return 0
+	fi
+	# host keys are created on the device, never shipped in the image
+	umask 077
+	/usr/bin/ssh-keygen -A >/dev/null 2>&1
+	mkdir -p /var/empty && chmod 0755 /var/empty
+	if ! grep -q '^pionix:\$' /etc/shadow && [ ! -s /home/pionix/.ssh/authorized_keys ]; then
+		pionix_log "ssh: WARNING no password or SSH key for 'pionix': logins will be refused"
+	fi
+	printf 'Starting sshd: '
+	if start-stop-daemon -S -q -p "${PIDFILE}" -x "${DAEMON}"; then
+		echo OK; pionix_log "ssh: server started (port 22, SFTP enabled)"
+	else
+		echo FAIL; pionix_log "ssh: server FAILED to start"; return 1
+	fi
+}
+
+stop() {
+	[ -f "${PIDFILE}" ] || return 0
+	printf 'Stopping sshd: '
+	start-stop-daemon -K -q -p "${PIDFILE}" -x "${DAEMON}" && echo OK || echo FAIL
+	n=0
+	while [ -f "${PIDFILE}" ] && [ "${n}" -lt 30 ]; do sleep 0.1; n=$((n + 1)); done
+	return 0
+}
+
+case "$1" in
+start) start ;;
+stop) stop ;;
+restart | reload) stop; start ;;
+*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

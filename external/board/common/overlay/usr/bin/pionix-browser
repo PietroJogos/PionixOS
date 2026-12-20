@@ -1,0 +1,11 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: MIT
+# pionix-browser: Pionix Browser launcher (code in /usr/lib/pionix/pionix/browser)
+import os
+import sys
+# OpenGL ES only (no libGL in the image): set before GTK starts, also when the
+# browser is run from a shell outside the desktop session
+os.environ.setdefault("GDK_GL", "gles")
+sys.path.insert(0, "/usr/lib/pionix")
+from pionix.browser.app import main  # noqa: E402
+sys.exit(main())

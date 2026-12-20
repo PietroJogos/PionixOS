@@ -553,7 +553,7 @@ class Shell:
         if uv and not self._uv_warned:
             self._uv_warned = True
             self.notes.notify(_("Alimentação insuficiente"),
-                              _("Subtensão detectada. Use uma fonte de 5 V / 2,5 A."),
+                              _("Subtensão detectada. Use uma fonte de {p}.").format(p=_(sysinfo.psu_text())),
                               "pionix-power", urgency=2)
         return True
 

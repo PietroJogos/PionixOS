@@ -1,0 +1,1643 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x410fd034]
+[    0.000000] Linux version 6.12.61-pionix-qemu (pionix@pionix-build) (aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0, GNU ld (GNU Binutils) 2.43.1) #1 SMP PREEMPT Sun Dec 20 07:54:13 UTC 2026
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] OF: reserved mem: Reserved memory: No reserved-memory node in the DT
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NODE_DATA(0) allocated [mem 0x7fdfe940-0x7fe0107f]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007cc00000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 25 pages/cpu s62232 r8192 d31976 u102400
+[    0.000000] Detected VIPT I-cache on CPU0
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM erratum 845719
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: root=/dev/vda2 rootfstype=ext4 rootwait console=ttyAMA0 console=tty1
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 262144
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=4.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=4
+[    0.000000] RCU Tasks: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000046] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.008516] Console: colour dummy device 80x25
+[    0.008922] printk: legacy console [tty1] enabled
+[    0.013107] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.013299] pid_max: default: 32768 minimum: 301
+[    0.014767] LSM: initializing lsm=capability
+[    0.017779] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.017844] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.045273] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.057368] rcu: Hierarchical SRCU implementation.
+[    0.057436] rcu: 	Max phase no-delay instances is 1000.
+[    0.058856] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.062707] EFI services will not be available.
+[    0.063945] smp: Bringing up secondary CPUs ...
+[    0.068241] Detected VIPT I-cache on CPU1
+[    0.069362] CPU1: Booted secondary processor 0x0000000001 [0x410fd034]
+[    0.074006] Detected VIPT I-cache on CPU2
+[    0.075280] CPU2: Booted secondary processor 0x0000000002 [0x410fd034]
+[    0.076789] Detected VIPT I-cache on CPU3
+[    0.076974] CPU3: Booted secondary processor 0x0000000003 [0x410fd034]
+[    0.077599] smp: Brought up 1 node, 4 CPUs
+[    0.077738] SMP: Total of 4 processors activated.
+[    0.077791] CPU: All CPU(s) started at EL1
+[    0.078052] CPU features: detected: 32-bit EL0 Support
+[    0.078089] CPU features: detected: 32-bit EL1 Support
+[    0.078172] CPU features: detected: CRC32 instructions
+[    0.087992] alternatives: applying system-wide alternatives
+[    0.111817] Memory: 950068K/1048576K available (18816K kernel code, 4924K rwdata, 12216K rodata, 2944K init, 745K bss, 61352K reserved, 32768K cma-reserved)
+[    0.135750] devtmpfs: initialized
+[    0.156317] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.157082] futex hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.160421] 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.160493] 0 pages in range for non-PLT usage
+[    0.160535] 514320 pages in range for PLT usage
+[    0.163496] pinctrl core: initialized pinctrl subsystem
+[    0.173982] DMI not present or invalid.
+[    0.270839] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.282270] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.283327] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.284390] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.284620] audit: initializing netlink subsys (disabled)
+[    0.287104] audit: type=2000 audit(0.264:1): state=initialized audit_enabled=0 res=1
+[    0.291841] thermal_sys: Registered thermal governor 'step_wise'
+[    0.291896] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.292384] cpuidle: using governor menu
+[    0.293483] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.294642] ASID allocator initialised with 32768 entries
+[    0.301137] Serial: AMBA PL011 UART driver
+[    0.340767] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.341960] printk: legacy console [ttyAMA0] enabled
+[    0.380782] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.381203] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.381457] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.381676] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.381878] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.382079] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.382244] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.384206] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.397647] ACPI: Interpreter disabled.
+[    0.404089] iommu: Default domain type: Translated
+[    0.404310] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.407915] SCSI subsystem initialized
+[    0.410465] usbcore: registered new interface driver usbfs
+[    0.410934] usbcore: registered new interface driver hub
+[    0.411229] usbcore: registered new device driver usb
+[    0.413676] pps_core: LinuxPPS API ver. 1 registered
+[    0.413883] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.414205] PTP clock support registered
+[    0.414679] EDAC MC: Ver: 3.0.0
+[    0.416480] scmi_core: SCMI protocol bus registered
+[    0.419572] FPGA manager framework
+[    0.420528] Advanced Linux Sound Architecture Driver Initialized.
+[    0.433591] vgaarb: loaded
+[    0.436295] clocksource: Switched to clocksource arch_sys_counter
+[    0.439215] VFS: Disk quotas dquot_6.6.0
+[    0.440773] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.445048] pnp: PnP ACPI: disabled
+[    0.484983] NET: Registered PF_INET protocol family
+[    0.486682] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.491188] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    0.491524] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.491771] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.492222] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    0.493484] TCP: Hash tables configured (established 8192 bind 8192)
+[    0.494623] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.495068] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    0.496333] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.500463] RPC: Registered named UNIX socket transport module.
+[    0.500716] RPC: Registered udp transport module.
+[    0.500889] RPC: Registered tcp transport module.
+[    0.501060] RPC: Registered tcp-with-tls transport module.
+[    0.501724] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    0.501990] PCI: CLS 0 bytes, default 64
+[    0.506767] kvm [1]: HYP mode not available
+[    0.511144] Initialise system trusted keyrings
+[    0.513287] workingset: timestamp_bits=42 max_order=18 bucket_order=0
+[    0.515412] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.518048] NFS: Registering the id_resolver key type
+[    0.518463] Key type id_resolver registered
+[    0.518627] Key type id_legacy registered
+[    0.519053] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    0.520322] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    0.521462] 9p: Installing v9fs 9p2000 file system support
+[    0.570571] Key type asymmetric registered
+[    0.570801] Asymmetric key parser 'x509' registered
+[    0.571234] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 245)
+[    0.571519] io scheduler mq-deadline registered
+[    0.571708] io scheduler kyber registered
+[    0.572257] io scheduler bfq registered
+[    0.594864] pl061_gpio 9030000.pl061: PL061 GPIO chip registered
+[    0.598842] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.601943] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    0.602693] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    0.603367] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    0.603618] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    0.604520] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    0.605188] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    0.606641] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    0.607083] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.607291] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    0.607483] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    0.607661] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    0.609244] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    0.613006] pci 0000:00:01.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    0.613428] pci 0000:00:01.0: BAR 0 [io  0x0000-0x007f]
+[    0.613630] pci 0000:00:01.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.613867] pci 0000:00:01.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.614408] pci 0000:00:02.0: [1af4:1050] type 00 class 0x038000 conventional PCI endpoint
+[    0.614636] pci 0000:00:02.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.614813] pci 0000:00:02.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.615332] pci 0000:00:03.0: [1af4:1052] type 00 class 0x090000 conventional PCI endpoint
+[    0.615561] pci 0000:00:03.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.615763] pci 0000:00:03.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.616518] pci 0000:00:04.0: [1af4:1052] type 00 class 0x098000 conventional PCI endpoint
+[    0.616812] pci 0000:00:04.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.617037] pci 0000:00:04.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.617573] pci 0000:00:05.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    0.617854] pci 0000:00:05.0: BAR 0 [io  0x0000-0x001f]
+[    0.618094] pci 0000:00:05.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    0.618319] pci 0000:00:05.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    0.618551] pci 0000:00:05.0: ROM [mem 0x00000000-0x0007ffff pref]
+[    0.619468] pci 0000:00:06.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.619821] pci 0000:00:06.0: BAR 0 [mem 0x00000000-0x00003fff 64bit]
+[    0.621537] pci 0000:00:06.0: enabling Extended Tags
+[    0.624252] pci 0000:00:05.0: ROM [mem 0x10000000-0x1007ffff pref]: assigned
+[    0.624666] pci 0000:00:01.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]: assigned
+[    0.625014] pci 0000:00:02.0: BAR 4 [mem 0x8000004000-0x8000007fff 64bit pref]: assigned
+[    0.625274] pci 0000:00:03.0: BAR 4 [mem 0x8000008000-0x800000bfff 64bit pref]: assigned
+[    0.625511] pci 0000:00:04.0: BAR 4 [mem 0x800000c000-0x800000ffff 64bit pref]: assigned
+[    0.625736] pci 0000:00:05.0: BAR 4 [mem 0x8000010000-0x8000013fff 64bit pref]: assigned
+[    0.625958] pci 0000:00:06.0: BAR 0 [mem 0x8000014000-0x8000017fff 64bit]: assigned
+[    0.626166] pci 0000:00:01.0: BAR 1 [mem 0x10080000-0x10080fff]: assigned
+[    0.626359] pci 0000:00:02.0: BAR 1 [mem 0x10081000-0x10081fff]: assigned
+[    0.626542] pci 0000:00:03.0: BAR 1 [mem 0x10082000-0x10082fff]: assigned
+[    0.626726] pci 0000:00:04.0: BAR 1 [mem 0x10083000-0x10083fff]: assigned
+[    0.626939] pci 0000:00:05.0: BAR 1 [mem 0x10084000-0x10084fff]: assigned
+[    0.627141] pci 0000:00:01.0: BAR 0 [io  0x1000-0x107f]: assigned
+[    0.627335] pci 0000:00:05.0: BAR 0 [io  0x1080-0x109f]: assigned
+[    0.628124] pci_bus 0000:00: resource 4 [io  0x0000-0xffff]
+[    0.630343] pci_bus 0000:00: resource 5 [mem 0x10000000-0x3efeffff]
+[    0.630558] pci_bus 0000:00: resource 6 [mem 0x8000000000-0xffffffffff]
+[    0.632113] pci 0000:00:06.0: enabling device (0000 -> 0002)
+[    0.684402] virtio-pci 0000:00:01.0: enabling device (0000 -> 0003)
+[    0.688548] virtio-pci 0000:00:02.0: enabling device (0000 -> 0002)
+[    0.690782] virtio-pci 0000:00:03.0: enabling device (0000 -> 0002)
+[    0.692856] virtio-pci 0000:00:04.0: enabling device (0000 -> 0002)
+[    0.694588] virtio-pci 0000:00:05.0: enabling device (0000 -> 0003)
+[    0.706146] input: QEMU Virtio Keyboard as /devices/platform/4010000000.pcie/pci0000:00/0000:00:03.0/virtio2/input/input0
+[    0.708526] input: QEMU Virtio Tablet as /devices/platform/4010000000.pcie/pci0000:00/0000:00:04.0/virtio3/input/input1
+[    0.726275] Serial: 8250/16550 driver, 4 ports, IRQ sharing enabled
+[    0.736868] msm_serial: driver initialized
+[    0.737916] SuperH (H)SCI(F) driver initialized
+[    0.738450] STM32 USART driver initialized
+[    0.746776] [drm] pci: virtio-gpu-pci detected at 0000:00:02.0
+[    0.747453] [drm] features: -virgl +edid -resource_blob -host_visible
+[    0.747476] [drm] features: -context_init
+[    0.749289] [drm] number of scanouts: 1
+[    0.749479] [drm] number of cap sets: 0
+[    0.761497] [drm] Initialized virtio_gpu 0.1.0 for 0000:00:02.0 on minor 0
+[    0.815582] Console: switching to colour frame buffer device 160x50
+[    0.823856] virtio-pci 0000:00:02.0: [drm] fb0: virtio_gpudrmfb frame buffer device
+[    0.848473] loop: module loaded
+[    0.849806] virtio_blk virtio0: 4/0/0 default/read/poll queues
+[    0.854758] virtio_blk virtio0: [vda] 3153920 512-byte logical blocks (1.61 GB/1.50 GiB)
+[    0.866506]  vda: vda1 vda2
+[    0.872545] zram: Added device: zram0
+[    0.874689] megasas: 07.727.03.00-rc1
+[    0.880874] physmap-flash 0.flash: physmap platform flash device: [mem 0x00000000-0x03ffffff]
+[    0.884357] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.885766] Intel/Sharp Extended Query Table at 0x0031
+[    0.888182] Using buffer write method
+[    0.889351] physmap-flash 0.flash: physmap platform flash device: [mem 0x04000000-0x07ffffff]
+[    0.891525] 0.flash: Found 2 x16 devices at 0x0 in 32-bit bank. Manufacturer ID 0x000000 Chip ID 0x000000
+[    0.892649] Intel/Sharp Extended Query Table at 0x0031
+[    0.894387] Using buffer write method
+[    0.895685] Concatenating MTD devices:
+[    0.896307] (0): "0.flash"
+[    0.896784] (1): "0.flash"
+[    0.897282] into device "0.flash"
+[    0.920958] tun: Universal TUN/TAP device driver, 1.6
+[    0.934725] thunder_xcv, ver 1.0
+[    0.937757] thunder_bgx, ver 1.0
+[    0.939569] nicpf, ver 1.0
+[    0.945067] hns3: Hisilicon Ethernet Network Driver for Hip08 Family - version
+[    0.946934] hns3: Copyright (c) 2017 Huawei Corporation.
+[    0.949596] hclge is initializing
+[    0.951485] e1000: Intel(R) PRO/1000 Network Driver
+[    0.954307] e1000: Copyright (c) 1999-2006 Intel Corporation.
+[    0.957008] e1000e: Intel(R) PRO/1000 Network Driver
+[    0.958979] e1000e: Copyright(c) 1999 - 2015 Intel Corporation.
+[    0.961550] igb: Intel(R) Gigabit Ethernet Network Driver
+[    0.963441] igb: Copyright (c) 2007-2014 Intel Corporation.
+[    0.966416] igbvf: Intel(R) Gigabit Virtual Function Network Driver
+[    0.969559] igbvf: Copyright (c) 2009 - 2012 Intel Corporation.
+[    0.974653] sky2: driver version 1.30
+[    0.979807] VFIO - User Level meta-driver version: 0.3
+[    0.989865] xhci_hcd 0000:00:06.0: xHCI Host Controller
+[    0.993501] xhci_hcd 0000:00:06.0: new USB bus registered, assigned bus number 1
+[    0.999702] xhci_hcd 0000:00:06.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    1.006696] xhci_hcd 0000:00:06.0: xHCI Host Controller
+[    1.009474] xhci_hcd 0000:00:06.0: new USB bus registered, assigned bus number 2
+[    1.012528] xhci_hcd 0000:00:06.0: Host supports USB 3.0 SuperSpeed
+[    1.024451] hub 1-0:1.0: USB hub found
+[    1.028336] hub 1-0:1.0: 4 ports detected
+[    1.034903] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    1.041246] hub 2-0:1.0: USB hub found
+[    1.043716] hub 2-0:1.0: 4 ports detected
+[    1.049810] usbcore: registered new interface driver usb-storage
+[    1.065103] rtc-pl031 9010000.pl031: registered as rtc0
+[    1.068440] rtc-pl031 9010000.pl031: setting system clock to 2026-12-20T15:37:11 UTC (1797781031)
+[    1.072595] i2c_dev: i2c /dev entries driver
+[    1.088204] sdhci: Secure Digital Host Controller Interface driver
+[    1.090310] sdhci: Copyright(c) Pierre Ossman
+[    1.094073] Synopsys Designware Multimedia Card Interface Driver
+[    1.098413] sdhci-pltfm: SDHCI platform and OF driver helper
+[    1.108673] usbcore: registered new interface driver usbhid
+[    1.111333] usbhid: USB HID core driver
+[    1.123525] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 (0,8000003f) counters available
+[    1.142525] NET: Registered PF_PACKET protocol family
+[    1.149406] 9pnet: Installing 9P2000 support
+[    1.152386] Key type dns_resolver registered
+[    1.177089] registered taskstats version 1
+[    1.181141] Loading compiled-in X.509 certificates
+[    1.199318] Demotion targets for Node 0: null
+[    1.211052] input: gpio-keys as /devices/platform/gpio-keys/input/input2
+[    1.222802] clk: Disabling unused clocks
+[    1.225750] PM: genpd: Disabling unused power domains
+[    1.229095] ALSA device list:
+[    1.231126]   No soundcards found.
+[    1.284634] EXT4-fs (vda2): orphan cleanup on readonly fs
+[    1.287880] EXT4-fs (vda2): mounted filesystem 79b38d2e-0156-40f4-9419-b1b206a12223 ro with ordered data mode. Quota mode: none.
+[    1.290542] VFS: Mounted root (ext4 filesystem) readonly on device 254:2.
+[    1.294319] devtmpfs: mounted
+[    1.362036] Freeing unused kernel memory: 2944K
+[    1.366966] Run /sbin/init as init process
+[    1.564279] EXT4-fs (vda2): re-mounted 79b38d2e-0156-40f4-9419-b1b206a12223 r/w.
+[    3.384437] udevd[177]: starting version 3.2.14
+[    3.451454] udevd[177]: starting eudev-3.2.14
+[    7.954893] zram0: detected capacity change from 0 to 990168
+[    8.085503] Adding 495080k swap on /dev/zram0.  Priority:100 extents:1 across:495080k SS
+
+PIONIX OS
+Version 0.0.3 Alpha
+Architecture: ARM64
+Hardware: Raspberry Pi 3 Model B+ / Raspberry Pi 4 Model B
+(detected board: linux,dummy-virt)
+System initialized.
+
+
+Pionix OS 0.0.3 Alpha - experimental build, not for production use.
+Type 'pionix-help' for commands. Logs: /var/log/pionix/
+root@pionix:~# 
+root@pionix:~# echo @@B; rm -f /tmp/as-user.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; printf %s 'IyEvYmluL3NoCnBpZD0kKHBncmVwIC1mIC91c3IvYmlu
+L3Bpb25peC1zaGVsbCB8IGhlYWQgLW4gMSkKWyAtbiAiJHBpZCIgXSB8fCB7IGVjaG8gIm5vIHBpb25p
+eC1zaGVsbCI7IGV4aXQgOTA7IH0KZm9yIHYgaW4gJCh0ciAnXDAnICdcbicgPCAvcHJvYy8kcGlkL2Vu
+dmlyb24gfCBncmVwIC1FICdeKERCVVNfU0VTU0lPTl9CVVNfQUREUkVTU3xXQVlMQU5EX0RJU1BMQVl8
+WERHX1JVTlRJTUVfRElSfExBTkd8SE9NRXxYREdfQ1VSUkVOVF9ERVNLVE9QKT0nKTsgZG8KCWV4cG9y
+dCAiJHYiCmRvbmUKZXhlYyBzdSAtcyAvYmluL3NoIHBpb25peCAtYyAiY2QgL2hvbWUvcGlvbml4ICYm
+IGV4cG9ydCBEQlVTX1NFU1NJT05fQlVTX0FERFJFU1M9JyREQlVTX1NFU1NJT05fQlVTX0FERFJFU1Mn
+IFdBWUxBTkRfRElTUExBWT0nJFdBWUxBTkRfRElTUExBWScgWERHX1JVTlRJTUVfRElSPSckWERHX1JV
+TlRJTUVfRElSJyBMQU5HPSckTEFORycgSE9NRT0vaG9tZS9waW9uaXg7ICQqIgo=' >> /tmp/as-use
+r.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open(sys.argv[2],'wb').wr
+ite(base64.b64decode(open(sys.argv[1]).read()))" /tmp/as-user.b64 /tmp/as-user &
+& rm -f /tmp/as-user.b64 && chmod 0755 /tmp/as-user; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; rm -f /tmp/tl.sh.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; printf %s 'IyEvYmluL3NoCiMgdXNhZ2U6IHRsLnNoIEFQUF9JRCBD
+T01NQU5EIFtUSVRMRV0gICAoYXMgdGhlIGRlc2t0b3AgdXNlciwgaW5zaWRlIHRoZSBzZXNzaW9uKQoj
+IFRJVExFOiBwaWNrIHRoZSB3aW5kb3cgb2YgQVBQX0lEIHdob3NlIHRpdGxlIGNvbnRhaW5zIGl0IChh
+biBhcHAgY2FuIGhhdmUKIyBzZXZlcmFsIHdpbmRvd3Mgd2l0aCBvbmUgYXBwX2lkLCBlLmcuIHRoZSBi
+cm93c2VyIGFuZCBpdHMgRG93bmxvYWRzIHdpbmRvdykKcm0gLWYgL3RtcC90bC5vdXQgL3RtcC90bC5p
+bjsgbWtmaWZvIC90bXAvdGwuaW4KL3Vzci9saWJleGVjL3Bpb25peC9waW9uaXgtdG9wbGV2ZWwgPCAv
+dG1wL3RsLmluID4gL3RtcC90bC5vdXQgMj4mMSAmCmV4ZWMgMz4vdG1wL3RsLmluCnNsZWVwIDIKaWQ9
+IiIKZm9yIGkgaW4gJChncmVwICciYXBwX2lkIicgL3RtcC90bC5vdXQgfCBncmVwICJcIiQxXCIiIHwg
+c2VkICdzLy4qImlkIjpcKFswLTldKlwpLiovXDEvJyk7IGRvCglpZiBbIC16ICIkMyIgXSB8fCBncmVw
+ICciZXYiOiJ0aXRsZSInIC90bXAvdGwub3V0IHwgZ3JlcCAiXCJpZFwiOiRpLCIgfCB0YWlsIC1uIDEg
+fCBncmVwIC1xRiAiJDMiOyB0aGVuCgkJaWQ9JGk7IGJyZWFrCglmaQpkb25lClsgLW4gIiRpZCIgXSAm
+JiBlY2hvICIkMiAkaWQiID4mMwpzbGVlcCAzCmV4ZWMgMz4mLQpzbGVlcCAxCmNhdCAvdG1wL3RsLm91
+dAo=' >> /tmp/tl.sh.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open(sys.argv[2],'wb').wr
+ite(base64.b64decode(open(sys.argv[1]).read()))" /tmp/tl.sh.b64 /tmp/tl.sh && rm
+ -f /tmp/tl.sh.b64 && chmod 0755 /tmp/tl.sh; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; for i in $(seq 1 200); do grep -q ready /home/pionix/.l
+ocal/state/pionix/shell.log 2>/dev/null && break; sleep 2; done; cat /home/pioni
+x/.local/state/pionix/session.log; cat /home/pionix/.local/state/pionix/shell.lo
+g; echo @@E$?
+@@B
+=== Pionix Desktop session 2026-12-20 12:37:21 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 20 12:37 by-path
+crw-rw----    1 root     video     226,   0 Dec 20 12:37 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 20 12:37 renderD128
+no vc4/v3d GPU driver: software rendering (pixman)
+starting labwc (WLR_RENDERER=pixman)
+pionix-shell 0.0.3: ready
+@@E0
+root@pionix:~# echo @@B; ps -o user,args | grep -E 'labwc|pionix-shell|pionix-to
+plevel|swayidle|seatd' | grep -v grep; echo @@E$?
+@@B
+root     /usr/bin/seatd -g video
+pionix   dbus-run-session -- labwc
+pionix   labwc
+pionix   {pionix-shell} /usr/bin/python3 /usr/bin/pionix-shell
+pionix   swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+pionix   /usr/libexec/pionix/pionix-toplevel
+@@E0
+root@pionix:~# echo @@B; for i in $(seq 1 60); do pgrep -f /usr/bin/pionix-setti
+ngs >/dev/null && break; sleep 1; done; pgrep -f /usr/bin/pionix-settings; echo 
+@@E$?
+@@B
+671
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page tela; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page personalizacao; ech
+o @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page dispositivos; echo 
+@@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page audio; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page rede; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page idioma; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page energia; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page sobre; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; ls /home/pionix/.local/state/pionix/; ps -o args | grep
+ -c '[p]ionix-settings'; echo @@E$?
+@@B
+[0;0msession.log[m  [0;0mshell.log[m
+1
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings maximize; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unmaximize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":true,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings activate; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize; e
+cho @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"title","id":1,"v":"Configurações"}
+{"ev":"app_id","id":1,"v":"org.pionix.Settings"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'pionix-files /usr/share/pionix >/dev/null
+ 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'pionix-editor /etc/os-release >/dev/null 
+2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'foot >/tmp/foot.log 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; ps -o args | grep -E '[p]ionix-files|[p]ionix-editor|^f
+oot'; echo ---; cat /tmp/foot.log; echo @@E$?
+@@B
+{pionix-files} /usr/bin/python3 /usr/bin/pionix-files /usr/share/pionix
+{pionix-editor} /usr/bin/python3 /usr/bin/pionix-editor /etc/os-release
+foot
+---
+warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance
+@@E0
+root@pionix:~# echo @@B; head -n 4 /home/pionix/.config/foot/foot.ini; echo @@E$
+?
+@@B
+# Generated by Pionix Settings - changes here are overwritten
+[main]
+font=DejaVu Sans Mono:size=11.0
+title=Terminal
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh foot activate; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":2}
+@@E0
+root@pionix:~# echo @@B; ls /home/pionix; echo @@E$?
+@@B
+[1;34mDocumentos[m         [1;34mDownloads[m          [1;34mImagens[m            [0;0mpionix-teclado-ok[m
+@@E0
+root@pionix:~# echo @@B; python3 -c "import os; print(ascii(sorted(os.listdir('/
+home/pionix'))))"; grep -c 'Compose file' /tmp/foot.log; echo @@E$?
+@@B
+['.cache', '.config', '.local', 'Documentos', 'Downloads', 'Imagens', 'pionix-teclado-ok', 'pionix-\xe3']
+0
+@@E1
+root@pionix:~# echo @@B; python3 -c "import os; [os.remove('/home/pionix/' + n) 
+for n in os.listdir('/home/pionix') if n.startswith('pionix-')]"; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user "pionix-notify 'Teste do Pionix' 'Notifica
+ção enviada pelo teste automático'"; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --notifications; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh foot minimize; /tmp/as-user /tm
+p/tl.sh org.pionix.Files minimize; /tmp/as-user /tmp/tl.sh org.pionix.Editor min
+imize; /tmp/as-user /tmp/tl.sh org.pionix.Settings minimize; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":2}
+{"ev":"done","id":1}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":3}
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"done","id":3}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --power; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; rm -f /tmp/theme.py.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; printf %s 'aW1wb3J0IHN5cwpzeXMucGF0aC5pbnNlcnQoMCwgJy91
+c3IvbGliL3Bpb25peCcpCmZyb20gcGlvbml4IGltcG9ydCBjb25maWcKcyA9IGNvbmZpZy5sb2FkKCkK
+cy51cGRhdGUodGhlbWU9J2xpZ2h0JywgbGFuZ3VhZ2U9J2VuJywgYWNjZW50PSd2aW9sZXQnLCB3YWxs
+cGFwZXI9J2F1cm9yYScpCmNvbmZpZy5zYXZlKHMpCmNvbmZpZy53cml0ZV9hbGwocykKY29uZmlnLnJl
+Y29uZmlndXJlX2NvbXBvc2l0b3IoKQo=' >> /tmp/theme.py.b64; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; python3 -c "import base64,sys;open(sys.argv[2],'wb').wr
+ite(base64.b64decode(open(sys.argv[1]).read()))" /tmp/theme.py.b64 /tmp/theme.py
+ && rm -f /tmp/theme.py.b64 && chmod 0644 /tmp/theme.py; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'python3 /tmp/theme.py'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --restart; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-shell --menu; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize;
+ echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"title","id":1,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":1,"v":"org.pionix.Editor"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":1,"parent":0}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"Terminal"}
+{"ev":"app_id","id":2,"v":"foot"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"Configurações"}
+{"ev":"app_id","id":3,"v":"org.pionix.Settings"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":3,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":3}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone America/Recife' && cat /etc/timezone; echo @@E$?
+@@B
+America/Recife
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone ../../etc/passwd'; echo @@E$?
+@@B
+pionix-admin: invalid time zone
+@@E1
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /bin/sh -c id'; echo @@E$?
+@@B
+sudo: uma senha é necessária
+@@E1
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+timezone America/Sao_Paulo'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /var/log/pionix/admin.log; echo @@E$?
+@@B
+2026-12-20 12:38:53 [pionix] ssh status
+2026-12-20 12:43:00 [pionix] timezone America/Recife
+2026-12-20 12:43:01 [pionix] timezone ../../etc/passwd
+2026-12-20 12:43:01 [pionix] ERROR: invalid time zone
+2026-12-20 12:43:02 [pionix] timezone America/Sao_Paulo
+@@E0
+root@pionix:~# echo @@B; ip -4 addr show eth0; cat /etc/resolv.conf; echo @@E$?
+@@B
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast qlen 1000
+    inet 10.0.2.15/24 scope global eth0
+       valid_lft forever preferred_lft forever
+# Generated by Pionix resolvconf
+nameserver 10.0.2.3
+@@E0
+root@pionix:~# echo @@B; for i in $(seq 1 40); do grep -q ' /media/PIONIXUSB ' /
+proc/mounts && break; sleep 1; done; grep ' /media/' /proc/mounts; ls /media/PIO
+NIXUSB; cat /media/PIONIXUSB/LEIAME.TXT; cat /var/log/pionix/automount.log; echo
+ @@E$?
+@@B
+[  358.952752] usb 2-1: new SuperSpeed USB device number 2 using xhci_hcd
+[  358.974769] usb-storage 2-1:1.0: USB Mass Storage device detected
+[  358.988633] scsi host0: usb-storage 2-1:1.0
+[  360.007711] scsi 0:0:0:0: Direct-Access     QEMU     QEMU HARDDISK    2.5+ PQ: 0 ANSI: 5
+[  360.013694] sd 0:0:0:0: Power-on or device reset occurred
+[  360.020488] sd 0:0:0:0: [sda] 131072 512-byte logical blocks: (67.1 MB/64.0 MiB)
+[  360.022287] sd 0:0:0:0: [sda] Write Protect is off
+[  360.025150] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, supports DPO and FUA
+[  360.078899]  sda:
+[  360.080012] sd 0:0:0:0: [sda] Attached SCSI disk
+/dev/sda /media/PIONIXUSB vfat rw,nosuid,nodev,noatime,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,utf8,flush,errors=remount-ro 0 0
+[1;32mLEIAME.TXT[m
+Pen drive de teste do Pionix USB
+2026-12-20 12:43:05 mounted /dev/sda (vfat) on /media/PIONIXUSB
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'pionix-files /media/PIONIXUSB >/dev/null 
+2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; pkill -f /usr/bin/pionix-files; sleep 2; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+eject /media/PIONIXUSB'; echo rc=$?; grep -c ' /media/PIONIXUSB ' /proc/mounts; 
+ls -d /media/PIONIXUSB 2>&1; echo @@E$?
+@@B
+rc=0
+0
+ls: /media/PIONIXUSB: No such file or directory
+@@E1
+root@pionix:~# [  379.621709] usb 2-1: USB disconnect, device number 2
+[  379.717700] sd 0:0:0:0: [sda] Synchronizing SCSI cache
+[  379.720405] sd 0:0:0:0: [sda] Synchronize Cache(10) failed: Result: hostbyte=0x01 driverbyte=DRIVER_OK
+echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  example.com >>/tmp/browser.out 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+@@E1
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+@@E1
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+@@E1
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+@@E1
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  https://expired.badssl.com/ >>/tmp/browser.out 2>&1 &'; ech
+o @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  https://self-signed.badssl.com/ >>/tmp/browser.out 2>&1 &';
+ echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  https://wrong.host.badssl.com/ >>/tmp/browser.out 2>&1 &'; 
+echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  http://10.0.2.2:41977/js.html >>/tmp/browser.out 2>&1 &'; e
+cho @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  http://10.0.2.2:41977/arquivo.bin >>/tmp/browser.out 2>&1 &
+'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+@@E0
+root@pionix:~# echo @@B; sha256sum /home/pionix/Downloads/arquivo.bin; echo @@E$
+?
+@@B
+aec10bb6ebd8a5e499f9e04cabfa4c9b07261b8b5bdfb0863ebea44adbdf20d2  /home/pionix/Downloads/arquivo.bin
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser  raspberry >>/tmp/browser.out 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+{"t": 496.0, "event": "load-finished", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web", "title": "raspberry at DuckDuckGo", "tls_ok": true, "private": false}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Browser activate 'Pi
+onix Browser'; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"new","id":5}
+{"ev":"title","id":1,"v":"Downloads"}
+{"ev":"app_id","id":1,"v":"org.pionix.Browser"}
+{"ev":"state","id":1,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":2}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"raspberry at DuckDuckGo — Pionix Browser"}
+{"ev":"app_id","id":2,"v":"org.pionix.Browser"}
+{"ev":"state","id":2,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":3,"v":"org.pionix.Editor"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Terminal"}
+{"ev":"app_id","id":4,"v":"foot"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"title","id":5,"v":"Configurações"}
+{"ev":"app_id","id":5,"v":"org.pionix.Settings"}
+{"ev":"state","id":5,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":5,"parent":0}
+{"ev":"done","id":5}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"done","id":1}
+{"ev":"done","id":2}
+@@E0
+root@pionix:~# echo @@B; cat /home/pionix/.local/share/pionix/browser/bookmarks.
+json; echo @@E$?
+@@B
+[
+ {
+  "uri": "https://pt.wikipedia.org/",
+  "title": "Wikipédia",
+  "added": 0
+ },
+ {
+  "uri": "https://github.com/PietroJogos/PionixOS",
+  "title": "Pionix OS no GitHub",
+  "added": 0
+ },
+ {
+  "uri": "https://www.raspberrypi.com/documentation/",
+  "title": "Documentação Raspberry Pi",
+  "added": 0
+ },
+ {
+  "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web",
+  "title": "raspberry at DuckDuckGo",
+  "added": 1797781536
+ }
+]@@E0
+root@pionix:~# echo @@B; /tmp/as-user /tmp/tl.sh org.pionix.Browser activate 'Pi
+onix Browser'; echo @@E$?
+@@B
+{"ev":"new","id":1}
+{"ev":"new","id":2}
+{"ev":"new","id":3}
+{"ev":"new","id":4}
+{"ev":"new","id":5}
+{"ev":"title","id":1,"v":"Downloads"}
+{"ev":"app_id","id":1,"v":"org.pionix.Browser"}
+{"ev":"state","id":1,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":1,"parent":2}
+{"ev":"done","id":1}
+{"ev":"title","id":2,"v":"raspberry at DuckDuckGo — Pionix Browser"}
+{"ev":"app_id","id":2,"v":"org.pionix.Browser"}
+{"ev":"state","id":2,"activated":true,"maximized":false,"minimized":false,"fullscreen":true}
+{"ev":"parent","id":2,"parent":0}
+{"ev":"done","id":2}
+{"ev":"title","id":3,"v":"os-release — Editor de texto"}
+{"ev":"app_id","id":3,"v":"org.pionix.Editor"}
+{"ev":"state","id":3,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":3,"parent":0}
+{"ev":"done","id":3}
+{"ev":"title","id":4,"v":"Terminal"}
+{"ev":"app_id","id":4,"v":"foot"}
+{"ev":"state","id":4,"activated":false,"maximized":false,"minimized":true,"fullscreen":false}
+{"ev":"parent","id":4,"parent":0}
+{"ev":"done","id":4}
+{"ev":"title","id":5,"v":"Configurações"}
+{"ev":"app_id","id":5,"v":"org.pionix.Settings"}
+{"ev":"state","id":5,"activated":false,"maximized":false,"minimized":false,"fullscreen":false}
+{"ev":"parent","id":5,"parent":0}
+{"ev":"done","id":5}
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'PIONIX_BROWSER_TEST_LOG=/tmp/browser-test
+.log pionix-browser --private http://10.0.2.2:41977/privado.html >>/tmp/browser.
+out 2>&1 &'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+{"t": 496.0, "event": "load-finished", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web", "title": "raspberry at DuckDuckGo", "tls_ok": true, "private": false}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+{"t": 496.0, "event": "load-finished", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web", "title": "raspberry at DuckDuckGo", "tls_ok": true, "private": false}
+{"t": 625.2, "event": "window", "private": true, "tabs": 1}
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log 2>/dev/null; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+{"t": 496.0, "event": "load-finished", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web", "title": "raspberry at DuckDuckGo", "tls_ok": true, "private": false}
+{"t": 625.2, "event": "window", "private": true, "tabs": 1}
+{"t": 628.27, "event": "load-finished", "uri": "http://10.0.2.2:41977/privado.html", "title": null, "tls_ok": false, "private": true}
+{"t": 628.28, "event": "title", "uri": "http://10.0.2.2:41977/privado.html", "title": "Pagina privada de teste", "private": true}
+@@E0
+root@pionix:~# echo @@B; cat /home/pionix/.local/share/pionix/browser/history.js
+on; echo @@E$?
+@@B
+[
+ {
+  "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web",
+  "title": "raspberry at DuckDuckGo",
+  "time": 1797781520,
+  "visits": 1
+ },
+ {
+  "uri": "http://10.0.2.2:41977/js.html",
+  "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no",
+  "time": 1797781469,
+  "visits": 1
+ },
+ {
+  "uri": "https://example.com/",
+  "title": "Example Domain",
+  "time": 1797781432,
+  "visits": 1
+ }
+]@@E0
+root@pionix:~# echo @@B; ps -o pid,rss,args | grep -E '[W]ebKit|[p]ionix-browser
+|[b]wrap'; free -m; echo @@E$?
+@@B
+ 1267 326m {pionix-browser} /usr/bin/python3 /usr/bin/pionix-browser example.com
+ 1282  72m /usr/libexec/webkit2gtk-4.1/WebKitNetworkProcess 2 17
+ 1296 1304 /usr/bin/bwrap --args 28 -- /usr/bin/xdg-dbus-proxy --args=24
+ 1297 1016 /usr/bin/bwrap --args 28 -- /usr/bin/xdg-dbus-proxy --args=24
+ 1301 1188 /usr/bin/bwrap --args 24 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+ 1302 1072 /usr/bin/bwrap --args 24 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+ 1304 230m /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+ 1540 1260 /usr/bin/bwrap --args 46 -- /usr/bin/xdg-dbus-proxy --args=42
+ 1541  896 /usr/bin/bwrap --args 46 -- /usr/bin/xdg-dbus-proxy --args=42
+ 1545 1112 /usr/bin/bwrap --args 42 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 36
+ 1546 1020 /usr/bin/bwrap --args 42 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 36
+ 1548  94m /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 36
+              total        used        free      shared  buff/cache   available
+Mem:            967         628          75          34         264         240
+Swap:           483           0         483
+@@E0
+root@pionix:~# echo @@B; b=$(pgrep -f /usr/bin/pionix-browser | head -n 1); w=$(
+grep -lx WebKitWebProces /proc/[0-9]*/comm | head -n 1 | cut -d/ -f3); echo brow
+ser=$b web=$w; [ -n "$b" ] && [ -n "$w" ] || exit 3; for n in user pid net mnt; 
+do [ "$(readlink /proc/$b/ns/$n)" != "$(readlink /proc/$w/ns/$n)" ] && echo ns-$
+n=separate || echo ns-$n=shared; done; grep '^Seccomp:' /proc/$w/status; pgrep -
+x bwrap | wc -l; echo @@E$?
+@@B
+browser=1267 web=1304
+ns-user=separate
+ns-pid=separate
+ns-net=separate
+ns-mnt=separate
+Seccomp:	2
+0
+@@E0
+root@pionix:~# echo @@B; grep -B2 -A12 Traceback /tmp/browser.out | head -n 60; 
+tail -n 25 /tmp/browser.out; echo @@E$?
+@@B
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+Memory pressure relief: Total: res = 130031616/126619648/-3411968, res+swap = 248950784/248950784/0
+Memory pressure relief: Total: res = 127184896/126308352/-876544, res+swap = 246104064/246104064/0
+Memory pressure relief: Total: res = 129372160/124293120/-5079040, res+swap = 248291328/248291328/0
+Memory pressure relief: Total: res = 123064320/122208256/-856064, res+swap = 241983488/241983488/0
+Memory pressure relief: Total: res = 122990592/121704448/-1286144, res+swap = 241909760/241909760/0
+Memory pressure relief: Total: res = 122769408/121917440/-851968, res+swap = 241688576/241688576/0
+Memory pressure relief: Total: res = 122875904/122048512/-827392, res+swap = 241795072/241795072/0
+Memory pressure relief: Total: res = 122871808/122036224/-835584, res+swap = 241790976/241790976/0
+Memory pressure relief: Total: res = 122925056/122089472/-835584, res+swap = 241844224/241844224/0
+Memory pressure relief: Total: res = 122892288/122060800/-831488, res+swap = 241811456/241811456/0
+Memory pressure relief: Total: res = 122875904/122044416/-831488, res+swap = 241795072/241795072/0
+Memory pressure relief: Total: res = 123011072/121737216/-1273856, res+swap = 241930240/241930240/0
+Memory pressure relief: Total: res = 122621952/121790464/-831488, res+swap = 241541120/241541120/0
+Memory pressure relief: Total: res = 122732544/121577472/-1155072, res+swap = 241651712/241651712/0
+Memory pressure relief: Total: res = 122662912/121831424/-831488, res+swap = 241582080/241582080/0
+Memory pressure relief: Total: res = 122548224/121716736/-831488, res+swap = 241467392/241467392/0
+Memory pressure relief: Total: res = 122769408/121888768/-880640, res+swap = 241688576/241688576/0
+Memory pressure relief: Total: res = 122912768/121655296/-1257472, res+swap = 241831936/241831936/0
+Memory pressure relief: Total: res = 122736640/121905152/-831488, res+swap = 241655808/241655808/0
+Memory pressure relief: Total: res = 122900480/122081280/-819200, res+swap = 241819648/241819648/0
+@@E0
+root@pionix:~# echo @@B; cat /tmp/browser-test.log; echo @@E$?
+@@B
+{"t": 402.36, "event": "window", "private": false, "tabs": 1}
+{"t": 406.95, "event": "title", "uri": "https://example.com/", "title": "Example Domain", "private": false}
+{"t": 407.79, "event": "load-finished", "uri": "https://example.com/", "title": "Example Domain", "tls_ok": true, "private": false}
+{"t": 418.89, "event": "load-failed", "uri": "https://expired.badssl.com/", "error": "Operation was cancelled"}
+{"t": 418.91, "event": "load-retry", "uri": "https://expired.badssl.com/"}
+{"t": 419.81, "event": "tls-error", "uri": "https://expired.badssl.com/", "flags": 8, "reasons": ["The certificate has expired."]}
+{"t": 420.07, "event": "error-page", "uri": "https://expired.badssl.com/", "private": false}
+{"t": 420.08, "event": "title", "uri": "https://expired.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 425.18, "event": "tls-error", "uri": "https://self-signed.badssl.com/", "flags": 1, "reasons": ["The certificate was not issued by a trusted authority."]}
+{"t": 425.29, "event": "error-page", "uri": "https://self-signed.badssl.com/", "private": false}
+{"t": 425.33, "event": "title", "uri": "https://self-signed.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 431.55, "event": "tls-error", "uri": "https://wrong.host.badssl.com/", "flags": 2, "reasons": ["The certificate belongs to another site."]}
+{"t": 431.66, "event": "error-page", "uri": "https://wrong.host.badssl.com/", "private": false}
+{"t": 431.67, "event": "title", "uri": "https://wrong.host.badssl.com/", "title": "Connection not secure", "private": false}
+{"t": 444.89, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "private": false}
+{"t": 445.37, "event": "load-finished", "uri": "http://10.0.2.2:41977/js.html", "title": "carregando", "tls_ok": false, "private": false}
+{"t": 445.42, "event": "title", "uri": "http://10.0.2.2:41977/js.html", "title": "JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no", "private": false}
+{"t": 456.77, "event": "download-started", "uri": "http://10.0.2.2:41977/arquivo.bin"}
+{"t": 457.93, "event": "download-finished", "path": "/home/pionix/Downloads/arquivo.bin", "bytes": 3145851}
+{"t": 466.0, "event": "title", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt", "title": "raspberry at DuckDuckGo", "private": false}
+{"t": 496.0, "event": "load-finished", "uri": "https://duckduckgo.com/?q=raspberry&kl=br-pt&ia=web", "title": "raspberry at DuckDuckGo", "tls_ok": true, "private": false}
+{"t": 625.2, "event": "window", "private": true, "tabs": 1}
+{"t": 628.27, "event": "load-finished", "uri": "http://10.0.2.2:41977/privado.html", "title": null, "tls_ok": false, "private": true}
+{"t": 628.28, "event": "title", "uri": "http://10.0.2.2:41977/privado.html", "title": "Pagina privada de teste", "private": true}
+@@E0
+root@pionix:~# echo @@B; pkill -f /usr/bin/pionix-browser; sleep 3; pkill -f Web
+Kit; sleep 2; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+ssh status'; echo @@E$?
+@@B
+enabled=no
+running=no
+password=no
+keys=no
+@@E0
+root@pionix:~# echo @@B; printf '%s\n' 'JajCVc9fklYOxo7C' | /tmp/as-user 'sudo -
+n /usr/libexec/pionix/pionix-admin set-password'; echo rc=$?; grep -c '^pionix:\
+$6\$' /etc/shadow; echo @@E$?
+@@B
+rc=0
+1
+@@E0
+root@pionix:~# echo @@B; grep -c set-password /var/log/pionix/admin.log; grep -c
+ -F 'JajCVc9fklYOxo7C' /var/log/pionix/admin.log; echo @@E$?
+@@B
+1
+0
+@@E1
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+ssh on'; echo rc=$?; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh 
+status'; ls /etc/ssh; echo @@E$?
+@@B
+rc=0
+enabled=yes
+running=yes
+password=yes
+keys=no
+[0;0mmoduli[m                    [0;0mssh_host_ecdsa_key.pub[m    [0;0mssh_host_rsa_key[m
+[0;0mssh_config[m                [0;0mssh_host_ed25519_key[m      [0;0mssh_host_rsa_key.pub[m
+[0;0mssh_host_ecdsa_key[m        [0;0mssh_host_ed25519_key.pub[m  [0;0msshd_config[m
+@@E0
+root@pionix:~# echo @@B; ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub; echo 
+@@E$?
+@@B
+256 SHA256:XLz9gtK4ik5LWRMW5Y/F+53g7Qq4W5coyOQGcWFEKv4 root@pionix (ED25519)
+@@E0
+root@pionix:~# echo @@B; cat /home/pionix/enviado.txt; ls -l /home/pionix/enviad
+o.txt; echo @@E$?
+@@B
+arquivo enviado por SFTP
+-rw-------    1 pionix   pionix          25 Dec 20 12:49 [0;0m/home/pionix/enviado.txt[m
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'mkdir -p -m 700 .ssh && echo "ssh-ed25519
+ AAAAC3NzaC1lZDI1NTE5AAAAIOO3SrmroXDgX/4e1avcI7/90+JKS8vRBzlYv+jN72t3 pionix-tes
+t" > .ssh/authorized_keys && chmod 600 .ssh/authorized_keys'; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin 
+ssh off'; /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh status'; ec
+ho @@E$?
+@@B
+enabled=no
+running=no
+password=yes
+keys=yes
+@@E0
+root@pionix:~# echo @@B; /tmp/as-user pionix-settings --page rede; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; grep -hE -B2 -A12 'Traceback|^[A-Za-z]+Error:|^[A-Za-z]
++Warning:' /home/pionix/.local/state/pionix/*.log | head -n 80; echo @@E$?
+@@B
+@@E0
+root@pionix:~# echo @@B; dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kerne
+l panic'; echo @@E$?
+@@B
+0
+@@E1
+root@pionix:~# echo @@B; free -m; ps -o pid,user,rss,args | sort -k3 -n -r | hea
+d -n 12; echo @@E$?
+@@B
+              total        used        free      shared  buff/cache   available
+Mem:            967         146         560          25         261         731
+Swap:           483           0         483
+  900 pionix   9152 foot
+ 1331 pionix   4972 /usr/libexec/at-spi2-registryd --use-gnome-session
+ 1286 pionix   4728 /usr/libexec/at-spi-bus-launcher
+  177 root     4208 /sbin/udevd
+ 1295 pionix   2344 /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 10 --address=unix:path=/run/user/1000/at-spi/bus
+  636 pionix   2228 dbus-daemon --nofork --print-address 4 --session
+  602 root     2172 -sh
+ 1778 root     2124 ps -o pid,user,rss,args
+  901 pionix   1920 /bin/sh
+  601 pionix   1800 -sh
+  339 dbus     1728 /usr/bin/dbus-daemon --system --syslog
+  613 pionix   1720 {pionix-session} /bin/sh /usr/bin/pionix-session
+@@E0
+root@pionix:~# echo @@B; cat /home/pionix/.local/state/pionix/session.log /home/
+pionix/.local/state/pionix/shell.log; echo @@E$?
+@@B
+=== Pionix Desktop session 2026-12-20 12:37:21 ===
+kernel: 6.12.61-pionix-qemu  tty: /dev/tty1  runtime: /run/user/1000
+total 0
+drwxr-xr-x    2 root     root            80 Dec 20 12:37 by-path
+crw-rw----    1 root     video     226,   0 Dec 20 12:37 card0
+crw-rw-rw-    1 root     video     226, 128 Dec 20 12:37 renderD128
+no vc4/v3d GPU driver: software rendering (pixman)
+starting labwc (WLR_RENDERER=pixman)
+dbus-daemon[636]: [session uid=1000 pid=636] Activating service name='org.a11y.Bus' requested by ':1.20' (uid=1000 pid=1267 comm="/usr/bin/python3 /usr/bin/pionix-browser example.c")
+dbus-daemon[636]: [session uid=1000 pid=636] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[1295]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=1298 comm="/usr/bin/xdg-dbus-proxy --args=24")
+dbus-daemon[1295]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+pionix-shell 0.0.3: ready
+pionix-shell 0.0.3: ready
+@@E0
+root@pionix:~# /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin poweroff'
+Pionix OS: shutting down... (wait for the green LED to stop, then unplug)
+root@pionix:~# [  761.001293] EXT4-fs (vda2): re-mounted 79b38d2e-0156-40f4-9419-b1b206a12223 ro.
+[  763.037056] Flash device refused suspend due to active operation (state 20)
+[  763.040128] Flash device refused suspend due to active operation (state 20)
+[  763.043271] reboot: Power down

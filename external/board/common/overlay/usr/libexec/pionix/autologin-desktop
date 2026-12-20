@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pionix OS 0.0.2 Alpha: automatic login of the desktop user on tty1 (HDMI).
+# Pionix OS: automatic login of the desktop user on tty1 (HDMI).
 # /etc/profile.d/pionix-desktop.sh then starts the graphical session.
 # Falls back to root if the desktop user does not exist.
 if grep -q '^pionix:' /etc/passwd; then

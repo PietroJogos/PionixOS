@@ -1,6 +1,7 @@
 #!/bin/sh
-# Pionix OS 0.0.1 Alpha: automatic console login as root.
-# Used by getty on tty1 (HDMI) and ttyAMA0 (serial). No network services run
-# in this release. To require a password, set one with `passwd` and replace
-# "-n -l /usr/libexec/pionix/autologin" in /etc/inittab with a normal getty.
+# Pionix OS: automatic console login as root on the serial port (ttyAMA0),
+# for maintenance. root's password is locked ("*"): "login -f" does not need
+# one, while "su" and SSH (PermitRootLogin no) cannot reach root. To require a
+# login on the serial port, replace "-n -l /usr/libexec/pionix/autologin" in
+# /etc/inittab with a normal getty and give root a password with `passwd`.
 exec /bin/login -f root

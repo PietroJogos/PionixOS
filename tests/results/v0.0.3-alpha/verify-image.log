@@ -1,0 +1,271 @@
+== Image: /var/tmp/pionix-build/deliver/PionixOS-0.0.3-Alpha-ARM64.img
+      size: 1614807040 bytes (1540 MiB)
+PASS  image fits a 64 GB microSD card
+PASS  image size is a whole number of 512-byte sectors
+== Partition table
+      label: dos
+      label-id: 0x50494f4e
+      device: /var/tmp/pionix-build/deliver/PionixOS-0.0.3-Alpha-ARM64.img
+      unit: sectors
+      sector-size: 512
+      
+      /var/tmp/pionix-build/deliver/PionixOS-0.0.3-Alpha-ARM64.img1 : start=        8192, size=      524288, type=c, bootable
+      /var/tmp/pionix-build/deliver/PionixOS-0.0.3-Alpha-ARM64.img2 : start=      532480, size=     2621440, type=83
+PASS  MBR (dos) partition table
+PASS  exactly 2 partitions
+PASS  p1 type 0x0C (FAT32 LBA)
+PASS  p1 marked bootable
+PASS  p2 type 0x83 (Linux)
+PASS  MBR disk signature 0x50494f4e (root found by PARTUUID)
+PASS  partitions aligned to 1 MiB
+PASS  p2 ends inside the image
+== Boot partition (FAT32)
+      DOS/MBR boot sector, code offset 0x58+2, OEM-ID "mkfs.fat", Media descriptor 0xf8, sectors/track 32, heads 16, sectors 524288 (volumes > 32 MB), FAT (32 bit), sectors/FAT 4033, serial number 0x6027e3af, label: "PIONIXBOOT "
+PASS  boot filesystem is FAT32
+PASS  boot volume label PIONIXBOOT
+PASS  fsck.fat: boot filesystem consistent
+      373 entries
+PASS  boot file present: bootcode.bin
+PASS  boot file present: start.elf
+PASS  boot file present: fixup.dat
+PASS  boot file present: start4.elf
+PASS  boot file present: fixup4.dat
+PASS  boot file present: config.txt
+PASS  boot file present: cmdline.txt
+PASS  boot file present: Image
+PASS  boot file present: bcm2710-rpi-3-b-plus.dtb
+PASS  boot file present: bcm2710-rpi-3-b.dtb
+PASS  boot file present: bcm2711-rpi-4-b.dtb
+PASS  boot file present: bcm2711-rpi-400.dtb
+PASS  boot file present: bcm2711-rpi-cm4.dtb
+PASS  boot file present: overlays/miniuart-bt.dtbo
+PASS  boot file present: overlays/vc4-kms-v3d.dtbo
+PASS  boot file present: overlays/vc4-kms-v3d-pi4.dtbo
+PASS  boot file present: overlays/overlay_map.dtb
+PASS  config.txt: arm_64bit=1
+PASS  config.txt: kernel=Image
+PASS  config.txt: HDMI forced on
+PASS  config.txt: KMS display driver (vc4-kms-v3d; -pi4 variant chosen by the firmware)
+PASS  config.txt: [pi4] section
+PASS  config.txt does not force start_file/fixup_file (Pi 4 loads start4.elf)
+      cmdline.txt: root=PARTUUID=50494f4e-02 rootfstype=ext4 rootwait console=ttyAMA0,115200 console=tty1 quiet loglevel=3 logo.nologo
+PASS  cmdline: root=PARTUUID=50494f4e-02
+PASS  cmdline: HDMI console (tty1)
+PASS  cmdline.txt is a single line
+      kernel: Linux kernel ARM64 boot executable Image, little-endian, 4K pages
+PASS  kernel Image is ARM64
+      Linux version 6.12.61-pionix (pionix@pionix-build) (aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0, GNU ld (GNU Binutils) 2.43.1) # SMP PREEMPT 
+PASS  kernel release carries -pionix
+PASS  3B+ device tree blob valid (magic)
+PASS  Pi 4 device tree blob valid (magic)
+      dtb model = "Raspberry Pi 3 Model B+";
+      dtb model = "Raspberry Pi 4 Model B";
+== Root partition (EXT4)
+PASS  e2fsck: root filesystem clean
+      Filesystem volume name:   pionix-root
+      Filesystem features:      has_journal ext_attr resize_inode dir_index orphan_file filetype extent flex_bg metadata_csum_seed sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+      Block count:              327680
+      Block size:               4096
+PASS  root label pionix-root
+PASS  EXT4 extents enabled
+PASS  online growth supported (resize_inode/meta_bg)
+      NAME="Pionix OS"
+      ID=pionix
+      VERSION="0.0.3 Alpha"
+      VERSION_ID=0.0.3
+      PRETTY_NAME="Pionix OS 0.0.3 Alpha"
+      VARIANT="Desktop"
+      VARIANT_ID=desktop
+      BUILD_ID=2026-12-20T15:36:04Z
+      HOME_URL="https://github.com/PietroJogos/PionixOS"
+PASS  os-release identifies Pionix OS
+PASS  os-release version 0.0.3 Alpha
+PASS  login message (motd) shows 0.0.3
+PASS  hostname pionix
+PASS  inittab: terminal on tty1 (HDMI)
+PASS  inittab: terminal on ttyAMA0 (serial)
+PASS  present: /bin/busybox
+PASS  present: /sbin/init
+PASS  present: /sbin/poweroff
+PASS  present: /sbin/reboot
+PASS  present: /sbin/getty
+PASS  present: /bin/login
+PASS  present: /etc/init.d/rcS
+PASS  present: /etc/init.d/S00pionix-early
+PASS  present: /etc/init.d/S11pionix-bootpart
+PASS  present: /etc/init.d/S12pionix-expand
+PASS  present: /etc/init.d/S20pionix-keymap
+PASS  present: /etc/init.d/S98pionix-bootdiag
+PASS  present: /etc/init.d/S99pionix-banner
+PASS  present: /usr/sbin/pionix-info
+PASS  present: /usr/sbin/pionix-diag
+PASS  present: /usr/sbin/pionix-power
+PASS  present: /usr/sbin/pionix-keymap
+PASS  present: /usr/sbin/pionix-help
+PASS  present: /usr/libexec/pionix/autologin
+PASS  present: /etc/init.d/S10udevd
+PASS  present: /etc/init.d/S01syslogd
+PASS  mode 0755: /etc/init.d/rcS
+PASS  mode 0755: /etc/init.d/S12pionix-expand
+PASS  mode 0755: /etc/init.d/S99pionix-banner
+PASS  mode 0755: /usr/sbin/pionix-diag
+PASS  mode 0755: /usr/sbin/pionix-power
+PASS  mode 0755: /usr/libexec/pionix/autologin
+PASS  mode 0644: /etc/inittab
+PASS  /var/log is persistent (directory on EXT4)
+PASS  present: /sbin/resize2fs
+PASS  present: /sbin/sfdisk
+PASS  present: /usr/sbin/partx
+PASS  present: /usr/bin/loadkeys
+== Pionix Desktop
+PASS  present: /usr/bin/labwc
+PASS  present: /usr/bin/foot
+PASS  present: /usr/bin/swayidle
+PASS  present: /usr/bin/wlr-randr
+PASS  present: /usr/bin/seatd
+PASS  present: /usr/bin/python3
+PASS  present: /usr/libexec/pionix/pionix-toplevel
+PASS  present: /usr/libexec/pionix/pionix-admin
+PASS  present: /usr/bin/pionix-session
+PASS  present: /usr/bin/pionix-shell
+PASS  present: /usr/bin/pionix-settings
+PASS  present: /usr/bin/pionix-files
+PASS  present: /usr/bin/pionix-editor
+PASS  present: /usr/bin/pionix-config
+PASS  present: /usr/bin/pionix-idle
+PASS  present: /usr/bin/pionix-volume
+PASS  present: /usr/bin/pionix-notify
+PASS  present: /etc/profile.d/pionix-desktop.sh
+PASS  present: /etc/init.d/S45pionix-desktop
+PASS  present: /etc/init.d/S41pionix-net
+PASS  present: /etc/init.d/S42pionix-time
+PASS  present: /etc/init.d/S21pionix-power
+PASS  present: /sbin/resolvconf
+PASS  present: /etc/iwd/main.conf
+PASS  present: /usr/lib/pionix/pionix/shell/main.py
+PASS  present: /usr/lib/pionix/pionix/settings/app.py
+PASS  present: /usr/lib/girepository-1.0/GtkLayerShell-0.1.typelib
+PASS  present: /usr/lib/girepository-1.0/Gtk-3.0.typelib
+PASS  present: /usr/share/icons/Pionix/cursors/left_ptr
+PASS  present: /usr/share/icons/Pionix/index.theme
+PASS  present: /usr/share/icons/hicolor/scalable/apps/pionix-settings.svg
+PASS  present: /usr/share/pionix/wallpapers/orbita.svg
+PASS  present: /usr/share/pionix/logo/pionix-logo.svg
+PASS  present: /usr/share/applications/org.pionix.Settings.desktop
+PASS  present: /usr/share/X11/xkb/symbols/br
+PASS  present: /usr/share/zoneinfo/America/Sao_Paulo
+PASS  present: /etc/sudoers.d/pionix
+PASS  present: /usr/share/X11/locale/compose.dir
+PASS  present: /usr/share/X11/locale/en_US.UTF-8/Compose
+PASS  present: /usr/lib/pionix/pionix/svg.py
+PASS  present: /usr/lib/pionix/pionix/livetheme.py
+PASS  mode 0755: /usr/libexec/pionix/pionix-admin
+PASS  mode 0755: /usr/bin/pionix-session
+PASS  mode 0755: /usr/bin/pionix-shell
+PASS  mode 0755: /usr/bin/pionix-settings
+PASS  mode 0755: /etc/init.d/S45pionix-desktop
+PASS  mode 0755: /sbin/resolvconf
+PASS  mode 0440: /etc/sudoers.d/pionix
+PASS  desktop user pionix (uid 1000)
+PASS  user pionix has no password (login only via autologin)
+PASS  root password locked (serial autologin only; no su, no SSH)
+PASS  pionix in group video
+PASS  pionix in group audio
+PASS  pionix in group input
+PASS  pionix in group render
+PASS  pionix in group netdev
+PASS  pionix in group plugdev
+PASS  pionix in group seat
+PASS  foot's own menu entries replaced by Pionix entries
+PASS  kernel modules installed: /lib/modules/6.12.61-pionix
+PASS  keymap br-abnt2 available
+      busybox: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, stripped
+PASS  userland is ARM aarch64 (64-bit)
+== Raspberry Pi 4, peripherals and memory (0.0.3)
+PASS  present: /etc/init.d/S13pionix-zram
+PASS  present: /usr/libexec/pionix/automount
+PASS  present: /etc/udev/rules.d/90-pionix-automount.rules
+PASS  present: /lib/firmware/brcm/brcmfmac43455-sdio.raspberrypi,4-model-b.txt
+PASS  present: /lib/firmware/brcm/BCM4345C0.raspberrypi,4-model-b.hcd
+PASS  present: /usr/lib/gbm/dri_gbm.so
+PASS  present: /sbin/blkid
+PASS  present: /usr/sbin/chpasswd
+PASS  Mesa vc4 driver (Pi 3 3D / Pi 3+4 display) in libgallium-26.0.1.so
+PASS  Mesa v3d driver (Pi 4 3D) in libgallium-26.0.1.so
+PASS  Mesa softpipe (software EGL for the browser when no GPU is usable) in libgallium-26.0.1.so
+PASS  mode 0755: /etc/init.d/S13pionix-zram
+PASS  mode 0755: /usr/libexec/pionix/automount
+== SSH and SFTP (0.0.3)
+PASS  present: /usr/sbin/sshd
+PASS  present: /usr/bin/ssh
+PASS  present: /usr/bin/ssh-keygen
+PASS  present: /usr/libexec/sshd-session
+PASS  present: /etc/ssh/sshd_config
+PASS  present: /etc/init.d/S50sshd
+PASS  mode 0755: /etc/init.d/S50sshd
+PASS  sshd_config: PermitRootLogin no
+PASS  sshd_config: AllowUsers pionix
+PASS  sshd_config: PermitEmptyPasswords no
+PASS  sshd_config: Subsystem sftp internal-sftp
+PASS  sshd_config: X11Forwarding no
+PASS  no SSH host keys in the image (generated on the device)
+PASS  SSH server off by default
+== Pionix Browser (0.0.3)
+PASS  present: /usr/bin/pionix-browser
+PASS  present: /usr/lib/pionix/pionix/browser/app.py
+PASS  present: /usr/lib/pionix/pionix/browser/window.py
+PASS  present: /usr/lib/pionix/pionix/browser/engine.py
+PASS  present: /usr/share/applications/org.pionix.Browser.desktop
+PASS  present: /usr/share/icons/hicolor/scalable/apps/pionix-browser.svg
+PASS  present: /usr/lib/girepository-1.0/WebKit2-4.1.typelib
+PASS  present: /usr/lib/libwebkit2gtk-4.1.so.0
+PASS  present: /usr/lib/libjavascriptcoregtk-4.1.so.0
+PASS  present: /usr/libexec/webkit2gtk-4.1/WebKitWebProcess
+PASS  present: /usr/libexec/webkit2gtk-4.1/WebKitNetworkProcess
+PASS  present: /usr/bin/bwrap
+PASS  present: /usr/bin/xdg-dbus-proxy
+PASS  present: /usr/lib/gio/modules/libgiognutls.so
+PASS  present: /etc/ssl/certs/ca-certificates.crt
+PASS  present: /usr/lib/gstreamer-1.0/libgstlibav.so
+PASS  present: /usr/share/fonts/liberation/LiberationSans-Regular.ttf
+PASS  mode 0755: /usr/bin/pionix-browser
+PASS  CA bundle with 144 root certificates (HTTPS validation)
+== Kernel configuration
+PASS  kernel CONFIG_LOCALVERSION="-pionix"
+PASS  kernel CONFIG_USB_DWCOTG=y
+PASS  kernel CONFIG_USB_HID=y
+PASS  kernel CONFIG_HID_GENERIC=y
+PASS  kernel CONFIG_FB_BCM2708=y
+PASS  kernel CONFIG_FRAMEBUFFER_CONSOLE=y
+PASS  kernel CONFIG_VT_CONSOLE=y
+PASS  kernel CONFIG_VFAT_FS=y
+PASS  kernel CONFIG_EXT4_FS=y
+PASS  kernel CONFIG_COMPAT=y
+PASS  kernel CONFIG_ARM64_4K_PAGES=y
+PASS  kernel CONFIG_IKCONFIG_PROC=y
+PASS  kernel CONFIG_DRM_VC4=m
+PASS  kernel CONFIG_SND_BCM2835=m
+PASS  kernel CONFIG_BRCMFMAC=m
+PASS  kernel CONFIG_BT_HCIUART_BCM=y
+PASS  kernel CONFIG_USB_LAN78XX=y
+PASS  kernel CONFIG_CPU_FREQ=y
+PASS  kernel CONFIG_ARM_RASPBERRYPI_CPUFREQ=y
+PASS  kernel CONFIG_INPUT_EVDEV=y
+PASS  kernel CONFIG_PCIE_BRCMSTB=y
+PASS  kernel CONFIG_USB_XHCI_PCI=y
+PASS  kernel CONFIG_RESET_RASPBERRYPI=y
+PASS  kernel CONFIG_BCMGENET=y
+PASS  kernel CONFIG_MMC_SDHCI_IPROC=y
+PASS  kernel CONFIG_DRM_V3D=m
+PASS  kernel CONFIG_ZRAM=m
+PASS  kernel CONFIG_USER_NS=y
+PASS  kernel CONFIG_SECCOMP=y
+PASS  kernel CONFIG_USB_STORAGE=y
+PASS  kernel CONFIG_EXFAT_FS=m
+PASS  kernel CONFIG_NTFS3_FS=m
+PASS  kernel CONFIG_DEVPORT disabled (no /dev/port on ARM64)
+== Privacy (no personal data of the build machine in the image)
+PASS  build user/host name not found in the image
+PASS  build user/host name not found in the image
+
+SUMMARY: 229 passed, 0 failed

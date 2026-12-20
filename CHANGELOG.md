@@ -4,6 +4,100 @@ Todas as mudanças relevantes do Pionix OS. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [SemVer](https://semver.org/lang/pt-BR/) com sufixo de estágio.
 
+## [0.0.3-alpha] - 2026-12-20
+
+Raspberry Pi 4, **Pionix Browser** e SSH/SFTP. Experimental (Pre-release).
+Testado em emulador (QEMU) e com o WebKitGTK real em ambiente de
+desenvolvimento; **nenhum teste desta versão foi feito em um Raspberry Pi
+físico**. O que foi testado e como está em
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
+### Corrigido
+- **Raspberry Pi 4 não inicializava** (LED verde piscando, a TV detectava o HDMI
+  por alguns segundos e perdia o sinal). Causa: o `config.txt` da 0.0.2 forçava
+  `start_file=start.elf` / `fixup_file=fixup.dat`, a imagem só tinha o firmware
+  do Pi 3 (sem `start4.elf`/`fixup4.dat`) e só os device trees BCM2710. O
+  bootloader do Pi 4 carregava um firmware que não é o dele e parava logo após a
+  tela inicial. Agora a imagem traz o firmware de cada placa, os device trees
+  BCM2711 (Pi 4 B, Pi 400, CM4) e o overlay `vc4-kms-v3d-pi4`, e o `config.txt`
+  deixa a placa escolher o seu firmware.
+- Navegador (encontrados pelos testes desta versão): o isolamento das páginas
+  estava desligado (na API WebKit2 4.1 ele precisa ser ativado pelo aplicativo);
+  o processo web abortava sem EGL (adicionado o softpipe do Mesa e `GDK_GL=gles`);
+  páginas de erro entravam no histórico; o título da janela repetia o nome do
+  navegador; ícones das páginas de erro apareciam como quadrados (agora são SVG);
+  uma recusa de certificado às vezes chegava como "Operation was cancelled" e
+  mostrava um erro genérico (agora a carga é repetida uma vez).
+- **SSH recusava a conexão:** não havia servidor SSH na imagem. Agora há OpenSSH
+  com SFTP (ver "Adicionado").
+- A partição raiz é encontrada por PARTUUID (`50494f4e-02`, assinatura de disco
+  fixa) em vez de `/dev/mmcblk0p2`: funciona também com boot por USB no Pi 4.
+- Expansão da raiz, partição de boot e diagnóstico passam a detectar o disco de
+  boot real (microSD ou USB), não um nome fixo.
+- Senha de root vazia (`root::`) desde a 0.0.1: com o SSH disponível, qualquer
+  usuário conectado poderia virar root com `su`. A senha de root agora é
+  bloqueada; o login automático no console serial continua funcionando.
+- Mensagem de login (`/etc/motd`), versão do shell e servidor de notificações
+  mostravam 0.0.1/0.0.2: agora vêm de `external/pionix.version`.
+- Aplicativos GTK pedem OpenGL ES (`GDK_GL=gles`): o Mesa do Pionix não tem
+  OpenGL "desktop" e o libepoxy encerrava o navegador ao criar o contexto GL
+  (encontrado no teste da imagem em QEMU).
+
+### Adicionado
+- **Raspberry Pi 4 Model B / Pi 400** na mesma imagem do Pi 3 B+: kernel com
+  PCIe (BCM2711), xHCI (VL805), Ethernet GENET, controlador SD emmc2, driver 3D
+  `v3d` (Mesa v3d + vc4), firmware Wi-Fi/Bluetooth CYW43455 do Pi 4 e duas
+  saídas micro-HDMI com resolução pelo EDID do monitor.
+- **Pionix Browser** (`pionix-browser`), navegador próprio sobre o motor
+  **WebKitGTK 2.52** (código aberto, LGPL/BSD), com identidade visual do Pionix:
+  barra de endereço que também pesquisa (DuckDuckGo, Google, Bing, Startpage ou
+  Wikipédia), abas (reordenar, fechar com o botão do meio, abrir link em aba
+  com Ctrl+clique), histórico com pesquisa, favoritos, gerenciador de downloads
+  com notificações, tela cheia (F11), localizar na página, zoom, janela privada,
+  página inicial com favoritos e mais visitados, restauração da sessão.
+  HTTPS com validação de certificados pelo bundle de CAs do sistema; páginas de
+  erro de certificado e de rede próprias; HTTPS-first para endereços digitados.
+  Privacidade: cookies de terceiros bloqueados, prevenção de rastreamento (ITP),
+  bloqueio de pop-ups, limpeza de dados, pedidos de permissão (localização,
+  câmera, microfone). Processo web isolado com bubblewrap (namespaces próprios e
+  filtro seccomp; o estado aparece em "Sobre o Pionix Browser"). Áudio/vídeo HTML5 via
+  GStreamer (inclui decodificadores do FFmpeg/libav).
+  Memória: com até 2 GB de RAM (Pi 3 B+, Pi 4 de 1–2 GB) as abas compartilham um único processo
+  web, o cache é reduzido, a composição pela GPU fica desligada e abas em segundo
+  plano são suspensas quando a memória livre fica abaixo de 160 MiB.
+- **SSH e SFTP** (OpenSSH 10.2): desligado por padrão; ligado em Configurações →
+  Rede → Acesso remoto, que pede uma senha para o usuário `pionix`. Login de
+  root e senhas vazias recusados; SFTP interno (`internal-sftp`); chaves do
+  servidor geradas no próprio aparelho no primeiro uso (nunca vêm na imagem).
+  Sem monitor: arquivo `ssh` + `userconf.txt` na partição de boot.
+- **Pendrives e HDs USB montados sozinhos** em `/media/<rótulo>` (FAT32, exFAT,
+  NTFS, EXT4), com botão **Ejetar** no app Arquivos.
+- Mesa **softpipe** (renderização OpenGL ES por software): o WebKitGTK precisa
+  de EGL para iniciar o processo web; sem GPU utilizável (falha do driver,
+  emulador) ele usa o softpipe. O compositor continua indo direto para o
+  pixman quando não há driver vc4/v3d.
+- **zram**: swap comprimida na RAM (metade da memória; lz4, zstd ou lzo-rle) para reduzir
+  travamentos por falta de memória, principalmente no Pi 3 B+ com o navegador.
+- Configurações: placa, CPU e recomendação de fonte de acordo com o modelo
+  (Pi 4: 5,1 V / 3 A USB-C); a resolução escolhida vale para as duas saídas HDMI.
+- `pionix-diag`: modelo da placa, estado de subtensão/limitação (`vcgencmd`),
+  saídas DRM/HDMI, rede e disco de boot.
+- `INSTALL.md` (instalação, Pi 4 sem imagem, SSH/SFTP, USB) e
+  `docs/COMPATIBILITY.md`.
+- Testes: `verify-image.sh` confere os arquivos de boot do Pi 4, o kernel, o
+  navegador e o SSH; `qemu-boot-test.py` roda nas máquinas `raspi3b` e `raspi4b`;
+  `gui-test.py` testa o navegador em sites reais, o SSH/SFTP a partir do host e
+  um pendrive USB conectado com o sistema ligado; `scripts/check-i18n.py` confere
+  as traduções.
+
+### Alterado
+- Alvo de build `rpi3bp_arm64` → `rpi_arm64` (`pionix_rpi_arm64_defconfig`,
+  `external/board/raspberrypi/`).
+- O arquivo de fontes passa a se chamar `PionixOS-<versão>-all-sources.tar`.
+- O build compila o WebKitGTK sozinho e com paralelismo limitado pela memória do
+  host (cada compilação chega a ~3,7 GB de RAM).
+- Textos de "Raspberry Pi 3 B+" generalizados para Pi 3 B+ / Pi 4.
+
 ## [0.0.2-alpha] - 2026-12-19
 
 Primeira interface gráfica: **Pionix Desktop**. Experimental (Pre-release).

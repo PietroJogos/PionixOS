@@ -1,0 +1,41 @@
+# Pionix OS - OpenSSH server configuration (SSH terminal + SFTP file transfer)
+#
+# The server is OFF by default. Turn it on in Configurações > Rede > Acesso
+# remoto, or for a headless setup create an empty file named "ssh" on the boot
+# partition (PIONIXBOOT). Only the user "pionix" may log in, with a password
+# set by its owner (empty passwords are refused) or an SSH key in
+# ~/.ssh/authorized_keys. Host keys are generated on the device the first time
+# the server starts; the image ships none.
+
+Port 22
+AddressFamily any
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+HostKey /etc/ssh/ssh_host_rsa_key
+
+# Authentication
+PermitRootLogin no
+AllowUsers pionix
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication yes
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+MaxAuthTries 4
+MaxSessions 4
+LoginGraceTime 30
+# brute-force protection (OpenSSH >= 9.8): penalise sources of failed logins
+PerSourcePenalties yes
+
+# Session
+ClientAliveInterval 60
+ClientAliveCountMax 3
+PrintMotd no
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+PermitTunnel no
+GatewayPorts no
+
+# SFTP (file transfer: FileZilla, WinSCP, "sftp pionix@<address>")
+Subsystem sftp internal-sftp

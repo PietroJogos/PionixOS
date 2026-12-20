@@ -1,0 +1,41 @@
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-pcie has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-rng200 has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-thermal has been disabled!
+qemu-system-aarch64: warning: bcm2711 dtc: brcm,bcm2711-genet-v5 has been disabled!
+
+PIONIX OS
+Version 0.0.3 Alpha
+Architecture: ARM64
+Hardware: Raspberry Pi 4 Model B
+System initialized.
+
+
+Pionix OS 0.0.3 Alpha - experimental build, not for production use.
+Type 'pionix-help' for commands. Logs: /var/log/pionix/
+root@pionix:~# 
+root@pionix:~# echo @@B; cat /var/lib/pionix/bootcount; ls /var/log/pionix; echo
+ @@E$?
+@@B
+2
+[0;0mboot.log[m        [0;0mdiag-boot.txt[m   [0;0mexpand.log[m      [0;0minit.log.prev[m
+[0;0mboot.log.1[m      [0;0mdmesg-boot.log[m  [0;0minit.log[m
+@@E0
+root@pionix:~# echo @@B; grep -c expand: /var/log/pionix/boot.log; grep -c '^===
+ expand' /var/log/pionix/expand.log; echo @@E$?
+@@B
+0
+1
+@@E0
+root@pionix:~# echo @@B; cat /var/log/pionix/boot.log.1 | tail -n 3; echo @@E$?
+@@B
+[   26.47s] diag: 11 OK, 5 WARN
+[   26.63s] boot complete (uptime 26.60s)
+[   60.53s] system going down (uptime 60.50s)
+@@E0
+root@pionix:~# echo @@B; dmesg | grep -cE 'Oops|[[:space:]]BUG:|Call trace|Kerne
+l panic'; echo @@E$?
+@@B
+0
+@@E1
+root@pionix:~# poweroff
+root@pionix:~# [   27.813349] reboot: Power down

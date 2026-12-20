@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""Pionix Desktop - shared library (Pionix OS 0.0.2 Alpha)."""
+"""Pionix Desktop - shared library (Pionix OS)."""
 
 import os
 
-VERSION = "0.0.2"
-STAGE = "Alpha"
 DATA_DIR = os.environ.get("PIONIX_DATA_DIR", "/usr/share/pionix")
 
 
@@ -20,3 +18,10 @@ def release_info():
     except OSError:
         pass
     return info
+
+
+# version of the installed system (external/pionix.version, via /etc/pionix-release)
+_rel = release_info()
+VERSION = _rel.get("PIONIX_VERSION", "0.0.3")
+STAGE = _rel.get("PIONIX_STAGE", "Alpha")
+del _rel

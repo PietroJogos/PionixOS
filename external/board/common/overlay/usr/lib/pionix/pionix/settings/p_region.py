@@ -152,7 +152,7 @@ class RegionPage(W.Page):
 class PowerPage(W.Page):
     def __init__(self, win):
         _ = win._
-        super().__init__(_("Energia"), _("O Raspberry Pi 3 B+ não tem bateria, suspensão nem hibernação; "
+        super().__init__(_("Energia"), _("O Raspberry Pi não tem bateria, suspensão nem hibernação; "
                                          "estas são as opções de energia disponíveis no hardware."))
         self.win = win
         ag = self.group(_("Desligar ou reiniciar"))
@@ -167,7 +167,7 @@ class PowerPage(W.Page):
         self.freq = cg.info(_("Frequência atual"))
         if cpu["governors"]:
             cg.row(_("Perfil de energia da CPU"), _("“Economia de energia” reduz o aquecimento; "
-                                                    "“Desempenho máximo” deixa a CPU sempre em 1,4 GHz."),
+                                                    "“Desempenho máximo” deixa a CPU sempre na frequência máxima."),
                    W.combo([(g, _(GOVERNORS.get(g, g))) for g in cpu["governors"]], cpu["governor"], self._gov))
         else:
             cg.row(_("Controle de frequência (cpufreq) não disponível neste kernel."))
@@ -183,7 +183,7 @@ class PowerPage(W.Page):
         hg = self.group(_("Alimentação"))
         self.uv = hg.info(_("Tensão da fonte"))
         self.temp = hg.info(_("Temperatura"))
-        hg.row(_("Use a fonte oficial de 5,1 V / 2,5 A. Subtensão causa travamentos e corrompe o cartão SD."))
+        hg.row(_("Use a fonte oficial de {p}. Subtensão causa travamentos e corrompe o cartão SD.").format(p=_(sysinfo.psu_text())))
         self._tick()
         self.every(2, self._tick)
 

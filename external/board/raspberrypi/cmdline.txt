@@ -1,0 +1,1 @@
+root=PARTUUID=50494f4e-02 rootfstype=ext4 rootwait console=ttyAMA0,115200 console=tty1 quiet loglevel=3 logo.nologo

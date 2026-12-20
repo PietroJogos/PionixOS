@@ -8,3 +8,6 @@
 /dl/
 __pycache__/
 *.tar.sha256
+
+# Copies of previous releases (kept locally, published on GitHub Releases)
+/archive/

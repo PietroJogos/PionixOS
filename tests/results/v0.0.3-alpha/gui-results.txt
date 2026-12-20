@@ -1,0 +1,66 @@
+PASS  test copy of the SD image prepared  [PionixOS-0.0.3-Alpha-ARM64.img]
+PASS  test USB stick image prepared (FAT32, label PIONIXUSB)
+PASS  Pionix startup screen (virt machine)  [14s]
+PASS  root shell on the serial console
+PASS  Pionix Desktop started automatically on tty1 (labwc + pionix-shell)  [28s after power-on]
+PASS  renderer used in QEMU (GPU first, pixman fallback)  [pixman]
+PASS  session processes running (labwc, pionix-shell, pionix-toplevel)  [root     /usr/bin/seatd -g video; pionix   dbus-run-session -- labwc; pionix   labwc; pionix   {pionix-shell} /usr/bin/python3 /usr/bin/pionix-shell; pionix   swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on; pionix   /usr/libexec/pionix/pionix-toplevel]
+PASS  compositor runs as the unprivileged user 'pionix'
+PASS  screenshot: desktop
+PASS  screenshot: app menu opened by clicking the Pionix logo
+PASS  screenshot: menu search 'conf'
+PASS  typing in the menu search + Enter launches Settings
+PASS  screenshot: Settings > Sistema
+PASS  all nine Settings pages opened in one Settings window (single instance)
+PASS  window maximize through wlr-foreign-toplevel (Settings)
+PASS  window restore (unmaximize)
+PASS  window dragged by the title bar (compare screenshots 14/15)
+PASS  window minimize
+PASS  window restore from minimized
+PASS  Files, Text Editor and Terminal started  [warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance]
+PASS  terminal uses the generated Pionix foot.ini without config or compose errors  [warn: render.c:3119: compositor is not releasing buffers immediately; expect lower rendering performance]
+PASS  keyboard input reaches the focused terminal window
+PASS  ABNT2 dead key in the terminal: tilde + a = ã (X11 Compose tables)  [['.cache', '.config', '.local', 'Documentos', 'Downloads', 'Imagens', 'pionix-teclado-ok', 'pionix-\xe3'] 0]
+PASS  notification accepted by the Pionix notification server
+PASS  screenshot: light theme, English, violet accent
+PASS  desktop user changes the time zone through pionix-admin
+PASS  pionix-admin rejects an invalid argument
+PASS  sudo allows nothing but pionix-admin
+PASS  administrative actions are logged (admin.log)
+PASS  Ethernet configured by DHCP (udhcpc + resolvconf)
+PASS  USB stick plugged in while running is mounted on /media/PIONIXUSB  [/dev/sda /media/PIONIXUSB vfat rw,nosuid,nodev,noatime,uid=1000,gid=1000,fmask=0022,dmask=0022,codepage=437,iocharset=iso8859-1,shortname=mixed,utf8,flush,error]
+PASS  USB stick mounted for the desktop user (uid 1000), nosuid and nodev
+PASS  Eject unmounts the USB stick (pionix-admin eject)  [rc=0 | 0 | ls: /media/PIONIXUSB: No such file or directory]
+PASS  browser opens a real site: typed 'example.com' -> https://example.com, certificate validated  [27s incl. first start; title Example Domain]
+PASS  invalid certificate refused: expired.badssl.com  [The certificate has expired.]
+PASS  invalid certificate refused: self-signed.badssl.com  [The certificate was not issued by a trusted authority.]
+PASS  invalid certificate refused: wrong.host.badssl.com  [The certificate belongs to another site.]
+PASS  HTML5 / CSS / JavaScript: ES2022, CSS grid, canvas, localStorage, WebAssembly, fetch  [JS es2022=1 grid=1 canvas=1 storage=1 wasm=1 fetch=1 | mp4:probably webm:probably ogg:no]
+PASS  download manager saves a 3 MiB file in ~/Downloads (SHA-256 matches)  [download-finished]
+PASS  address bar search: 'raspberry' opens DuckDuckGo results over HTTPS  [raspberry at DuckDuckGo]
+PASS  Ctrl+D adds the current page to the favorites (bookmarks.json)
+PASS  F11 switches the browser to full screen
+PASS  private window: page loaded, nothing written to the history (normal visits are)
+PASS  memory saver: all tabs of the normal window share one web process  [2 WebKitWebProcess (normal + private window); 230mkB 94mkB]
+PASS  web content runs inside the bubblewrap sandbox (own namespaces + seccomp)  [browser=1267 web=1304 ns-user=separate ns-pid=separate ns-net=separate ns-mnt=separate Seccomp: 2 0]
+PASS  no Python exceptions in the browser  [/0
+Memory pressure relief: Total: res = 122912768/121655296/-1257472, res+swap = 241831936/241831936/0
+Memory pressure relief: Total: res = 122736640/121905152/-831488, res+swap = 241655808/241655808/0
+Memory pressure relief: Total: res = 122900480/122081280/-819200, res+swap = 241819648/241819648/0]
+PASS  SSH server off by default
+PASS  port 22 closed while SSH is off  [Connection closed by 127.0.0.1 port 51335]
+PASS  password of 'pionix' set through pionix-admin (SHA-512 hash)
+PASS  the password is not written to the admin log
+PASS  SSH enabled: host keys generated on the device, sshd running  [rc=0 enabled=yes running=yes password=yes keys=no moduli                    ssh_host_ecdsa_key.pub    ssh_host_rsa_key ssh_config                ssh_host_ed25519_key      ssh_host_rsa_key.pub ssh_host]
+PASS  host key fingerprint seen by the client matches the device  [SHA256:XLz9gtK4ik5LWRMW5Y/F+53g7Qq4W5coyOQGcWFEKv4]
+PASS  SSH login with the password (from the host, forwarded port)  [uid=1000(pionix) gid=1000(pionix) groups=28(video),29(audio),46(plugdev),82(netdev),103(seat),105(input),108(render),1000(pionix) NAME="Pionix OS" ID=pionix War]
+PASS  wrong password refused
+PASS  root login over SSH refused
+PASS  SFTP upload and download (internal-sftp)  [ 4096 Dec 20 12:44 Downloads drwxr-xr-x    ? pionix   pionix       4096 Dec 20 12:37 Imagens -rw-------    ? pionix   pionix         25 Dec 20 12:49 enviado.txt]
+PASS  uploaded file belongs to the user pionix
+PASS  SSH login with a public key (authorized_keys)
+PASS  SSH disabled again: server stopped
+PASS  no Python exceptions in the desktop logs
+PASS  no kernel Oops/BUG/panic
+PASS  power-off requested by the desktop user shuts the system down
+SUMMARY: 62 passed, 0 failed

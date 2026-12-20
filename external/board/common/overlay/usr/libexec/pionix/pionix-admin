@@ -11,6 +11,8 @@
 #   keymap <console-keymap>       wifi-country <CC>
 #   dhcp-renew <iface>            bootcfg <key> <value|->
 #   export-logs
+#   eject /media/<name>          ssh on|off|status
+#   set-password   (password on stdin, never in argv)
 
 . /usr/libexec/pionix/functions.sh
 
@@ -120,8 +122,9 @@ bootcfg)
 	esac
 	boot_rw
 	if [ "${k}" = video ]; then
-		line=$(sed 's/ *video=HDMI-A-1:[^ ]*//g' /boot/cmdline.txt | tr -d '\n')
-		[ "${v}" != - ] && line="${line} video=HDMI-A-1:${v}"
+		# both connectors: HDMI-A-1 (Pi 3, Pi 4 port HDMI0) and HDMI-A-2 (Pi 4 HDMI1)
+		line=$(sed -E "s/ *video=HDMI-A-[12]:[^ ]*//g" /boot/cmdline.txt | tr -d "\n")
+		[ "${v}" != - ] && line="${line} video=HDMI-A-1:${v} video=HDMI-A-2:${v}"
 		echo "${line}" > /boot/cmdline.txt.pionix-tmp && mv /boot/cmdline.txt.pionix-tmp /boot/cmdline.txt
 	else
 		set_bootcfg "${k}" "${v}"
@@ -143,6 +146,46 @@ export-logs)
 	{ uname -a; cat /etc/pionix-release; cat /proc/cpuinfo; free; df -h; lsmod 2>/dev/null; ip addr; } > "${d}/system.txt" 2>&1
 	boot_ro
 	echo "${d}"
+	;;
+
+eject)
+	# eject /media/<name>: flush and unmount a drive mounted by the automounter
+	mp="$1"
+	case "${mp}" in /media/*/* | *..* | /media/) die "invalid mount point" ;; /media/*) ;; *) die "invalid mount point" ;; esac
+	/usr/libexec/pionix/automount eject "${mp}" || die "cannot unmount ${mp} (in use?)"
+	;;
+
+ssh)
+	case "$1" in
+	on)
+		mkdir -p /etc/pionix && touch /etc/pionix/ssh-enabled
+		/etc/init.d/S50sshd restart >/dev/null 2>&1 || die "sshd failed to start"
+		;;
+	off)
+		rm -f /etc/pionix/ssh-enabled
+		/etc/init.d/S50sshd stop >/dev/null 2>&1
+		;;
+	status)
+		pid=$(cat /var/run/sshd.pid 2>/dev/null)
+		running=no; [ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null && running=yes
+		enabled=no; [ -e /etc/pionix/ssh-enabled ] && enabled=yes
+		password=no; grep -q '^pionix:\$' /etc/shadow && password=yes
+		keys=no; [ -s /home/pionix/.ssh/authorized_keys ] && keys=yes
+		printf 'enabled=%s\nrunning=%s\npassword=%s\nkeys=%s\n' "${enabled}" "${running}" "${password}" "${keys}"
+		;;
+	*) die "usage: ssh on|off|status" ;;
+	esac
+	;;
+
+set-password)
+	# Password of the desktop user "pionix" (used by SSH/SFTP; the automatic
+	# login on the HDMI console does not ask for it). Read from stdin.
+	IFS= read -r pw || die "no password on stdin"
+	n=$(printf '%s' "${pw}" | wc -c)
+	[ "${n}" -ge 8 ] && [ "${n}" -le 128 ] || die "password must have 8 to 128 characters"
+	printf 'pionix:%s\n' "${pw}" | chpasswd -c sha512 >/dev/null 2>&1 || die "chpasswd failed"
+	unset pw
+	log "password of pionix changed"
 	;;
 
 *) die "unknown command: ${cmd}" ;;

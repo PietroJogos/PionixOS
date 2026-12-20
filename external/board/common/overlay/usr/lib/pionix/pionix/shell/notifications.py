@@ -8,7 +8,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gio, GLib, Gtk, Pango  # noqa: E402
 
-from .. import icons  # noqa: E402
+from .. import VERSION, icons  # noqa: E402
 from . import layer  # noqa: E402
 
 XML = """<node><interface name="org.freedesktop.Notifications">
@@ -60,7 +60,7 @@ class Notifications:
         if method == "GetCapabilities":
             inv.return_value(GLib.Variant("(as)", (["body", "actions", "persistence"],)))
         elif method == "GetServerInformation":
-            inv.return_value(GLib.Variant("(ssss)", ("Pionix", "Pionix OS", "0.0.2", "1.2")))
+            inv.return_value(GLib.Variant("(ssss)", ("Pionix", "Pionix OS", VERSION, "1.2")))
         elif method == "CloseNotification":
             nid = params.unpack()[0]
             self.close(nid, 3)

@@ -1,0 +1,16 @@
+# Pionix OS BusyBox additions (on top of Buildroot's default busybox.config)
+CONFIG_SHOWKEY=y
+CONFIG_STAT=y
+CONFIG_FEATURE_STAT_FORMAT=y
+CONFIG_TIMEOUT=y
+CONFIG_FEATURE_MDEV_LOAD_FIRMWARE=y
+CONFIG_FEATURE_SYSLOGD_READ_BUFFER_SIZE=256
+# 0.0.2: network time, process tools used by the desktop scripts
+CONFIG_NTPD=y
+CONFIG_FEATURE_NTPD_CONF=y
+CONFIG_PGREP=y
+CONFIG_PKILL=y
+CONFIG_FINDFS=y
+# chpasswd: set the desktop user password for SSH/SFTP from Pionix Settings
+# (password read from stdin, hashed with SHA-512)
+CONFIG_CHPASSWD=y

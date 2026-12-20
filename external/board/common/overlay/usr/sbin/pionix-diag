@@ -23,8 +23,10 @@ report() {
 	echo "model: ${model}"
 	grep -E '^(Hardware|Revision|Serial|Model)' /proc/cpuinfo | sed 's/^/cpuinfo: /'
 	case "${model}" in
-	*"3 Model B Plus"* | *"3 Model B+"*) check OK "board is Raspberry Pi 3 Model B+" ;;
-	*) check WARN "board is not a Raspberry Pi 3 Model B+ (${model:-unknown})" ;;
+	*"3 Model B Plus"* | *"3 Model B+"*) check OK "board is a Raspberry Pi 3 Model B+ (supported)"; psu="5V/2.5A micro-USB" ;;
+	*"4 Model B"*) check OK "board is a Raspberry Pi 4 Model B (supported, hardware validation pending)"; psu="5.1V/3A USB-C" ;;
+	*"Pi 400"*) check OK "board is a Raspberry Pi 400 (same SoC as the Pi 4, not validated)"; psu="5.1V/3A USB-C" ;;
+	*) check WARN "board is not a supported model (${model:-unknown}); supported: Pi 3 Model B+, Pi 4 Model B"; psu="the official power supply" ;;
 	esac
 	if [ "$(uname -m)" = aarch64 ]; then check OK "64-bit ARM (aarch64) kernel"; else check WARN "unexpected architecture $(uname -m)"; fi
 	cpus=$(grep -c '^processor' /proc/cpuinfo)
@@ -38,8 +40,16 @@ report() {
 	[ -r "$f" ] && echo "cpu0 frequency: $(( $(cat $f) / 1000 )) MHz"
 	for a in /sys/class/hwmon/hwmon*/in0_lcrit_alarm; do
 		[ -r "$a" ] || continue
-		[ "$(cat "$a")" = 0 ] && check OK "no under-voltage alarm" || check WARN "UNDER-VOLTAGE detected: use a 5V/2.5A power supply"
+		[ "$(cat "$a")" = 0 ] && check OK "no under-voltage alarm" || check WARN "UNDER-VOLTAGE detected: use ${psu} (freezes and SD errors are likely)"
 	done
+	# firmware throttling flags (bit 0 under-voltage now, bit 16 under-voltage
+	# since boot, bit 2/18 throttled, bit 3/19 soft temperature limit)
+	thr=$(cat /sys/devices/platform/soc/soc:firmware/get_throttled 2>/dev/null)
+	if [ -n "${thr}" ]; then
+		echo "firmware get_throttled: 0x${thr}"
+		[ $(( 0x${thr} & 0x50005 )) -eq 0 ] && check OK "no under-voltage or throttling since boot" ||
+			check WARN "under-voltage or throttling since boot (0x${thr}): check the power supply and cooling"
+	fi
 
 	section "Memory"
 	free -m 2>/dev/null || grep -E '^Mem' /proc/meminfo
@@ -63,6 +73,32 @@ report() {
 		check WARN "no framebuffer: HDMI console unavailable (check cable/monitor, config.txt)"
 	fi
 	grep -q 'tty1' /proc/consoles 2>/dev/null && check OK "kernel console on tty1" || check WARN "tty1 is not a kernel console"
+	for d in /sys/class/drm/card*/device/driver; do
+		[ -e "$d" ] && echo "drm $(basename "$(dirname "$(dirname "$d")")"): driver $(basename "$(readlink "$d")")"
+	done
+	connected=0
+	for c in /sys/class/drm/card*-HDMI-A-*; do
+		[ -r "$c/status" ] || continue
+		s=$(cat "$c/status")
+		echo "$(basename "$c"): ${s}, modes: $(head -n 3 "$c/modes" 2>/dev/null | tr '\n' ' ')"
+		[ "${s}" = connected ] && connected=$((connected + 1))
+	done
+	if ls -d /sys/class/drm/card*-HDMI-A-* >/dev/null 2>&1; then
+		[ "${connected}" -gt 0 ] && check OK "${connected} HDMI monitor(s) connected (KMS, EDID read)" ||
+			check WARN "no HDMI monitor detected by KMS (on the Pi 4 use the micro-HDMI port next to USB-C)"
+	else
+		check WARN "no KMS HDMI connector (vc4 driver not loaded): the desktop will use software rendering"
+	fi
+	grep -qw v3d /proc/modules 2>/dev/null && echo "gpu: v3d (Pi 4 3D engine) loaded"
+
+	section "Network"
+	for i in /sys/class/net/*; do
+		n=$(basename "$i"); [ "$n" = lo ] && continue
+		echo "${n}: driver $(basename "$(readlink "$i/device/driver" 2>/dev/null)" 2>/dev/null) state $(cat "$i/operstate")"
+	done
+	[ -e /sys/class/net/eth0 ] && check OK "Ethernet interface eth0 present" || check WARN "no Ethernet interface (eth0)"
+	[ -e /sys/class/net/wlan0 ] && check OK "Wi-Fi interface wlan0 present" || check WARN "no Wi-Fi interface (wlan0): brcmfmac firmware?"
+	[ -e /sys/class/bluetooth/hci0 ] && check OK "Bluetooth adapter hci0 present" || check WARN "no Bluetooth adapter (hci0)"
 
 	section "USB / Input"
 	lsusb 2>/dev/null
@@ -98,7 +134,7 @@ case "$1" in
 	report > "${PIONIX_LOG_DIR}/diag-export.txt" 2>&1
 	dmesg > "${PIONIX_LOG_DIR}/dmesg-now.log" 2>&1
 	if ! grep -q ' /boot vfat ' /proc/mounts; then
-		mount -t vfat /dev/mmcblk0p1 /boot || { echo "cannot mount /boot"; exit 1; }
+		mount -t vfat "/dev/$(pionix_boot_part)" /boot || { echo "cannot mount /boot"; exit 1; }
 	fi
 	mount -o remount,rw /boot || { echo "cannot remount /boot read-write"; exit 1; }
 	mkdir -p "${dest}"

@@ -1,97 +1,102 @@
-# Teste do Pionix OS 0.0.2 Alpha no Raspberry Pi 3 Model B+ físico
+# Teste do Pionix OS 0.0.3 Alpha em hardware físico (Raspberry Pi 3 B+ e Raspberry Pi 4)
 
-> A versão 0.0.1 (modo texto) inicializou em um Pi 3 B+ físico. A **interface
-> gráfica da 0.0.2 foi testada apenas em emulador** (QEMU `virt` com GPU virtual e
-> renderização por software). Este roteiro serve para o primeiro teste em hardware
-> real, com segurança, e para registrar o resultado.
+> A versão 0.0.1 (modo texto) inicializou em um Pi 3 B+ físico. A 0.0.2 não
+> iniciou num Pi 4 físico (relato do mantenedor: LED verde piscando, sinal HDMI
+> perdido). Na **0.0.3** a causa foi corrigida e tudo foi testado **em emulador**
+> (QEMU `raspi3b`, `raspi4b` e `virt`). Este roteiro serve para o primeiro teste
+> em hardware real e para registrar o resultado. Os passos de gravação estão em
+> [INSTALL.md](../INSTALL.md).
 
 ## Material
 
-- Raspberry Pi 3 Model B+ e fonte **5,1 V / 2,5 A** (fontes fracas causam
-  travamentos e aviso de subtensão).
-- Cartão microSD (64 GB testado no emulador; todo o conteúdo será apagado).
-- Monitor/TV HDMI + cabo, **teclado e mouse USB**.
-- Opcional: cabo de rede (Ethernet) e adaptador USB-serial 3,3 V.
+- Raspberry Pi 3 Model B+ com fonte **5,1 V / 2,5 A**, ou Raspberry Pi 4 com fonte
+  **5,1 V / 3 A USB-C**.
+- Cartão microSD (todo o conteúdo será apagado).
+- Monitor/TV HDMI. No Pi 4, cabo **micro-HDMI na porta HDMI0** (ao lado do USB-C).
+- Teclado e mouse USB. Opcional: cabo de rede, pen drive, outro computador para SSH.
 
-## 1. Baixar, conferir e gravar
-
-```powershell
-Get-FileHash .\PionixOS-0.0.2-Alpha-ARM64.img.xz -Algorithm SHA256
-```
-
-Compare com `SHA256SUMS.txt`. Grave com o **Raspberry Pi Imager** (*Use custom*,
-recuse as "customizações do SO") ou **balenaEtcher**. O projeto nunca grava discos
-automaticamente: confira duas vezes qual é o cartão. Depois de gravar, o Windows
-mostra só a unidade `PIONIXBOOT`; **não aceite formatar** a outra partição.
-
-## 2. O que deve acontecer
+## 1. O que deve acontecer
 
 | Etapa | Esperado | Tempo aprox. |
 |---|---|---|
-| Ligar | LED vermelho aceso; LED verde piscando | 0-3 s |
+| Ligar | LED vermelho aceso; LED verde piscando irregularmente (leitura do cartão) | 0-3 s |
+| Pi 4 | Sem tela de diagnóstico do bootloader parada; o LED **não** fica piscando em padrão repetitivo | 0-5 s |
 | Kernel | Texto do kernel na HDMI (a tela pode piscar quando o driver vc4 assume) | 5-15 s |
 | 1º boot | `Pionix: first boot - expanding root filesystem...` | +5-30 s |
-| Tela inicial | `PIONIX OS / Version 0.0.2 Alpha / ... / System initialized.` | 20-45 s |
-| Desktop | `Pionix: iniciando a área de trabalho... (Ctrl+C para ficar no terminal)` e depois o papel de parede *Órbita*, a barra embaixo e a notificação de boas-vindas | +10-40 s |
+| Tela inicial | `PIONIX OS / Version 0.0.3 Alpha / ... / Hardware: Raspberry Pi ... / System initialized.` | 15-45 s |
+| Desktop | papel de parede *Órbita*, barra embaixo e notificação de boas-vindas | +10-40 s |
 
-Se aparecer `a aceleração gráfica falhou; tentando renderização por software`, a
-GPU não pôde ser usada (anote isso!) e a área de trabalho abre mais lenta. Se
-aparecer `não foi possível iniciar a área de trabalho gráfica`, o sistema volta ao
-terminal; anote as últimas linhas mostradas.
+Um LED verde piscando num padrão repetitivo (por exemplo 4 longas e 4 curtas) é
+um código de erro do bootloader: anote o padrão.
 
-## 3. Lista de verificação (anote ✔ / ✘ e observações)
+## 2. Lista de verificação (anote ✔ / ✘ e observações; diga se é Pi 3 B+ ou Pi 4)
 
-**Área de trabalho**
-1. Papel de parede, ícones (Terminal, Arquivos, Configurações) e barra aparecem?
-2. O cursor do mouse (tema Pionix) aparece e se move com suavidade?
-3. Clique no logotipo: o menu abre? Digite `term` e Enter: o Terminal abre?
-4. Clique duplo num ícone da área de trabalho abre o app?
-5. Botão direito na área de trabalho mostra o menu (papel de parede, terminal…)?
-6. Arraste a janela pela barra de título; redimensione pela borda/canto;
-   minimize, maximize e feche pelos botões. Clique na janela na barra de tarefas.
-7. Clique no relógio: o calendário abre? A hora está certa (com internet)?
-8. Clique no sino: a central de notificações abre?
+**Boot e vídeo**
+1. Houve imagem desde o início, sem perder o sinal HDMI?
+2. A tela inicial mostra o modelo correto (`Raspberry Pi 4 Model B Rev 1.x` ou
+   `Raspberry Pi 3 Model B Plus Rev 1.3`)?
+3. Pi 4: troque o cabo para a porta HDMI1 e reinicie: há imagem também?
+4. Configurações > Tela: o monitor e as resoluções aparecem? A troca de resolução
+   funciona e reverte sozinha em 15 s se você não confirmar?
+5. A aceleração gráfica foi usada? Nos registros exportados
+   (`pionix-logs/session-pionix/session.log`), a última linha `starting labwc`
+   deve dizer `WLR_RENDERER=auto`, e não `pixman`. Anote se aparecer o aviso de
+   renderização por software.
 
-**Configurações** (Super+I)
-9. Sistema: mostra "Raspberry Pi 3 Model B Plus", Cortex-A53 4 núcleos, frequência
-   variando, RAM ~900 MB, temperatura e "Alimentação: Normal"?
-10. Tela: lista o monitor e as resoluções? Troque a resolução: a tela muda e a
-    pergunta "Manter?" reverte sozinha em 15 s se você não responder?
-11. Personalização: tema claro/escuro, cor de destaque e papel de parede mudam na hora?
-12. Dispositivos: mouse e teclado aparecem? Troque o layout para ABNT2 e teste `ç`.
-13. Áudio: aparecem "HDMI" e/ou "Fone de ouvido"? "Testar som" toca um tom?
-14. Rede: com cabo, mostra IP? Wi-Fi: procure redes, conecte com senha.
-    Bluetooth: ligue e procure dispositivos (anote se o adaptador não aparecer).
-15. Idioma e região: troque para English e reabra as Configurações; volte ao português.
-16. Energia: perfil da CPU; "Desligar a tela após inatividade".
-17. Sobre: versão 0.0.2 Alpha e lista de limitações.
+**Periféricos**
+6. Teclado e mouse funcionam em todas as portas USB (no Pi 4, pretas e azuis)?
+7. Conecte um pen drive: aparece notificação e o conteúdo no Arquivos? O botão
+   **Ejetar** desmonta a unidade?
+8. Ethernet: Configurações > Rede mostra o IP? (Pi 4: Gigabit)
+9. Wi-Fi: procure redes e conecte. Bluetooth: ligue e procure dispositivos.
+10. Áudio: HDMI e/ou fone de ouvido aparecem? "Testar som" toca um tom?
 
-**Energia e desempenho**
-18. Desligar pelo botão (logotipo → ⏻ → Desligar): a tela apaga; aguarde o LED
-    verde parar e retire a fonte. Reiniciar também funciona?
-19. Anote a sensação de desempenho (abrir menu, arrastar janelas) e a temperatura
-    após 10 minutos (Configurações > Sistema).
+**Pionix Browser** (com internet)
+11. Abra `wikipedia.org`, `example.com` e um site de notícias. As páginas carregam
+    com o cadeado (HTTPS)? Anote o tempo aproximado de carregamento.
+12. Pesquise um termo na barra de endereço; abra resultados em abas novas
+    (botão do meio ou Ctrl+clique).
+13. Favorite uma página (Ctrl+D); veja Histórico (Ctrl+H) e Favoritos.
+14. Baixe um arquivo (por exemplo, um PDF): ele aparece em Downloads (Ctrl+J) e
+    na pasta `Downloads`?
+15. Tela cheia (F11) e um vídeo em tela cheia (YouTube ou outro): o vídeo toca?
+    Anote fluidez e áudio.
+16. Abra `https://expired.badssl.com/`: deve aparecer "Conexão não segura".
+    Em Menu > Sobre o Pionix Browser, a linha "Isolamento das páginas (bubblewrap)" deve dizer
+    "ativo".
+17. Com 5 abas abertas por 10 minutos, o sistema continua respondendo? Anote a
+    memória livre em Configurações > Sistema.
 
-## 4. Coletar os registros
+**SSH e SFTP** (de outro computador na mesma rede)
+18. Configurações > Rede > Acesso remoto: defina a senha e ligue o servidor.
+19. `ssh pionix@<IP>` entra? A impressão digital mostrada confere?
+20. `sftp pionix@<IP>`: envie e baixe um arquivo (ou use WinSCP/FileZilla).
+21. Desligue o servidor: a conexão passa a ser recusada?
 
-Em Configurações > Sistema > **Exportar logs para o cartão** (ou, no terminal como
-root pela serial, `pionix-diag --export`). Coloque o cartão no PC: a pasta
-`pionix-logs` na unidade `PIONIXBOOT` contém os registros do boot, do kernel, da
-sessão gráfica (`session-pionix/session.log`, `shell.log`) e do sistema. Anexe-os
-ao relato do teste (issue no GitHub).
+**Estabilidade e energia**
+22. Depois de 30 minutos de uso (navegador + arquivos), houve travamento? Anote a
+    temperatura e se apareceu aviso de subtensão.
+23. Desligar e Reiniciar pelo menu funcionam?
 
-## 5. Problemas comuns
+## 3. Coletar os registros
+
+Configurações > Sistema > **Exportar logs para o cartão** (ou `pionix-diag
+--export` como root no terminal). A pasta `pionix-logs` na unidade `PIONIXBOOT`
+contém os registros do boot, do kernel, da sessão gráfica e do sistema. Anexe-os
+ao relato do teste (issue no GitHub), com a lista acima preenchida.
+
+## 4. Problemas comuns
 
 | Sintoma | Causa provável / ação |
 |---|---|
 | Nada na tela, LED verde não pisca | Cartão mal gravado: regrave e confira o SHA-256 |
-| Texto aparece, mas a tela fica preta ao iniciar o desktop | Driver vc4/KMS: aguarde 30 s (reserva por software); senão crie `pionix-nogui` em `PIONIXBOOT` e envie os registros |
+| Pi 4: tela de diagnóstico do bootloader, LED piscando em padrão | Atualize a EEPROM (ver INSTALL.md, seção 4) e anote o padrão do LED |
+| Pi 4: imagem some depois de alguns segundos | Use a porta HDMI0; acrescente `video=HDMI-A-1:1280x720@60 video=HDMI-A-2:1280x720@60` ao fim de `cmdline.txt` |
+| Texto aparece, mas a tela fica preta ao iniciar o desktop | Aguarde 30 s (reserva por software); senão crie `pionix-nogui` em `PIONIXBOOT` e envie os registros |
 | Imagem cortada nas bordas (TV) | Configurações > Tela > "Compensar bordas cortadas" e reinicie |
-| Resolução errada ou "sem sinal" | Em `PIONIXBOOT/cmdline.txt`, adicione `video=HDMI-A-1:1280x720@60` ao fim da linha |
-| Raio na tela / "Subtensão detectada" | Fonte insuficiente: use 5,1 V / 2,5 A |
-| Sem som | Configurações > Áudio: escolha a saída; monitores DVI não têm áudio |
-| Wi-Fi não aparece | Envie os registros (`dmesg` mostra `brcmfmac`) |
-| Mouse/teclado não respondem no desktop | Troque de porta USB; reinicie, use Ctrl+C na contagem para ficar no texto e envie os registros |
+| Raio na tela / "Alimentação insuficiente" | Fonte fraca: 5,1 V / 2,5 A (Pi 3 B+) ou 5,1 V / 3 A USB-C (Pi 4) |
+| Navegador lento ou aba "suspensa para economizar memória" | Esperado com 1 GB de RAM: feche abas; anote o site |
+| SSH recusa a conexão | O servidor vem desligado: ligue em Configurações > Rede e defina a senha |
 
 ### Modo texto e console serial
 

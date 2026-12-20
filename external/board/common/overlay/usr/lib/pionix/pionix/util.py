@@ -18,10 +18,11 @@ def run(args, timeout=10, input_text=None):
         return 127, "", str(exc)
 
 
-def admin(*args, timeout=30):
-    """Run a whitelisted action of the root helper through sudo (see sudoers.d)."""
+def admin(*args, timeout=30, input_text=None):
+    """Run a whitelisted action of the root helper through sudo (see sudoers.d).
+    Secrets (passwords) go through input_text (stdin), never through argv."""
     cmd = [ADMIN, *args] if os.geteuid() == 0 else ["sudo", "-n", ADMIN, *args]
-    return run(cmd, timeout=timeout)
+    return run(cmd, timeout=timeout, input_text=input_text)
 
 
 def spawn(cmd, env=None, cwd=None):

@@ -1,0 +1,80 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Pionix OS: automatic mounting of removable drives (called by udev).
+#   automount add sdb1      mount /dev/sdb1 on /media/<label>
+#   automount remove sdb1   lazy-unmount it and remove the folder
+# FAT32/exFAT/NTFS are mounted with the desktop user as owner; Linux
+# filesystems keep their own permissions. Always nosuid,nodev.
+# Log: /var/log/pionix/automount.log
+
+. /usr/libexec/pionix/functions.sh
+
+LOG="${PIONIX_LOG_DIR}/automount.log"
+STATE=/run/pionix-media
+action="$1"
+dev="$2"
+log() { mkdir -p "${PIONIX_LOG_DIR}"; printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "${LOG}"; }
+
+case "${action}:${dev}" in
+*: | add:*/* | remove:*/* | *..*) exit 1 ;;
+eject:/media/*) ;;
+eject:*) exit 1 ;;
+esac
+
+case "${action}" in
+add)
+	# never the boot disk (the Pi 4 can boot from a USB drive)
+	root=$(pionix_root_part) && rootdisk=$(pionix_disk_of "${root}")
+	disk=$(pionix_disk_of "${dev}") || disk="${dev}"
+	[ -n "${rootdisk}" ] && [ "${disk}" = "${rootdisk}" ] && exit 0
+	grep -q "^/dev/${dev} " /proc/mounts && exit 0
+	type=$(blkid -o value -s TYPE "/dev/${dev}" 2>/dev/null)
+	label=$(blkid -o value -s LABEL "/dev/${dev}" 2>/dev/null | tr -c 'A-Za-z0-9._-' '_' | sed 's/^[_.]*//; s/_*$//')
+	uid=$(id -u pionix 2>/dev/null || echo 0)
+	gid=$(id -g pionix 2>/dev/null || echo 0)
+	case "${type}" in
+	vfat) fstype=vfat; opts="uid=${uid},gid=${gid},umask=022,utf8,shortname=mixed,flush" ;;
+	exfat) fstype=exfat; opts="uid=${uid},gid=${gid},umask=022" ;;
+	ntfs | ntfs3) fstype=ntfs3; opts="uid=${uid},gid=${gid},umask=022" ;;
+	ext2 | ext3 | ext4 | btrfs) fstype="${type}"; opts="" ;;
+	iso9660 | udf) fstype="${type}"; opts="ro" ;;
+	*) log "ignored ${dev}: filesystem '${type:-unknown}'"; exit 0 ;;
+	esac
+	name="${label:-USB-${dev}}"
+	mp="/media/${name}"
+	n=2
+	while [ -e "${mp}" ] && grep -q " ${mp} " /proc/mounts; do mp="/media/${name}-${n}"; n=$((n + 1)); done
+	mkdir -p "${mp}"
+	modprobe "${fstype}" 2>/dev/null
+	if mount -t "${fstype}" -o "nosuid,nodev,noatime${opts:+,${opts}}" "/dev/${dev}" "${mp}" 2>>"${LOG}"; then
+		mkdir -p "${STATE}" && echo "${mp}" > "${STATE}/${dev}"
+		log "mounted /dev/${dev} (${type}) on ${mp}"
+	else
+		rmdir "${mp}" 2>/dev/null
+		log "FAILED to mount /dev/${dev} (${type})"
+	fi
+	;;
+remove)
+	mp=$(cat "${STATE}/${dev}" 2>/dev/null)
+	[ -n "${mp}" ] || exit 0
+	umount -l "${mp}" 2>/dev/null
+	rmdir "${mp}" 2>/dev/null
+	rm -f "${STATE}/${dev}"
+	log "removed /dev/${dev} (${mp})"
+	;;
+eject)
+	# eject <mount point>: flush and unmount a drive mounted here (via pionix-admin)
+	mp="${dev}"
+	for f in "${STATE}"/*; do
+		[ -f "${f}" ] && [ "$(cat "${f}")" = "${mp}" ] || continue
+		sync
+		umount "${mp}" || exit 1
+		rmdir "${mp}" 2>/dev/null
+		rm -f "${f}"
+		log "ejected ${mp}"
+		exit 0
+	done
+	exit 1
+	;;
+*) exit 1 ;;
+esac

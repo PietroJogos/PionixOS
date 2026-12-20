@@ -14,12 +14,21 @@ pionix-shell (desktop, taskbar, menu, notifications), the apps (Settings and its
 nine pages, Files, Editor, Terminal), window management through
 wlr-foreign-toplevel, mouse clicks/drags and keyboard input through QMP, the
 privileged helper through sudo, and a clean power-off from the desktop.
+0.0.3 adds: Pionix Browser on real web sites (HTTPS validation with
+example.com, refused certificates with badssl.com, a local HTML5/JavaScript
+test page, a download, search, favorites, full screen, private window), USB
+mass storage hot-plug (automount + eject) and the SSH/SFTP server (password
+and key login from the host through a forwarded port).
 
 What is NOT exercised: the VideoCore IV GPU (Mesa vc4), real HDMI timings and
 EDID, Wi-Fi/Bluetooth radios, audio hardware, the Raspberry Pi firmware.
 """
 import base64
+import functools
+import hashlib
+import http.server
 import json
+import secrets
 import os
 import re
 import shutil
@@ -171,12 +180,19 @@ exec su -s /bin/sh pionix -c "cd /home/pionix && export DBUS_SESSION_BUS_ADDRESS
 
 # Find a toplevel by app_id with the foreign-toplevel helper and send it a command.
 TOPLEVEL = r"""#!/bin/sh
-# usage: tl.sh APP_ID COMMAND   (as the desktop user, inside the session)
+# usage: tl.sh APP_ID COMMAND [TITLE]   (as the desktop user, inside the session)
+# TITLE: pick the window of APP_ID whose title contains it (an app can have
+# several windows with one app_id, e.g. the browser and its Downloads window)
 rm -f /tmp/tl.out /tmp/tl.in; mkfifo /tmp/tl.in
 /usr/libexec/pionix/pionix-toplevel < /tmp/tl.in > /tmp/tl.out 2>&1 &
 exec 3>/tmp/tl.in
 sleep 2
-id=$(grep '"app_id"' /tmp/tl.out | grep "\"$1\"" | sed 's/.*"id":\([0-9]*\).*/\1/' | head -n 1)
+id=""
+for i in $(grep '"app_id"' /tmp/tl.out | grep "\"$1\"" | sed 's/.*"id":\([0-9]*\).*/\1/'); do
+	if [ -z "$3" ] || grep '"ev":"title"' /tmp/tl.out | grep "\"id\":$i," | tail -n 1 | grep -qF "$3"; then
+		id=$i; break
+	fi
+done
 [ -n "$id" ] && echo "$2 $id" >&3
 sleep 3
 exec 3>&-
@@ -186,10 +202,107 @@ cat /tmp/tl.out
 
 
 def push_file(ser, path, content, mode="0755"):
+    # in chunks: a serial console line is limited to 4095 characters
     b64 = base64.b64encode(content.encode()).decode()
-    rc, _ = ser.run(f"python3 -c \"import base64,sys;open('{path}','wb').write(base64.b64decode(sys.argv[1]))\" {b64}"
-                    f" && chmod {mode} {path}")
-    return rc == 0
+    ok = ser.run(f"rm -f {path}.b64")[0] == 0
+    for i in range(0, len(b64), 1000):
+        ok = ser.run(f"printf %s '{b64[i:i + 1000]}' >> {path}.b64")[0] == 0 and ok
+    rc, _ = ser.run(f"python3 -c \"import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))\""
+                    f" {path}.b64 {path} && rm -f {path}.b64 && chmod {mode} {path}")
+    return ok and rc == 0
+
+
+JS_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>carregando</title>
+<style>.g{display:grid;grid-template-columns:1fr 1fr;gap:8px} .g div{padding:20px;background:#14B8A6;color:#fff}</style>
+</head><body><h1>Teste HTML5 do Pionix Browser</h1><div class="g"><div>Grade CSS</div><div>JavaScript</div></div>
+<canvas id="c" width="64" height="64"></canvas><script>
+const r = {};
+r.es2022 = (() => { try { return [1, 2, 3].at(-1) === 3 && Object.hasOwn({a: 1}, "a") && typeof structuredClone === "function"; }
+                    catch (e) { return false; } })();
+r.grid = CSS.supports("display", "grid");
+r.canvas = (() => { const c = document.getElementById("c").getContext("2d"); c.fillStyle = "#14B8A6";
+                    c.fillRect(0, 0, 64, 64); return c.getImageData(1, 1, 1, 1).data[1] === 0xB8; })();
+r.storage = (() => { try { localStorage.setItem("px", "1"); return localStorage.getItem("px") === "1"; }
+                     catch (e) { return false; } })();
+r.wasm = typeof WebAssembly === "object";
+const v = document.createElement("video");
+const codecs = {mp4: v.canPlayType('video/mp4; codecs="avc1.42E01E"'), webm: v.canPlayType('video/webm; codecs="vp9"'),
+                ogg: v.canPlayType('audio/ogg; codecs="vorbis"')};
+function done() {
+  document.title = "JS " + Object.entries(r).map(([k, x]) => k + "=" + (x ? 1 : 0)).join(" ") +
+                   " | " + Object.entries(codecs).map(([k, x]) => k + ":" + (x || "no")).join(" ");
+}
+fetch("/dados.json").then(x => x.json()).then(j => { r.fetch = j.ok === true; done(); })
+                    .catch(() => { r.fetch = false; done(); });
+</script></body></html>
+"""
+
+
+def start_web_server(root):
+    """Local test site, reached from the guest as http://10.0.2.2:<port>/."""
+    os.makedirs(root, exist_ok=True)
+    open(os.path.join(root, "js.html"), "w", encoding="utf-8").write(JS_PAGE)
+    open(os.path.join(root, "dados.json"), "w").write('{"ok": true}')
+    open(os.path.join(root, "privado.html"), "w").write(
+        "<!DOCTYPE html><title>Pagina privada de teste</title><p>Esta visita nao pode ir para o historico.</p>")
+    blob = os.urandom(3 * 1024 * 1024 + 123)
+    open(os.path.join(root, "arquivo.bin"), "wb").write(blob)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
+    handler.log_message = lambda *a: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, srv.server_address[1], hashlib.sha256(blob).hexdigest()
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def make_usb_image(path):
+    """64 MiB FAT32 'USB stick' with one file (host mkfs.vfat + mtools)."""
+    mkfs = (os.environ.get("PIONIX_MKFS_VFAT") or shutil.which("mkfs.vfat")
+            or "/var/tmp/pionix-build/output/rpi_arm64/host/sbin/mkfs.vfat")
+    if not os.path.exists(mkfs):
+        return False
+    with open(path, "wb") as f:
+        f.truncate(64 * 1024 * 1024)
+    r = subprocess.run([mkfs, "-F", "32", "-n", "PIONIXUSB", path], capture_output=True)
+    note = os.path.join(os.path.dirname(path), "LEIAME.TXT")
+    open(note, "w").write("Pen drive de teste do Pionix USB\n")
+    r2 = subprocess.run(["mcopy", "-i", path, note, "::LEIAME.TXT"], capture_output=True,
+                        env=dict(os.environ, MTOOLS_SKIP_CHECK="1"))
+    return r.returncode == 0 and r2.returncode == 0
+
+
+def host_ssh(args, port, work, password=None, user="pionix", timeout=120):
+    """Run ssh/sftp on the host against the guest; password through SSH_ASKPASS."""
+    env = dict(os.environ)
+    opts = ["-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={work}/known_hosts",
+            "-o", "ConnectTimeout=30", "-o", "BatchMode=no"]
+    if password is not None:
+        askpass = os.path.join(work, "askpass.sh")
+        with open(askpass, "w") as f:
+            f.write("#!/bin/sh\nprintf '%s\\n' \"$PIONIX_TEST_PW\"\n")
+        os.chmod(askpass, 0o700)
+        env.update(SSH_ASKPASS=askpass, SSH_ASKPASS_REQUIRE="force", DISPLAY="pionix-test:0", PIONIX_TEST_PW=password)
+        opts += ["-o", "PubkeyAuthentication=no", "-o", "PreferredAuthentications=password,keyboard-interactive",
+                 "-o", "NumberOfPasswordPrompts=1"]
+    else:
+        opts += ["-o", "PasswordAuthentication=no", "-i", os.path.join(work, "id_test")]
+    tool = args[0]
+    if tool == "ssh":
+        cmd = ["ssh", "-p", str(port)] + opts + [f"{user}@127.0.0.1"] + args[1:]
+    else:  # sftp -b batch
+        cmd = ["sftp", "-P", str(port)] + opts + args[1:] + [f"{user}@127.0.0.1"]
+    try:
+        r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, (r.stdout + r.stderr)
+    except subprocess.TimeoutExpired:
+        return None, "timeout"
 
 
 def main():
@@ -203,6 +316,12 @@ def main():
         img = os.path.join(work, "sd.img")
         shutil.copyfile(img_src, img)
         record(True, "test copy of the SD image prepared", os.path.basename(img_src))
+        srv, www_port, blob_sha = start_web_server(os.path.join(work, "www"))
+        www = f"http://10.0.2.2:{www_port}"
+        ssh_port = free_port()
+        usb_img = os.path.join(work, "usb.img")
+        usb_ok = make_usb_image(usb_img)
+        record(usb_ok, "test USB stick image prepared (FAT32, label PIONIXUSB)")
         qmp_path = os.path.join(work, "qmp.sock")
         cmd = ["qemu-system-aarch64", "-M", "virt", "-cpu", "cortex-a53", "-smp", "4", "-m", "1G",
                "-accel", "tcg,thread=multi",
@@ -211,7 +330,9 @@ def main():
                "-drive", f"file={img},if=none,format=raw,id=hd", "-device", "virtio-blk-pci,drive=hd",
                "-device", f"virtio-gpu-pci,xres={W},yres={H}",
                "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
-               "-netdev", "user,id=n0", "-device", "virtio-net-pci,netdev=n0",
+               "-netdev", f"user,id=n0,hostfwd=tcp:127.0.0.1:{ssh_port}-:22", "-device", "virtio-net-pci,netdev=n0",
+               "-device", "qemu-xhci,id=xhci",
+               "-drive", f"file={usb_img},if=none,format=raw,id=usbd",
                "-chardev", "stdio,id=ser0,signal=off", "-serial", "chardev:ser0",
                "-qmp", f"unix:{qmp_path},server=on,wait=off", "-display", "none", "-no-reboot"]
         print("qemu: " + " ".join(cmd), flush=True)
@@ -242,7 +363,7 @@ def main():
         rc, out = run("for i in $(seq 1 200); do grep -q ready /home/pionix/.local/state/pionix/shell.log "
                       "2>/dev/null && break; sleep 2; done; cat /home/pionix/.local/state/pionix/session.log; "
                       "cat /home/pionix/.local/state/pionix/shell.log", 460)
-        ready = "pionix-shell 0.0.2: ready" in out
+        ready = re.search(r"pionix-shell [0-9.]+: ready", out) is not None
         record(ready, "Pionix Desktop started automatically on tty1 (labwc + pionix-shell)",
                f"{time.time() - t0:.0f}s after power-on")
         # the last "starting labwc" line names the renderer of the running session
@@ -413,6 +534,188 @@ def main():
         rc, out = run("ip -4 addr show eth0; cat /etc/resolv.conf")
         record("10.0.2.15" in out and "nameserver" in out, "Ethernet configured by DHCP (udhcpc + resolvconf)")
 
+        # ---------------- USB stick: hot-plug, automatic mount, eject ----------------
+        if usb_ok:
+            r = qmp.cmd("device_add", driver="usb-storage", bus="xhci.0", drive="usbd", id="usbstick")
+            rc, out = run("for i in $(seq 1 40); do grep -q ' /media/PIONIXUSB ' /proc/mounts && break; sleep 1; done; "
+                          "grep ' /media/' /proc/mounts; ls /media/PIONIXUSB; cat /media/PIONIXUSB/LEIAME.TXT; "
+                          "cat /var/log/pionix/automount.log", 90)
+            mline = next((l for l in out.splitlines() if " /media/PIONIXUSB " in l), "")
+            record("return" in r and "Pionix USB" in out, "USB stick plugged in while running is mounted on /media/PIONIXUSB",
+                   mline[:160])
+            record("nosuid" in mline and "nodev" in mline and "uid=1000" in mline,
+                   "USB stick mounted for the desktop user (uid 1000), nosuid and nodev")
+            run("/tmp/as-user 'pionix-files /media/PIONIXUSB >/dev/null 2>&1 &'")
+            time.sleep(15)
+            shot("24-files-usb-stick")
+            run("pkill -f /usr/bin/pionix-files; sleep 2")
+            rc, out = run("/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin eject /media/PIONIXUSB'; echo rc=$?; "
+                          "grep -c ' /media/PIONIXUSB ' /proc/mounts; ls -d /media/PIONIXUSB 2>&1")
+            record("rc=0" in out and "\n0\n" in f"\n{out}\n", "Eject unmounts the USB stick (pionix-admin eject)",
+                   out.strip().replace("\n", " | ")[:160])
+            qmp.cmd("device_del", id="usbstick")
+            time.sleep(3)
+
+        # ---------------- Pionix Browser ----------------
+        blog = "/tmp/browser-test.log"
+
+        def events():
+            _rc, txt = ser.run(f"cat {blog} 2>/dev/null", 60)
+            evs = []
+            for line in (txt or "").splitlines():
+                try:
+                    evs.append(json.loads(line))
+                except ValueError:
+                    pass
+            return evs
+
+        def wait_event(pred, timeout):
+            t1 = time.time()
+            while time.time() - t1 < timeout:
+                for e in events():
+                    if pred(e):
+                        return e
+                time.sleep(5)
+            return None
+
+        def browse(arg, extra=""):
+            run(f"/tmp/as-user 'PIONIX_BROWSER_TEST_LOG={blog} pionix-browser {extra} {arg} >>/tmp/browser.out 2>&1 &'")
+
+        t_b = time.time()
+        browse("example.com")
+        e = wait_event(lambda e: e.get("event") == "load-finished" and e.get("uri", "").startswith("https://example.com")
+                       and "Example" in (e.get("title") or ""), 400)
+        record(e and e.get("tls_ok"), "browser opens a real site: typed 'example.com' -> https://example.com, "
+               "certificate validated", f"{time.time() - t_b:.0f}s incl. first start; title {e.get('title') if e else '?'}")
+        time.sleep(5)
+        shot("25-browser-example-com")
+        for host in ("expired", "self-signed", "wrong.host"):
+            t_b = time.time()
+            browse(f"https://{host}.badssl.com/")
+            e = wait_event(lambda e, h=host: e.get("event") == "tls-error" and f"{h}.badssl.com" in e.get("uri", ""), 240)
+            ok_page = not any(x.get("event") == "load-finished" and f"{host}.badssl.com" in x.get("uri", "")
+                              and x.get("tls_ok") for x in events())
+            record(e and ok_page, f"invalid certificate refused: {host}.badssl.com",
+                   "; ".join(e.get("reasons", [])) if e else "no tls-error event")
+        time.sleep(4)
+        shot("26-browser-certificate-error")
+        browse(f"{www}/js.html")
+        e = wait_event(lambda e: e.get("event") == "title" and (e.get("title") or "").startswith("JS "), 240)
+        title = e.get("title") if e else ""
+        flags = dict(kv.split("=") for kv in title[3:].split(" | ")[0].split()) if e else {}
+        record(e and flags and all(v == "1" for v in flags.values()) and len(flags) >= 6,
+               "HTML5 / CSS / JavaScript: ES2022, CSS grid, canvas, localStorage, WebAssembly, fetch", title)
+        time.sleep(3)
+        shot("27-browser-html5-test")
+        browse(f"{www}/arquivo.bin")
+        e = wait_event(lambda e: e.get("event") in ("download-finished", "download-failed"), 240)
+        rc, out = run("sha256sum /home/pionix/Downloads/arquivo.bin")
+        record(e and e.get("event") == "download-finished" and blob_sha in out,
+               "download manager saves a 3 MiB file in ~/Downloads (SHA-256 matches)", (e or {}).get("event", "no event"))
+        time.sleep(2)
+        shot("28-browser-downloads")
+        browse("raspberry")
+        e = wait_event(lambda e: e.get("event") == "load-finished" and "duckduckgo.com" in e.get("uri", "")
+                       and "raspberry" in e.get("uri", ""), 300)
+        record(e and e.get("tls_ok"), "address bar search: 'raspberry' opens DuckDuckGo results over HTTPS",
+               (e or {}).get("title", "no result page"))
+        time.sleep(5)
+        shot("29-browser-search")
+        run("/tmp/as-user /tmp/tl.sh org.pionix.Browser activate 'Pionix Browser'", 60)
+        qmp.keys("ctrl", "d")
+        time.sleep(4)
+        rc, out = run("cat /home/pionix/.local/share/pionix/browser/bookmarks.json")
+        record("duckduckgo.com" in out, "Ctrl+D adds the current page to the favorites (bookmarks.json)")
+        qmp.keys("f11")
+        time.sleep(5)
+        shot("30-browser-fullscreen")
+        rc, out = run("/tmp/as-user /tmp/tl.sh org.pionix.Browser activate 'Pionix Browser'", 60)
+        record('"fullscreen":true' in out, "F11 switches the browser to full screen")
+        qmp.keys("f11")
+        time.sleep(3)
+        browse(f"{www}/privado.html", "--private")
+        e = wait_event(lambda e: e.get("event") == "load-finished" and "privado.html" in e.get("uri", ""), 240)
+        time.sleep(6)
+        shot("31-browser-private-window")
+        rc, out = run("cat /home/pionix/.local/share/pionix/browser/history.json")
+        record(e and e.get("private") and "privado.html" not in out and "example.com" in out,
+               "private window: page loaded, nothing written to the history (normal visits are)")
+        rc, out = run("ps -o pid,rss,args | grep -E '[W]ebKit|[p]ionix-browser|[b]wrap'; free -m")
+        # the sandbox wrappers (bwrap ... WebKitWebProcess) are not web processes
+        nweb = len([l for l in out.splitlines() if "WebKitWebProcess" in l and "bwrap" not in l])
+        transcript.append("browser processes:\n" + out)
+        record(0 < nweb <= 3, "memory saver: all tabs of the normal window share one web process",
+               f"{nweb} WebKitWebProcess (normal + private window); "
+               + " ".join(l.split()[1] + "kB" for l in out.splitlines() if "WebKitWebProcess" in l and "bwrap" not in l))
+        # sandboxed = the web process lives in its own user/pid/net namespaces
+        # (bubblewrap) and under a seccomp filter
+        rc, out = run("b=$(pgrep -f /usr/bin/pionix-browser | head -n 1); "
+                      "w=$(grep -lx WebKitWebProces /proc/[0-9]*/comm | head -n 1 | cut -d/ -f3); "
+                      "echo browser=$b web=$w; [ -n \"$b\" ] && [ -n \"$w\" ] || exit 3; "
+                      "for n in user pid net mnt; do [ \"$(readlink /proc/$b/ns/$n)\" != \"$(readlink /proc/$w/ns/$n)\" ] "
+                      "&& echo ns-$n=separate || echo ns-$n=shared; done; grep '^Seccomp:' /proc/$w/status; "
+                      "pgrep -x bwrap | wc -l")
+        record(rc == 0 and all(f"ns-{n}=separate" in out for n in ("user", "pid", "net", "mnt"))
+               and re.search(r"Seccomp:\s+2", out) is not None,
+               "web content runs inside the bubblewrap sandbox (own namespaces + seccomp)",
+               " ".join(out.split()))
+        rc, out = run("grep -B2 -A12 Traceback /tmp/browser.out | head -n 60; tail -n 25 /tmp/browser.out")
+        record("Traceback" not in out, "no Python exceptions in the browser", out.strip()[-300:])
+        run("cat /tmp/browser-test.log")
+        run("pkill -f /usr/bin/pionix-browser; sleep 3; pkill -f WebKit; sleep 2")
+
+        # ---------------- SSH and SFTP ----------------
+        pw = secrets.token_urlsafe(12)   # throwaway password of this test VM only
+        rc, out = run("/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh status'")
+        record("enabled=no" in out and "running=no" in out, "SSH server off by default")
+        r = host_ssh(["ssh", "true"], ssh_port, work, password=pw, timeout=40)
+        record(r[0] != 0, "port 22 closed while SSH is off", (r[1] or "").strip()[-120:])
+        rc, out = run(f"printf '%s\\n' '{pw}' | /tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin set-password'; "
+                      "echo rc=$?; grep -c '^pionix:\\$6\\$' /etc/shadow")
+        record("rc=0" in out and out.strip().endswith("1"), "password of 'pionix' set through pionix-admin (SHA-512 hash)")
+        rc, out = run("grep -c set-password /var/log/pionix/admin.log; grep -c -F " + "'" + pw + "'" + " /var/log/pionix/admin.log")
+        record(out.strip().endswith("0"), "the password is not written to the admin log")
+        rc, out = run("/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh on'; echo rc=$?; "
+                      "/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh status'; ls /etc/ssh", 300)
+        record("rc=0" in out and "running=yes" in out and "ssh_host_ed25519_key" in out,
+               "SSH enabled: host keys generated on the device, sshd running", out.strip().replace("\n", " ")[:200])
+        rc, fp_vm = run("ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub")
+        r = subprocess.run(f"ssh-keyscan -p {ssh_port} -t ed25519 127.0.0.1 2>/dev/null | ssh-keygen -lf -",
+                           shell=True, capture_output=True, text=True, timeout=60)
+        fp = re.search(r"SHA256:\S+", fp_vm or "")
+        record(fp and fp.group(0) in r.stdout, "host key fingerprint seen by the client matches the device",
+               fp.group(0) if fp else "")
+        r = host_ssh(["ssh", "id; cat /etc/os-release | head -n 2"], ssh_port, work, password=pw)
+        record(r[0] == 0 and "uid=1000(pionix)" in r[1] and "Pionix OS" in r[1],
+               "SSH login with the password (from the host, forwarded port)", r[1].strip().replace("\n", " ")[:160])
+        r = host_ssh(["ssh", "true"], ssh_port, work, password=pw + "x")
+        record(r[0] not in (0, None), "wrong password refused")
+        r = host_ssh(["ssh", "true"], ssh_port, work, password=pw, user="root")
+        record(r[0] not in (0, None), "root login over SSH refused")
+        local = os.path.join(work, "enviado.txt")
+        open(local, "w").write("arquivo enviado por SFTP\n")
+        batch = os.path.join(work, "sftp.batch")
+        open(batch, "w").write(f"put {local} /home/pionix/enviado.txt\nget /etc/os-release {work}/os-release.got\nls -l\n")
+        r = host_ssh(["sftp", "-b", batch], ssh_port, work, password=pw)
+        rc, out = run("cat /home/pionix/enviado.txt; ls -l /home/pionix/enviado.txt")
+        got = open(os.path.join(work, "os-release.got")).read() if os.path.exists(os.path.join(work, "os-release.got")) else ""
+        record(r[0] == 0 and "arquivo enviado por SFTP" in out and "Pionix OS" in got,
+               "SFTP upload and download (internal-sftp)", r[1].strip().replace("\n", " ")[-160:])
+        record(re.search(r"^-\S+\s+\d+\s+pionix\s+pionix\s", out, re.M), "uploaded file belongs to the user pionix")
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "pionix-test",
+                        "-f", os.path.join(work, "id_test")], check=True)
+        pub = open(os.path.join(work, "id_test.pub")).read().strip()
+        run(f"/tmp/as-user 'mkdir -p -m 700 .ssh && echo \"{pub}\" > .ssh/authorized_keys && chmod 600 .ssh/authorized_keys'")
+        r = host_ssh(["ssh", "echo chave-ok"], ssh_port, work)
+        record(r[0] == 0 and "chave-ok" in r[1], "SSH login with a public key (authorized_keys)")
+        rc, out = run("/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh off'; "
+                      "/tmp/as-user 'sudo -n /usr/libexec/pionix/pionix-admin ssh status'")
+        r = host_ssh(["ssh", "true"], ssh_port, work, timeout=40)
+        record("enabled=no" in out and "running=no" in out and r[0] != 0, "SSH disabled again: server stopped")
+        run("/tmp/as-user pionix-settings --page rede")
+        time.sleep(8)
+        shot("32-settings-rede-ssh")
+
         # ---------------- health ----------------
         # PyGObject reports exceptions raised in signal handlers without a
         # "Traceback" header, so look for any Python error line as well
@@ -436,6 +739,10 @@ def main():
             proc.kill()
         if proc:
             proc.wait()
+        try:
+            srv.shutdown()
+        except NameError:
+            pass
         shutil.rmtree(work, ignore_errors=True)
         npass = sum(1 for r in RESULTS if r[0])
         with open(prefix + "-results.txt", "w") as f:

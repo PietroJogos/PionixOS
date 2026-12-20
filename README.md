@@ -2,14 +2,28 @@
 
 **Sistema operacional leve, com identidade própria, para Raspberry Pi — baseado no kernel Linux.**
 
-> ⚠️ **0.0.2 Alpha — experimental.** Primeira versão com interface gráfica.
-> A versão 0.0.1 (modo texto) inicializou em um Raspberry Pi 3 Model B+ físico
-> (relato do mantenedor). A **interface gráfica desta versão foi testada apenas em
-> emulador** (QEMU, GPU virtual, renderização por software): o primeiro teste em
-> hardware real está descrito em [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md).
+> ⚠️ **0.0.3 Alpha — experimental.** Esta versão adiciona o **Raspberry Pi 4**,
+> o **Pionix Browser** e **SSH/SFTP**. Ela foi testada em emulador (QEMU) e o
+> navegador com o motor WebKitGTK real em ambiente de desenvolvimento, **mas
+> ainda não em um Raspberry Pi físico** (nem no Pi 3 B+ nem no Pi 4). Veja o que
+> foi testado e como em [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) e ajude
+> com o roteiro de [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md).
 > Não use para dados importantes.
 
-## O que há de novo: Pionix Desktop
+## Novidades da 0.0.3
+
+| | |
+|---|---|
+| **Raspberry Pi 4** | mesma imagem para Pi 3 B+ e Pi 4 / Pi 400: firmware e device trees de cada placa, GPU v3d, duas saídas micro-HDMI, boot por microSD ou USB. Corrige o Pi 4 que piscava o LED e perdia o sinal HDMI |
+| **Pionix Browser** | navegador próprio sobre o WebKitGTK 2.52: sites reais com HTML5/CSS/JavaScript, HTTPS com validação de certificados, abas, pesquisa na barra de endereço, histórico, favoritos, downloads, tela cheia, janela privada, bloqueio de rastreadores, interface em português |
+| **SSH e SFTP** | OpenSSH, desligado por padrão; ligue em Configurações → Rede → Acesso remoto |
+| **USB** | pendrives e HDs montados sozinhos (FAT32, exFAT, NTFS, EXT4), botão Ejetar |
+| **Memória** | swap comprimida (zram) e navegador econômico para o Pi 3 B+ com 1 GB |
+
+Instalação passo a passo: **[INSTALL.md](INSTALL.md)**. Lista de mudanças:
+[CHANGELOG.md](CHANGELOG.md).
+
+## Pionix Desktop (desde a 0.0.2)
 
 | | |
 |---|---|
@@ -21,7 +35,7 @@
 | **Calendário** | clique no relógio |
 | **Energia** | Desligar, Reiniciar, Sair da sessão (também Ctrl+Alt+Del) |
 | **Configurações** | Sistema · Tela · Personalização · Dispositivos · Áudio · Rede · Idioma e região · Energia · Sobre |
-| **Aplicativos** | Arquivos, Editor de texto, Terminal, Monitor do sistema, Registros, Diagnóstico, Ajuda |
+| **Aplicativos** | Pionix Browser, Arquivos, Editor de texto, Terminal, Monitor do sistema, Registros, Diagnóstico, Ajuda |
 | **Idiomas** | Português (Brasil) e English |
 | **Visual** | tema claro/escuro, 7 cores de destaque, 4 papéis de parede, ícones e cursores próprios |
 
@@ -33,17 +47,25 @@ LXQt, Raspberry Pi OS, Windows) e identidade visual em [docs/DESIGN.md](docs/DES
 
 ## Hardware alvo
 
-Raspberry Pi 3 Model B+ (BCM2837B0, 4× Cortex-A53 1,4 GHz, 1 GB RAM, VideoCore IV),
-microSD (testado para 64 GB), monitor HDMI, teclado e mouse USB, fonte 5,1 V / 2,5 A.
+| Placa | SoC | Fonte | Vídeo |
+|---|---|---|---|
+| Raspberry Pi 3 Model B+ | BCM2837B0, 4× Cortex-A53 1,4 GHz, 1 GB, VideoCore IV (vc4) | 5,1 V / 2,5 A micro-USB | HDMI |
+| Raspberry Pi 4 Model B (1–8 GB) / Pi 400 | BCM2711, 4× Cortex-A72 1,5–1,8 GHz, VideoCore VI (vc4 + v3d) | 5,1 V / 3 A USB-C | 2× micro-HDMI (use a HDMI0, ao lado do USB-C) |
+
+Também: microSD de 8 GB ou mais (ou SSD/pendrive USB no Pi 4), monitor, teclado e
+mouse USB. Outros modelos (Pi 3 B, Pi 5, Zero 2 W) não fazem parte desta versão.
 
 ## Download e gravação
 
-1. Baixe `PionixOS-0.0.2-Alpha-ARM64.img.xz` e `SHA256SUMS.txt`.
+1. Baixe `PionixOS-0.0.3-Alpha-ARM64.img.xz` e `SHA256SUMS.txt`.
 2. Confira o SHA-256 (`sha256sum -c SHA256SUMS.txt --ignore-missing` ou
    `Get-FileHash` no PowerShell).
 3. Grave no microSD com o **Raspberry Pi Imager** (*Use custom*) ou o **balenaEtcher**.
-4. Conecte HDMI, teclado e mouse **antes** de ligar a fonte. O primeiro boot
-   expande o cartão e leva mais tempo; a área de trabalho abre sozinha.
+4. Conecte o monitor (no Pi 4: porta micro-HDMI **HDMI0**, ao lado do USB-C),
+   teclado e mouse **antes** de ligar a fonte. O primeiro boot expande o cartão e
+   leva mais tempo; a área de trabalho abre sozinha.
+
+Detalhes, SSH sem monitor e solução de problemas em [INSTALL.md](INSTALL.md).
 
 Para ficar no modo texto: Ctrl+C durante a contagem "iniciando a área de
 trabalho", ou crie um arquivo vazio `pionix-nogui` na partição `PIONIXBOOT`.
@@ -55,6 +77,7 @@ Super / logotipo        menu de aplicativos     Super+S   pesquisar
 Super+Enter, Ctrl+Alt+T terminal                Super+E   arquivos
 Super+I                 configurações           Super+N   notificações
 Super+X, Ctrl+Alt+Del   desligar / reiniciar    Alt+F4    fechar janela
+Super+W                 Pionix Browser
 Super+↑ / ↓ / ← / →     maximizar / minimizar / encaixar à esquerda / à direita
 ```
 
@@ -62,8 +85,9 @@ No terminal: `pionix-help`, `pionix-info`, `pionix-diag`.
 
 ## Compilar a partir do código-fonte
 
-Requisitos: Linux x86-64 (Debian/Ubuntu ou WSL2), ~40 GB livres, 8 GB de RAM
-recomendados, internet. O build **não** precisa de root e **não** grava em discos.
+Requisitos: Linux x86-64 (Debian/Ubuntu ou WSL2), ~60 GB livres, 16 GB de RAM
+recomendados (o WebKitGTK usa até ~3,7 GB por compilação; com menos memória o
+build usa menos processos e demora mais: várias horas), internet. O build **não** precisa de root e **não** grava em discos.
 
 ```bash
 git clone https://github.com/PietroJogos/PionixOS.git
@@ -71,6 +95,7 @@ cd PionixOS
 ./build.sh check        # verifica dependências e indica o que instalar
 ./build.sh              # fetch + configure + build + package + verify
 ./build.sh qemu-test    # opcional: boot automatizado em QEMU raspi3b
+PIONIX_QEMU_MACHINE=raspi4b ./build.sh qemu-test   # o mesmo na máquina raspi4b
 ```
 
 A pasta de trabalho padrão é `~/pionix-build`. Os compiladores gravam caminhos
@@ -92,27 +117,45 @@ Teste da interface em QEMU (opcional):
 
 ```bash
 scripts/qemu/build-virt-kernel.sh   # kernel de teste com virtio-gpu
-python3 scripts/qemu/gui-test.py PionixOS-0.0.2-Alpha-ARM64.img \
+python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
     ~/pionix-build/qemu-kernel/Image logs/gui
 ```
 
 ## Limitações conhecidas
 
-- **Interface gráfica não testada em hardware físico.** No emulador não há
-  VideoCore IV: a aceleração (Mesa vc4/KMS), a saída HDMI real, o áudio, o Wi-Fi e
-  o Bluetooth **não** foram validados. Se a GPU falhar, a sessão usa renderização
-  por software (mais lenta); se também falhar, volta ao modo texto.
-- Desempenho esperado no Pi 3 B+: adequado para os apps do Pionix; aplicativos
-  pesados não estão incluídos. Não há navegador web, loja de apps nem atualizações.
+- **Nada desta versão foi testado em um Raspberry Pi físico.** A correção do
+  Pi 4 se baseia na causa encontrada nos arquivos de boot e foi conferida em
+  emulador (QEMU `raspi4b`), que não emula o bootloader EEPROM, a GPU nem o
+  HDMI do Pi 4. No emulador não há VideoCore: a aceleração (Mesa vc4/v3d), a
+  saída HDMI real, o áudio, o Wi-Fi e o Bluetooth **não** foram validados. Se a
+  GPU falhar, a sessão usa renderização por software (mais lenta); se também
+  falhar, volta ao modo texto. Veja [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+- **Pionix Browser no Pi 3 B+ (1 GB):** sites leves e médios devem funcionar;
+  sites pesados (redes sociais, mapas, editores on-line, vídeo em alta
+  resolução) podem ficar lentos ou ter abas suspensas por falta de memória. Vídeo
+  é decodificado pela CPU (sem aceleração de hardware); a expectativa é de
+  480p–720p, ainda não medida em hardware.
+  Sem extensões, sem sincronização de conta e sem DRM (Netflix e similares não
+  tocam). A aparência das páginas no hardware real ainda não foi conferida.
+- Fontes: só DejaVu e Liberation (latim, grego, cirílico, árabe, hebraico).
+  **Textos em chinês, japonês e coreano aparecem como quadrados**, e emojis
+  coloridos não aparecem: as fontes CJK/emoji ocupariam dezenas de MB.
+- Com até 2 GB de RAM (Pi 3 B+, Pi 4 de 1 ou 2 GB) o navegador usa o modo
+  econômico; com 4 GB ou mais, o modo normal (processos web separados, cache
+  maior, composição pela GPU). Dá para escolher em Preferências do navegador.
+- Não há loja de aplicativos nem atualizações automáticas: atualizar é gravar a
+  imagem nova (os dados do cartão são apagados).
+- SSH: só autenticação por senha ou chave do usuário `pionix`; o firewall não
+  existe nesta versão: ligue o SSH apenas em redes confiáveis.
 - Wi-Fi: redes abertas e WPA/WPA2/WPA3-Personal; **WPA-Enterprise (802.1X) não
   suportado**. Bluetooth (BCM4345C0, firmware `.hcd` incluído)
   e Wi-Fi não foram testados em hardware real.
 - Áudio só via ALSA (sem PulseAudio/PipeWire); um aplicativo por vez na saída.
-- Sem suspensão/hibernação (o Pi 3 B+ não suporta); "Desligar" para o sistema,
+- Sem suspensão/hibernação (o Raspberry Pi não suporta); "Desligar" para o sistema,
   e a fonte deve ser retirada depois que o LED verde parar.
-- O usuário gráfico `pionix` não tem senha (login automático). A serial
-  (ttyAMA0) continua com `root` sem senha. Qualquer pessoa com acesso físico tem
-  controle total. Não exponha o dispositivo a redes não confiáveis.
+- O usuário gráfico `pionix` não tem senha até você definir uma (ao ligar o
+  SSH). O login é automático no HDMI. A serial (ttyAMA0) continua com `root` sem
+  senha. Qualquer pessoa com acesso físico tem controle total.
 - A Lixeira não existe: excluir em Arquivos é definitivo (com confirmação).
 - Configurações de HDMI do firmware valem só após reiniciar.
 - Escala de interface acima de 100 %: imagens (ícones, papel de parede) são
@@ -132,14 +175,16 @@ python3 scripts/qemu/gui-test.py PionixOS-0.0.2-Alpha-ARM64.img \
 | Versão | Escopo | Estado |
 |---|---|---|
 | 0.0.1 Alpha | Base ARM64, boot, terminal, teclado USB, HDMI, logs | publicada; boot confirmado em hardware |
-| 0.0.2 Alpha | Pionix Desktop, Configurações, apps básicos, identidade visual | **esta versão** (teste em hardware pendente) |
+| 0.0.2 Alpha | Pionix Desktop, Configurações, apps básicos, identidade visual | publicada; teste em hardware pendente |
+| 0.0.3 Alpha | Raspberry Pi 4, Pionix Browser, SSH/SFTP, montagem USB, zram | **esta versão** (testada em emulador; hardware pendente) |
 | futuras | Executáveis Windows via Wine + Box86/Box64 | aguardando autorização |
 
 ## Licenças
 
 Arquivos originais do Pionix OS (código, logotipo, ícones, cursores, papéis de
 parede): [MIT](LICENSE). Componentes de terceiros (Linux, BusyBox, glibc, labwc,
-wlroots, GTK, Mesa, Python, iwd, BlueZ, firmware Raspberry Pi e outros) mantêm
+wlroots, GTK, Mesa, WebKitGTK, GStreamer, FFmpeg, OpenSSH, Python, iwd, BlueZ,
+firmware Raspberry Pi e outros) mantêm
 suas licenças — ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e [legal/](legal/).
 O Pionix OS não contém nenhum componente, código ou recurso gráfico do Windows
 nem de outros sistemas proprietários.

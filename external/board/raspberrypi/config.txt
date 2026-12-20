@@ -1,0 +1,50 @@
+# Pionix OS 0.0.3 Alpha - Raspberry Pi firmware configuration
+# One image for the Raspberry Pi 3 Model B+ (BCM2837B0) and the Raspberry Pi 4
+# Model B / 400 (BCM2711). Reference:
+# https://www.raspberrypi.com/documentation/computers/config_txt.html
+#
+# The GPU firmware is chosen by the board itself: start.elf/fixup.dat on the
+# Pi 3, start4.elf/fixup4.dat on the Pi 4. Do NOT force start_file/fixup_file
+# here: in 0.0.2 that made the Pi 4 load the Pi 3 firmware and stop booting
+# (green LED blinking, HDMI signal lost after the bootloader screen).
+
+[all]
+# Boot the 64-bit (ARM64/AArch64) kernel; the device tree for the board is
+# picked by the firmware (bcm2710-rpi-3-b-plus.dtb, bcm2711-rpi-4-b.dtb, ...)
+arm_64bit=1
+kernel=Image
+
+# Graphics: KMS driver (vc4 display + v3d 3D on the Pi 4) for the Wayland
+# desktop. The firmware maps vc4-kms-v3d to vc4-kms-v3d-pi4 on the Pi 4.
+# GPU buffers come from the kernel CMA pool, so the firmware split stays small.
+gpu_mem=64
+dtoverlay=vc4-kms-v3d
+# one framebuffer per HDMI output (the Pi 4 has two micro-HDMI ports)
+max_framebuffers=2
+
+# Audio: 3.5 mm jack (HDMI audio is provided by the vc4 KMS driver)
+dtparam=audio=on
+
+# HDMI: output even if the monitor is detected late / not reporting hotplug.
+# The resolution comes from the monitor's EDID (automatic detection by KMS).
+hdmi_force_hotplug=1
+disable_overscan=1
+disable_splash=1
+
+# Full PL011 UART on GPIO14/15 -> /dev/ttyAMA0 (serial console for diagnostics);
+# Bluetooth moves to the mini UART
+enable_uart=1
+dtoverlay=miniuart-bt
+
+boot_delay=0
+
+[pi4]
+# Pi 4: run the Cortex-A72 at the firmware's standard boost clock (1.8 GHz on
+# boards that support it). On the Pi 4 the micro-HDMI port next to
+# the USB-C power connector is HDMI0: use it for the first monitor (the
+# hdmi_* settings above without a ":1" suffix apply to HDMI0).
+arm_boost=1
+
+[all]
+# --- Pionix Settings (managed block; edited by Configurações > Tela) ---
+# --- end Pionix Settings ---

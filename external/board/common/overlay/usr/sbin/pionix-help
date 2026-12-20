@@ -9,6 +9,7 @@ Pionix OS ${PIONIX_VERSION:-?} ${PIONIX_STAGE:-} - ajuda rápida / quick help
   Super+S                    pesquisar aplicativos e configurações
   Super+Enter, Ctrl+Alt+T    terminal
   Super+E                    arquivos          Super+I   configurações
+  Super+W                    Pionix Browser    F11       tela cheia no navegador
   Super+N                    notificações      Super+X / Ctrl+Alt+Del  desligar
   Alt+F4                     fechar janela     Super+setas  maximizar / lados
   Botão direito na área de trabalho: papel de parede, terminal, configurações

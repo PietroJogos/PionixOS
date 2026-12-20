@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Pionix Browser
+GenericName=Navegador de internet
+GenericName[en]=Web Browser
+Comment=Navegue na internet com privacidade
+Comment[en]=Browse the web privately
+Exec=pionix-browser %U
+Icon=pionix-browser
+Categories=Pionix;Network;WebBrowser;
+X-Pionix-Order=2
+X-Pionix-Favorite=true
+X-Pionix-Desktop=true
+Keywords=internet;navegador;web;site;pesquisa;browser;www;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Actions=new-window;private;
+
+[Desktop Action new-window]
+Name=Nova janela
+Name[en]=New window
+Exec=pionix-browser --new-window
+
+[Desktop Action private]
+Name=Nova janela privada
+Name[en]=New private window
+Exec=pionix-browser --private

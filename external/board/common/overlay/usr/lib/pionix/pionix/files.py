@@ -44,6 +44,11 @@ class FilesWindow(Gtk.ApplicationWindow):
         self.loc = Gtk.Entry()
         self.loc.connect("activate", lambda e: self.go(os.path.expanduser(e.get_text())))
         bar.pack_start(self.loc, True, True, 4)
+        self.eject_b = Gtk.Button(label=_("Ejetar"))
+        self.eject_b.set_tooltip_text(_("Desmontar a unidade USB com segurança antes de removê-la"))
+        self.eject_b.connect("clicked", lambda *_: self.eject())
+        self.eject_b.set_no_show_all(True)
+        bar.pack_start(self.eject_b, False, False, 0)
         nb = Gtk.Button(label=_("Nova pasta"))
         nb.connect("clicked", lambda *_: self.new_folder())
         bar.pack_start(nb, False, False, 0)
@@ -100,6 +105,22 @@ class FilesWindow(Gtk.ApplicationWindow):
         self.go(path)
         self.show_all()
 
+    
+    def _media_root(path):
+        return _media_root_of(path)
+
+    def eject(self):
+        _ = self._
+        mp = self._media_root(self.path or "")
+        if not mp:
+            return
+        self.go(os.path.expanduser("~"))
+        rc, out, err = util.admin("eject", mp)
+        if rc == 0:
+            self.status.set_text(_("{d} pode ser removido com segurança.").format(d=os.path.basename(mp)))
+        else:
+            self.status.set_text(_("Não foi possível ejetar: feche os arquivos abertos nessa unidade."))
+
     def go(self, path, push=True):
         _ = self._
         path = os.path.abspath(path)
@@ -112,6 +133,7 @@ class FilesWindow(Gtk.ApplicationWindow):
             self.history.append(self.path)
         self.path = path
         self.loc.set_text(path)
+        self.eject_b.set_visible(self._media_root(path) is not None)
         self.set_title(f"{os.path.basename(path) or path} — {_('Arquivos')}")
         self.store.clear()
         folder = icons.ui_pixbuf("folder", 20, "#F59E0B")
@@ -251,3 +273,23 @@ def main():
     # app_id on Wayland = prgname: match org.pionix.Files.desktop
     GLib.set_prgname("org.pionix.Files")
     return FilesApp().run(sys.argv)
+
+
+def _media_mounts():
+    out = []
+    try:
+        with open("/proc/mounts", encoding="utf-8") as f:
+            for line in f:
+                mp = line.split()[1].replace("\\040", " ")
+                if mp.startswith("/media/") and mp.count("/") == 2:
+                    out.append(mp)
+    except OSError:
+        pass
+    return out
+
+
+def _media_root_of(path):
+    for mp in _media_mounts():
+        if path == mp or path.startswith(mp + "/"):
+            return mp
+    return None

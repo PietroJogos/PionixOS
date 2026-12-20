@@ -1,0 +1,10 @@
+Pionix OS 0.0.3 Alpha - build information
+date_utc: 2026-12-20T15:37:03Z
+target: rpi_arm64 (pionix_rpi_arm64_defconfig)
+buildroot: 2026.02.3 679b9ead7620bbf193620d1ebf56f53c1764d37a
+kernel_release: 6.12.61-pionix
+toolchain: aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0 (aarch64-linux-gcc)
+host: Linux 6.18.33.2-microsoft-standard-WSL2 x86_64; Ubuntu 26.04 LTS
+host_gcc: gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+image: PionixOS-0.0.3-Alpha-ARM64.img 1614807040 bytes
+image_xz: PionixOS-0.0.3-Alpha-ARM64.img.xz 146282648 bytes

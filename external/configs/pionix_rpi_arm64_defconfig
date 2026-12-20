@@ -1,0 +1,173 @@
+# Pionix OS 0.0.3 Alpha - one ARM64 image for the Raspberry Pi 3 Model B+ (BCM2837B0,
+# Cortex-A53) and the Raspberry Pi 4 Model B / 400 (BCM2711, Cortex-A72).
+# Based on Buildroot's raspberrypi3_64 and raspberrypi4_64 defconfigs (2026.02.3 LTS).
+# 0.0.2 added the Pionix Desktop (Wayland: labwc + GTK3/Python shell);
+# 0.0.3 adds the Raspberry Pi 4, the Pionix Browser (WebKitGTK) and SSH/SFTP.
+
+# --- Architecture / toolchain -------------------------------------------------
+BR2_aarch64=y
+BR2_cortex_a53=y
+BR2_ARM_FPU_VFPV4=y
+# Prebuilt Bootlin glibc toolchain (glibc chosen for future Box64/Wine support)
+BR2_TOOLCHAIN_EXTERNAL=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y
+BR2_GLOBAL_PATCH_DIR="board/raspberrypi/patches"
+BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
+
+# --- System identity / init ---------------------------------------------------
+BR2_TARGET_GENERIC_HOSTNAME="pionix"
+BR2_TARGET_GENERIC_ISSUE="Pionix OS 0.0.3 Alpha"
+BR2_INIT_BUSYBOX=y
+# eudev: required by libinput/wlroots (hotplug of keyboards, mice, displays)
+BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
+BR2_TARGET_GENERIC_GETTY_PORT="ttyAMA0"
+BR2_SYSTEM_DHCP=""
+BR2_ROOTFS_USERS_TABLES="$(BR2_EXTERNAL_PIONIX_PATH)/board/common/users.table"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_PIONIX_PATH)/board/common/overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/post-build.sh"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/post-image.sh"
+
+# --- Language / region (Português do Brasil + English) ------------------------
+BR2_SYSTEM_ENABLE_NLS=y
+# the UTF-8 names and the two index files keep the X11 Compose tables
+# (pionix-xcompose, /usr/share/X11/locale) through the locale purge
+BR2_ENABLE_LOCALE_WHITELIST="C en_US pt_BR pt en_US.UTF-8 pt_BR.UTF-8 compose.dir locale.alias"
+BR2_GENERATE_LOCALE="pt_BR.UTF-8 en_US.UTF-8"
+BR2_TARGET_TZ_INFO=y
+BR2_TARGET_LOCALTIME="America/Sao_Paulo"
+
+# --- Kernel: official Raspberry Pi Linux fork (same commit as Buildroot) ------
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL=y
+BR2_LINUX_KERNEL_CUSTOM_TARBALL_LOCATION="$(call github,raspberrypi,linux,21b410140c47ffab5668399f6f143c7d7b935c8b)/linux-21b410140c47ffab5668399f6f143c7d7b935c8b.tar.gz"
+BR2_LINUX_KERNEL_DEFCONFIG="bcm2711"
+BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/linux-pionix.fragment"
+BR2_LINUX_KERNEL_DTS_SUPPORT=y
+# Device trees: Pi 3 B+ / 3 B (BCM2837) and Pi 4 B / 400 / CM4 (BCM2711). The
+# firmware picks the right one for the board it runs on.
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="broadcom/bcm2710-rpi-3-b-plus broadcom/bcm2710-rpi-3-b broadcom/bcm2711-rpi-4-b broadcom/bcm2711-rpi-400 broadcom/bcm2711-rpi-cm4"
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+
+# --- Base userland ------------------------------------------------------------
+BR2_PACKAGE_BUSYBOX_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/busybox-pionix.fragment"
+BR2_PACKAGE_BUSYBOX_SHOW_OTHERS=y
+BR2_PACKAGE_E2FSPROGS=y
+BR2_PACKAGE_E2FSPROGS_RESIZE2FS=y
+BR2_PACKAGE_UTIL_LINUX=y
+BR2_PACKAGE_UTIL_LINUX_BINARIES=y
+BR2_PACKAGE_UTIL_LINUX_PARTX=y
+BR2_PACKAGE_KBD=y
+BR2_PACKAGE_KMOD=y
+BR2_PACKAGE_KMOD_TOOLS=y
+BR2_PACKAGE_XZ=y
+BR2_PACKAGE_DBUS=y
+BR2_PACKAGE_SUDO=y
+
+# --- Graphics stack: KMS/DRM (vc4), Mesa, Wayland -----------------------------
+BR2_PACKAGE_MESA3D=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VC4=y
+# v3d: 3D engine of the Pi 4 (VideoCore VI); vc4 stays the display driver
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_V3D=y
+# software OpenGL ES fallback: WebKitGTK needs an EGL display to start its web
+# process; without a usable GPU (driver failure, emulator) EGL uses softpipe
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_SOFTPIPE=y
+BR2_PACKAGE_MESA3D_OPENGL_EGL=y
+BR2_PACKAGE_MESA3D_OPENGL_ES=y
+BR2_PACKAGE_MESA3D_GBM=y
+BR2_PACKAGE_LIBDRM=y
+BR2_PACKAGE_WAYLAND=y
+BR2_PACKAGE_WAYLAND_PROTOCOLS=y
+BR2_PACKAGE_WLROOTS=y
+BR2_PACKAGE_SEATD=y
+BR2_PACKAGE_SEATD_DAEMON=y
+BR2_PACKAGE_XKEYBOARD_CONFIG=y
+BR2_PACKAGE_WLR_RANDR=y
+
+# --- Pionix Desktop -----------------------------------------------------------
+BR2_PACKAGE_LABWC=y
+BR2_PACKAGE_GTK_LAYER_SHELL=y
+BR2_PACKAGE_SWAYIDLE=y
+BR2_PACKAGE_PIONIX_TOPLEVEL=y
+BR2_PACKAGE_PIONIX_XCOMPOSE=y
+BR2_PACKAGE_FOOT=y
+BR2_PACKAGE_LIBGTK3=y
+BR2_PACKAGE_LIBGTK3_WAYLAND=y
+# BR2_PACKAGE_LIBGTK3_BROADWAY is not set
+BR2_PACKAGE_LIBRSVG=y
+BR2_PACKAGE_GDK_PIXBUF=y
+BR2_PACKAGE_SHARED_MIME_INFO=y
+BR2_PACKAGE_HICOLOR_ICON_THEME=y
+BR2_PACKAGE_ADWAITA_ICON_THEME=y
+BR2_PACKAGE_DEJAVU=y
+BR2_PACKAGE_PYTHON3=y
+BR2_PACKAGE_PYTHON3_PY_PYC=y
+BR2_PACKAGE_PYTHON_GOBJECT=y
+BR2_PACKAGE_PYTHON_PYCAIRO=y
+
+# --- Pionix Browser: WebKitGTK engine (HTML5, CSS, JavaScript JIT) -----------
+BR2_PACKAGE_WEBKITGTK=y
+# HTTPS through libsoup3 + glib-networking (GnuTLS), validated against the
+# Mozilla CA list (ca-certificates)
+BR2_PACKAGE_WEBKITGTK_HTTPS=y
+# HTML5 audio/video through GStreamer
+BR2_PACKAGE_WEBKITGTK_MULTIMEDIA=y
+# web content runs in a bubblewrap + seccomp sandbox
+BR2_PACKAGE_WEBKITGTK_SANDBOX=y
+BR2_PACKAGE_CA_CERTIFICATES=y
+# metric-compatible fonts for web pages (Arial/Times/Courier layouts)
+BR2_PACKAGE_LIBERATION=y
+BR2_PACKAGE_LIBERATION_MONO=y
+BR2_PACKAGE_LIBERATION_SANS=y
+BR2_PACKAGE_LIBERATION_SERIF=y
+
+# --- Remote access: OpenSSH (sshd + SFTP), off until enabled by the user -----
+BR2_PACKAGE_OPENSSH=y
+BR2_PACKAGE_OPENSSH_CLIENT=y
+BR2_PACKAGE_OPENSSH_SERVER=y
+BR2_PACKAGE_OPENSSH_KEY_UTILS=y
+BR2_PACKAGE_OPENSSH_SANDBOX=y
+
+# --- Network: Ethernet (udhcpc), Wi-Fi (iwd), Bluetooth (BlueZ) ---------------
+BR2_PACKAGE_IWD=y
+BR2_PACKAGE_IW=y
+BR2_PACKAGE_WIRELESS_REGDB=y
+BR2_PACKAGE_LINUX_FIRMWARE=y
+BR2_PACKAGE_LINUX_FIRMWARE_BRCM_BCM43XXX=y
+BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI=y
+BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI_BT=y
+# common USB Wi-Fi adapters (kernel drivers rtl8xxxu, rt2800usb, mt7601u)
+BR2_PACKAGE_LINUX_FIRMWARE_RTL_81XX=y
+BR2_PACKAGE_LINUX_FIRMWARE_RTL_87XX=y
+BR2_PACKAGE_LINUX_FIRMWARE_RALINK_RT2XX=y
+BR2_PACKAGE_LINUX_FIRMWARE_MEDIATEK_MT7601U=y
+BR2_PACKAGE_BLUEZ5_UTILS=y
+BR2_PACKAGE_BLUEZ5_UTILS_CLIENT=y
+
+# --- Audio (ALSA: HDMI + 3.5 mm jack) -----------------------------------------
+BR2_PACKAGE_ALSA_UTILS=y
+BR2_PACKAGE_ALSA_UTILS_ALSACTL=y
+BR2_PACKAGE_ALSA_UTILS_AMIXER=y
+BR2_PACKAGE_ALSA_UTILS_APLAY=y
+BR2_PACKAGE_ALSA_UTILS_SPEAKER_TEST=y
+
+# --- Raspberry Pi boot firmware (redistributable Broadcom binaries) -----------
+BR2_PACKAGE_RPI_FIRMWARE=y
+BR2_PACKAGE_RPI_FIRMWARE_BOOTCODE_BIN=y
+BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI=y
+# start4.elf / fixup4.dat: GPU firmware of the Pi 4 (the Pi 3 uses start.elf)
+BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI4=y
+BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/config.txt"
+BR2_PACKAGE_RPI_FIRMWARE_CMDLINE_FILE="$(BR2_EXTERNAL_PIONIX_PATH)/board/raspberrypi/cmdline.txt"
+BR2_PACKAGE_RPI_FIRMWARE_INSTALL_DTB_OVERLAYS=y
+
+# --- Filesystems / image ------------------------------------------------------
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_LABEL="pionix-root"
+BR2_TARGET_ROOTFS_EXT2_SIZE="1280M"
+# BR2_TARGET_ROOTFS_TAR is not set
+BR2_PACKAGE_HOST_DOSFSTOOLS=y
+BR2_PACKAGE_HOST_GENIMAGE=y
+BR2_PACKAGE_HOST_KMOD_XZ=y
+BR2_PACKAGE_HOST_MTOOLS=y
