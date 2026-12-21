@@ -1,4 +1,4 @@
-# Instalação do Pionix OS 0.0.3 Alpha
+# Instalação do Pionix OS 0.0.4 Alpha
 
 > ⚠️ **Versão Alpha experimental.** Não use para dados importantes. A compatibilidade
 > com o Raspberry Pi 4 foi corrigida a partir do diagnóstico dos arquivos de boot e
@@ -22,7 +22,7 @@ insuficiente". O Pionix mostra a fonte recomendada para a placa detectada.
 
 Baixe da página de versões do GitHub:
 
-- `PionixOS-0.0.3-Alpha-ARM64.img.xz` (imagem do cartão, a mesma para Pi 3 B+ e Pi 4)
+- `PionixOS-0.0.4-Alpha-ARM64.img.xz` (imagem do cartão, a mesma para Pi 3 B+ e Pi 4)
 - `SHA256SUMS.txt`
 
 Confira a integridade antes de gravar.
@@ -30,7 +30,7 @@ Confira a integridade antes de gravar.
 Windows (PowerShell):
 
 ```powershell
-Get-FileHash .\PionixOS-0.0.3-Alpha-ARM64.img.xz -Algorithm SHA256
+Get-FileHash .\PionixOS-0.0.4-Alpha-ARM64.img.xz -Algorithm SHA256
 ```
 
 Linux ou macOS:
@@ -58,7 +58,7 @@ descompactar.
    porta micro-HDMI **HDMI0**).
 2. Ligue. No primeiro boot o sistema expande a partição para ocupar o cartão todo,
    o que leva alguns segundos a mais.
-3. Aparece a tela `PIONIX OS / Version 0.0.3 Alpha / Hardware: Raspberry Pi ...`
+3. Aparece a tela `PIONIX OS / Version 0.0.4 Alpha / Hardware: Raspberry Pi ...`
    e, em seguida, a área de trabalho abre sozinha.
 
 Para ficar no modo texto: Ctrl+C durante "iniciando a área de trabalho", ou crie

@@ -115,42 +115,56 @@ class DevicesPage(W.Page):
 class AudioPage(W.Page):
     def __init__(self, win):
         _ = win._
-        super().__init__(_("Áudio"), _("Saída de som pelo HDMI ou pela saída de fone (P2) do Raspberry Pi."))
+        super().__init__(_("Áudio"), _("Saída de som: fone de ouvido (P2), HDMI ou dispositivo USB."))
         self.win = win
         self.out = self.group(_("Dispositivo de saída"))
         self.vol = self.group(_("Volume"))
+        self._sig = None
         self.build()
+        # plugging/unplugging a USB sound card or an HDMI monitor changes the list
+        self.every(3, self._watch)
+
+    def _watch(self):
+        sig = [(o.name, o.available) for o in audio.outputs()]
+        if sig != self._sig:
+            self.build()
 
     def build(self):
         _ = self.win._
         self.out.clear()
         self.vol.clear()
-        cards = audio.cards()
-        if not cards:
+        outs = audio.outputs()
+        self._sig = [(o.name, o.available) for o in outs]
+        if not outs:
             self.out.row(_("Nenhuma placa de som detectada."),
                          _("Verifique se dtparam=audio=on está em /boot/config.txt e se o monitor HDMI tem áudio."))
+            self.out.show_all()
             return
-        cur = audio.default_card(self.win.s)
+        cur = audio.default_output(outs)
         first = None
-        for idx, cid, desc in cards:
+        for o in outs:
             rb = Gtk.RadioButton.new_from_widget(first)
             first = first or rb
-            rb.set_active(idx == cur)
-            rb.connect("toggled", lambda w, i=idx: w.get_active() and self._select(i))
-            self.out.row(_(audio.card_label(cid, desc)), f"{_('Placa')} {idx} · {cid} · {desc}", rb)
-        vol, muted, ctl = audio.get(cur)
-        if vol is None:
+            rb.set_active(o is cur)
+            rb.connect("toggled", lambda w, n=o.name: w.get_active() and self._select(n))
+            sub = o.detail
+            if not o.available:
+                sub = _("Nada conectado") + (f" · {sub}" if sub else "")
+            self.out.row(_(o.label), sub, rb)
+        if cur.volume is None:
             self.vol.row(_("Este dispositivo não tem controle de volume por software."),
                          _("Ajuste o volume no próprio monitor ou TV."))
         else:
-            self.vol.row(_("Volume"), _("Controle: {c}").format(c=ctl),
-                         W.hscale(0, 100, 1, vol, lambda v: audio.set_volume(cur, v)))
-            self.vol.row(_("Mudo"), None, W.switch(bool(muted), lambda v: audio.set_muted(cur, v)))
-        self.vol.widget(W.button(_("Testar som"), lambda: audio.test_sound(cur)))
+            self.vol.row(_("Volume"), _(cur.label),
+                         W.hscale(0, 100, 1, min(cur.volume, 100), lambda v: audio.set_volume(v, cur.name)))
+            self.vol.row(_("Mudo"), None, W.switch(bool(cur.muted), lambda v: audio.set_muted(v, cur.name)))
+        self.vol.widget(W.button(_("Testar som"), lambda: audio.test_sound(cur.name)))
+        if cur.backend == "alsa":
+            self.vol.row(_("Servidor de som parado"),
+                         _("Usando o ALSA diretamente: só um programa toca som por vez."))
         self.out.show_all()
         self.vol.show_all()
 
-    def _select(self, idx):
-        self.win.s["audio"]["card"] = idx
-        self.win.save()
+    def _select(self, name):
+        audio.set_default(name)
         self.build()

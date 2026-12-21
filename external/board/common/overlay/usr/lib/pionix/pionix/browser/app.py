@@ -5,6 +5,7 @@ the session bus), so a second launch only opens a window and the web
 processes are shared: important on the 1 GB Raspberry Pi 3 B+."""
 
 import os
+import traceback
 import sys
 import time
 
@@ -361,7 +362,18 @@ class PrefsWindow(Gtk.Window):
                      ("on", _("Ligada: abas compartilham um processo")), ("off", _("Desligada"))])
         self._combo(_("Aceleração gráfica (GPU)"), "acceleration",
                     [("auto", _("Automática")), ("on", _("Ligada")), ("off", _("Desligada"))])
-        perf = Gtk.Label(label=_("Mudanças de memória e GPU valem ao reabrir o navegador."), xalign=0)
+        self._head(_("Vídeo"))
+        self._combo(_("Qualidade máxima de vídeo"), "video_quality",
+                    [("auto", _("Automática ({q})").format(q="480p" if engine.light_profile() else "1080p")),
+                     ("480", "480p"), ("720", "720p"), ("1080", "1080p"), ("max", _("Sem limite"))])
+        self._combo(_("Formatos de vídeo"), "video_codecs",
+                    [("auto", _("Preferir H.264 (mais leve no Raspberry Pi)")),
+                     ("all", _("Todos (VP9 e AV1 decodificados pelo processador)"))])
+        dev = engine.hw_video_decoder()
+        self._combo(_("Decodificação de vídeo por hardware"), "hw_video",
+                    [("auto", _("Automática ({d})").format(d=dev or _("não disponível"))),
+                     ("on", _("Ligada")), ("off", _("Desligada"))])
+        perf = Gtk.Label(label=_("Mudanças de memória, GPU e vídeo valem ao reabrir o navegador."), xalign=0)
         perf.get_style_context().add_class("dim-label")
         box.pack_start(perf, False, False, 0)
 
@@ -425,6 +437,7 @@ class BrowserApp(Gtk.Application):
         self.context = None
         self._private_ctx = None
         self.settings = None
+        self.ucm = None
         self.dl_window = None
         self.lists = {}
         self.prefs_window = None
@@ -438,7 +451,16 @@ class BrowserApp(Gtk.Application):
         from gi.repository import Gdk  # noqa: PLC0415
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        try:  # memory/video tuning: optional, the browser works without it
+            engine.prepare_environment(self.prefs)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
         self.settings = engine.make_settings(self.prefs)
+        try:
+            self.ucm = engine.user_content(self.prefs)
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            self.ucm = None
         self.context = self._setup_context(engine.make_context(self.prefs))
         accels = {
             "win.new-tab": ["<Control>t"], "win.close-tab": ["<Control>w", "<Control>F4"],
@@ -637,6 +659,10 @@ class BrowserApp(Gtk.Application):
                          "Perfil de memória: {p}.").format(
             p=_("econômico (abas compartilham um processo)") if engine.low_memory_profile(self.prefs)
             else _("padrão (um processo por aba)"))
+            + "\n" + _("Vídeo: até {w}×{h}, {f} quadros/s; decodificação por hardware: {hw}.").format(
+                w=engine.video_limits(self.prefs)[0], h=engine.video_limits(self.prefs)[1],
+                f=engine.video_limits(self.prefs)[2],
+                hw=_("ativa") if engine.hw_decoding(self.prefs) else _("inativa"))
             + "\n" + (_("Isolamento das páginas (bubblewrap): ativo") if engine.sandbox_enabled(self.context)
                       else _("Isolamento das páginas (bubblewrap): desativado")))
         d.set_license_type(Gtk.License.MIT_X11)

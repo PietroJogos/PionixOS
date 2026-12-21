@@ -19,7 +19,9 @@ from . import engine, pages, store  # noqa: E402
 
 TEST_LOG = os.environ.get("PIONIX_BROWSER_TEST_LOG")
 SCHEMES = ("http://", "https://", "file://", "about:", "data:", "pionix:", "blob:")
-LOW_MEM_MIB = 160          # unload idle tabs below this much available memory
+LOW_MEM_MIB = 160          # unload idle tabs below this much available memory (memory saver)
+LOW_MEM_MIB_BIG = 300      # same, boards with more RAM
+IDLE_TAB_SECONDS = 20 * 60 # unload background tabs not used for this long
 
 
 def test_log(event, **kw):
@@ -259,8 +261,7 @@ class BrowserWindow(Gtk.ApplicationWindow):
         self.connect("delete-event", self._on_delete)
         self.connect("key-press-event", self._on_key)
         self.connect("window-state-event", self._on_state)
-        if self.low:
-            GLib.timeout_add_seconds(15, self._memory_watch)
+        GLib.timeout_add_seconds(15, self._memory_watch)
         root.show_all()
 
     # ================================================================ helpers
@@ -302,14 +303,15 @@ class BrowserWindow(Gtk.ApplicationWindow):
     # ================================================================ views
     def new_view(self, related=None):
         settings = self.app.settings_for(self.private)
+        ucm = self.app.ucm
         if related is not None:
-            view = WebKit2.WebView(related_view=related, settings=settings)
+            view = WebKit2.WebView(related_view=related, settings=settings, user_content_manager=ucm)
         elif self.low and self.tabs and any(t.view for t in self.tabs):
             # memory saver: every tab of the window shares one web process
             first = next(t.view for t in self.tabs if t.view)
-            view = WebKit2.WebView(related_view=first, settings=settings)
+            view = WebKit2.WebView(related_view=first, settings=settings, user_content_manager=ucm)
         else:
-            view = WebKit2.WebView(web_context=self.ctx, settings=settings)
+            view = WebKit2.WebView(web_context=self.ctx, settings=settings, user_content_manager=ucm)
         view.set_zoom_level(float(self.prefs["zoom"]))
         return view
 
@@ -841,11 +843,17 @@ class BrowserWindow(Gtk.ApplicationWindow):
     def _memory_watch(self):
         if not self.get_visible():
             return False
-        if engine.mem_available_mib() >= LOW_MEM_MIB:
-            return True
         cur = self.cur_tab()
         idle = [t for t in self.tabs if t is not cur and t.view is not None and not t.view.is_playing_audio()]
-        if idle:
+        if not idle:
+            return True
+        now = time.monotonic()
+        # background tabs nobody looked at for a long time give their memory back
+        for t in idle:
+            if now - t.last_used > IDLE_TAB_SECONDS:
+                t.suspend()
+        idle = [t for t in idle if t.view is not None]
+        if idle and engine.mem_available_mib() < (LOW_MEM_MIB if self.low else LOW_MEM_MIB_BIG):
             min(idle, key=lambda t: t.last_used).suspend()
         return True
 

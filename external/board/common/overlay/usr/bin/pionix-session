@@ -43,6 +43,8 @@ run_labwc() {
 	echo "starting labwc (WLR_RENDERER=${WLR_RENDERER:-auto})" >> "${log}"
 	dbus-run-session -- labwc >> "${log}" 2>&1
 	rc=$?
+	# the sound server started by the autostart ends with the session
+	command -v pulseaudio > /dev/null 2>&1 && pulseaudio --kill > /dev/null 2>&1
 	t1=$(cut -d. -f1 /proc/uptime)
 	echo "labwc exited rc=${rc} after $((t1 - t0)) s (WLR_RENDERER=${WLR_RENDERER:-auto})" >> "${log}"
 	# The desktop came up (autostart ran): the session ended by logout or a late

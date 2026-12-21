@@ -4,6 +4,103 @@ Todas as mudanças relevantes do Pionix OS. Formato baseado em
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versionamento
 [SemVer](https://semver.org/lang/pt-BR/) com sufixo de estágio.
 
+## [0.0.4-alpha] - 2026-12-21
+
+Áudio, memória, animações, Gerenciador de tarefas e de dispositivos.
+Experimental (Pre-release). Parte da motivação vem do uso da 0.0.3 em um
+Raspberry Pi 4 físico pelo mantenedor (áudio com problemas; cerca de 1 GB de
+RAM com o YouTube). **As mudanças desta versão foram testadas só em emulador
+(QEMU)**; os testes em hardware estão em [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md)
+e as medições em [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+### Adicionado
+- **Servidor de som PulseAudio 17** (por usuário, iniciado com a sessão):
+  vários programas tocando ao mesmo tempo, volume por software também no HDMI,
+  placas e fones USB usados assim que conectados (`module-switch-on-connect`),
+  programas ALSA (aplay, foot, jogos) redirecionados por `/etc/asound.conf`
+  (plugin `pulse` do alsa-plugins 1.2.12, com reserva direta no ALSA). O
+  navegador toca pelo plugin `pulsesink` do GStreamer.
+- Saídas com nomes claros (fones/P2, HDMI 1, HDMI 2, USB), escolha da saída
+  padrão no painel de volume da barra, em Configurações → Áudio e em
+  `pionix-volume output`; volume e mudo por saída; som de teste; o painel e o
+  ícone acompanham mudanças feitas por outros programas (`pactl subscribe`).
+- **Animações de janelas** no labwc (módulo próprio `pionix-anim`, GPL-2.0):
+  abrir, fechar, minimizar, restaurar e maximizar, com modos completo, leve e
+  desligado. Transições de menus, painéis, botões da barra e notificações no
+  shell. Sombras das janelas e transparência da barra e dos menus.
+- Configurações → Personalização → **Efeitos visuais**: perfil (automático,
+  leve, completo), animações, sombras e transparência. No automático: sem GPU
+  (renderização por software) = sem animações; até 1,5 GB de RAM (Pi 3 B+) =
+  modo leve, sem sombras nem transparência; com GPU e mais memória = completo.
+- **Gerenciador de tarefas** (`pionix-taskmgr`, Ctrl+Shift+Esc): processos com
+  nome, ícone, PID, tipo, usuário, CPU, memória e quanto está na zram,
+  ordenação, pesquisa, "Finalizar tarefa" (SIGTERM, depois SIGKILL) com
+  processos essenciais protegidos; desempenho de CPU (por núcleo, frequência,
+  temperatura, subtensão), memória, zram, GPU (v3d do Pi 4; no Pi 3 não há
+  medida no kernel e isso é dito), disco e rede. `pionix-taskmgr --list` em
+  modo texto.
+- **Gerenciador de dispositivos** (`pionix-devmgr`): CPU, RAM, GPU, áudio, USB,
+  Bluetooth, Wi-Fi, Ethernet, armazenamento, monitores (EDID), teclados,
+  mouses e dispositivos sem driver, com fabricante, modelo, ID de hardware,
+  driver, estado e diagnóstico; atualiza ao conectar ou remover (eventos udev
+  via GUdev). `pionix-devmgr --list` em modo texto.
+- `pionix-memguard`: o compositor, a barra e os serviços ficam protegidos do
+  OOM killer (`oom_score_adj` −800) e as páginas web são as primeiras a sair
+  (+500), para que falta de memória feche uma aba e não congele o desktop.
+- Plugins do GStreamer `video4linux2` (decodificador H.264 da VideoCore,
+  `v4l2h264dec`, quando o kernel expõe `/dev/video10`) e `videoparsersbad`.
+- Testes: `scripts/qemu/mem-test.py` (memória por processo em 4 situações,
+  1 GB e 4 GB, comparando versões); `gui-test.py` com placa de som USB
+  emulada (o som é gravado num WAV e conferido), registro das animações,
+  Gerenciador de tarefas (finaliza um processo pela interface) e de
+  dispositivos (mouse USB conectado com o sistema ligado).
+
+### Alterado
+- **Navegador e memória**: sem composição pela GPU (Pi 3 B+, placas de até
+  2 GB, ou sem driver vc4/v3d) o renderizador DMA-BUF do WebKit fica desligado:
+  medido no emulador com 1 GB, o processo do próprio navegador (não o da
+  página) caiu de 298 MB para 127 MB de PSS, também com `about:blank` e com uma
+  janela WebKit mínima, sem código do Pionix. Limite por página de 75 % da RAM
+  (perfil econômico; o WebKit soma à página também o que foi para a zram: com
+  35 %, o limite da 0.0.3, a página do YouTube era encerrada com 400 MB ainda
+  livres, e com 50 % com cerca de 500 MB livres) ou 25 % (máx. 1 GiB); buffer de vídeo (MSE) limitado a 24–64 MB; heap do
+  JavaScript dimensionado para no máximo 512 MB (Pi 3 B+) ou 1 GB; VP8/VP9/AV1
+  declarados como "exigem hardware", para os sites escolherem H.264; vídeo
+  oferecido até 480p/30 no Pi 3 B+ e até 1080p no Pi 4 (60 quadros só com o
+  decodificador de hardware); abas paradas há 20 minutos suspensas em
+  qualquer placa. Preferências → Vídeo: qualidade, formatos e decodificação
+  por hardware.
+- **zram**: no Pi 3 B+ (até 1,5 GB) zstd com tamanho igual à RAM (antes:
+  metade, lz4); no Pi 4, lz4 com metade da RAM (máx. 2 GB). MGLRU com
+  `min_ttl_ms` (troca o *thrashing* pelo OOM killer); no Pi 3 B+ também
+  `watermark_scale_factor` e `min_free_kbytes` maiores.
+- "Monitor do sistema" passa a se chamar "Monitor do sistema (terminal)".
+- `~/.asoundrc` não é mais gerado quando o PulseAudio está presente (a escolha
+  de saída fica no servidor de som).
+
+### Corrigido
+- Áudio: a 0.0.3 tocava direto no ALSA (um programa por vez na saída, HDMI
+  sem controle de volume no hardware, saída escolhida gravada em `~/.asoundrc`
+  e ignorada por quem já estava aberto). Essas limitações conhecidas foram
+  eliminadas com o servidor de som; se elas eram a causa exata dos problemas
+  vistos no Pi 4 ainda precisa ser confirmado em hardware.
+- Navegador com um vídeo do YouTube: no emulador com 1 GB a página da 0.0.3 era
+  encerrada por falta de memória ("A página parou de funcionar"); na 0.0.4 ela
+  continua aberta, sem OOM. Memória em uso no emulador com uma página simples:
+  493 → 348 MiB (1 GB) e 724 → 409 MiB (4 GB); com o YouTube em 4 GB,
+  1313 → 1083 MiB. Ocioso: 184 MiB (1 GB) e 226 MiB (4 GB), +3 a +15 MiB do
+  servidor de som. Detalhes em [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+- Barra de tarefas reiniciada (ao trocar idioma ou tema) voltava com o nome de
+  processo `python3` e perdia a proteção contra o OOM killer: agora reinicia
+  como `pionix-shell` (encontrado pelo teste da interface).
+- Navegador: áudio Dolby/DTS (AC-3, E-AC-3, AC-4, DTS) agora é informado
+  como não suportado (`isTypeSupported`, `canPlayType` e
+  `mediaCapabilities.decodingInfo`). Os *sinks* de áudio do GStreamer os
+  aceitam só para *passthrough* HDMI/S-PDIF, que o Pionix não configura; no
+  emulador o YouTube chegou a escolher E-AC-3 5.1. Isso **não** resolveu o
+  vídeo parado em 0:00 visto no emulador: nas mesmas horas a 0.0.3 também
+  parou, então a causa não é da 0.0.4 (ver docs/PERFORMANCE.md).
+
 ## [0.0.3-alpha] - 2026-12-20
 
 Raspberry Pi 4, **Pionix Browser** e SSH/SFTP. Experimental (Pre-release).

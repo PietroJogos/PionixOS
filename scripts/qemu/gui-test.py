@@ -19,14 +19,23 @@ example.com, refused certificates with badssl.com, a local HTML5/JavaScript
 test page, a download, search, favorites, full screen, private window), USB
 mass storage hot-plug (automount + eject) and the SSH/SFTP server (password
 and key login from the host through a forwarded port).
+0.0.4 adds: the sound server (PulseAudio) with a QEMU USB sound card whose
+output is recorded to a WAV file on the host and checked for sound (system
+chime, ALSA program, web page <audio>), output list / volume / mute through
+pionix-volume, the labwc window animations (their log), the Task Manager and
+Device Manager (text reports, windows, ending a task, USB hot-plug refresh),
+the memory settings (zram, multi-gen LRU, OOM priorities) and the browser's
+video limits (H.264 preferred, 480p on a 1 GB board).
 
 What is NOT exercised: the VideoCore IV GPU (Mesa vc4), real HDMI timings and
-EDID, Wi-Fi/Bluetooth radios, audio hardware, the Raspberry Pi firmware.
+EDID, Wi-Fi/Bluetooth radios, the Pi's own audio hardware (3.5 mm jack, HDMI
+audio), hardware video decoding, the Raspberry Pi firmware.
 """
 import base64
 import functools
 import hashlib
 import http.server
+import io
 import json
 import secrets
 import os
@@ -36,8 +45,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import struct
 import threading
 import time
+import wave
 
 ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\x1b[=>]")
 RESULTS = []
@@ -201,15 +212,27 @@ cat /tmp/tl.out
 """
 
 
-def push_file(ser, path, content, mode="0755"):
-    # in chunks: a serial console line is limited to 4095 characters
-    b64 = base64.b64encode(content.encode()).decode()
-    ok = ser.run(f"rm -f {path}.b64")[0] == 0
-    for i in range(0, len(b64), 1000):
-        ok = ser.run(f"printf %s '{b64[i:i + 1000]}' >> {path}.b64")[0] == 0 and ok
-    rc, _ = ser.run(f"python3 -c \"import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))\""
-                    f" {path}.b64 {path} && rm -f {path}.b64 && chmod {mode} {path}")
-    return ok and rc == 0
+def push_file(ser, path, content, mode="0755", tries=4):
+    """Copy a text file into the guest through the serial console.
+
+    In chunks (a console line is limited to 4095 characters), then checked
+    with SHA-256 and sent again if the console lost characters (seen while
+    the guest is busy booting)."""
+    data = content.encode()
+    want = hashlib.sha256(data).hexdigest()
+    b64 = base64.b64encode(data).decode()
+    for _attempt in range(tries):
+        ser.run(f"rm -f {path}.b64 {path}")
+        for i in range(0, len(b64), 800):
+            ser.run(f"printf %s '{b64[i:i + 800]}' >> {path}.b64")
+            time.sleep(0.05)
+        ser.run(f"python3 -c \"import base64,sys;open(sys.argv[2],'wb').write(base64.b64decode(open(sys.argv[1]).read()))\""
+                f" {path}.b64 {path}; rm -f {path}.b64; chmod {mode} {path}")
+        _rc, out = ser.run(f"sha256sum {path}")
+        if out and want in out:
+            return True
+        time.sleep(2)
+    return False
 
 
 JS_PAGE = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>carregando</title>
@@ -228,9 +251,15 @@ r.wasm = typeof WebAssembly === "object";
 const v = document.createElement("video");
 const codecs = {mp4: v.canPlayType('video/mp4; codecs="avc1.42E01E"'), webm: v.canPlayType('video/webm; codecs="vp9"'),
                 ogg: v.canPlayType('audio/ogg; codecs="vorbis"')};
+const ms = window.MediaSource;
+const mse = (t) => ms ? (MediaSource.isTypeSupported(t) ? "yes" : "no") : "nomse";
+const limits = {mse_h264: mse('video/mp4; codecs="avc1.42E01E"'), mse_vp9: mse('video/webm; codecs="vp9"'),
+                mse_480: mse('video/mp4; codecs="avc1.4d401e"; width=854; height=480; framerate=30'),
+                mse_1080: mse('video/mp4; codecs="avc1.640028"; width=1920; height=1080; framerate=30')};
 function done() {
   document.title = "JS " + Object.entries(r).map(([k, x]) => k + "=" + (x ? 1 : 0)).join(" ") +
-                   " | " + Object.entries(codecs).map(([k, x]) => k + ":" + (x || "no")).join(" ");
+                   " | " + Object.entries(codecs).map(([k, x]) => k + ":" + (x || "no")).join(" ") +
+                   " | " + Object.entries(limits).map(([k, x]) => k + ":" + x).join(" ");
 }
 fetch("/dados.json").then(x => x.json()).then(j => { r.fetch = j.ok === true; done(); })
                     .catch(() => { r.fetch = false; done(); });
@@ -238,17 +267,119 @@ fetch("/dados.json").then(x => x.json()).then(j => { r.fetch = j.ok === true; do
 """
 
 
+AUDIO_PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8"><title>audio carregando</title></head><body>
+<h1>Teste de som do Pionix Browser</h1><audio id="a" src="tone-long.wav" autoplay controls></audio>
+<button id="b" style="display:block;width:90vw;height:60vh;font-size:40px">Tocar</button><script>
+const a = document.getElementById("a");
+// audible autoplay needs a user gesture (WebKit's default policy, as in other
+// browsers): the test clicks this button like a user would
+document.getElementById("b").addEventListener("click", () => {
+  a.play().then(() => { document.title = "AUDIO playing"; }).catch((e) => { document.title = "AUDIO click-blocked " + e.name; });
+});
+a.addEventListener("playing", () => { document.title = "AUDIO playing"; });
+a.addEventListener("error", () => { document.title = "AUDIO error " + (a.error ? a.error.code : "?"); });
+setTimeout(() => { if (document.title.indexOf("AUDIO") !== 0) {
+  a.play().then(() => { document.title = "AUDIO playing"; }).catch((e) => { document.title = "AUDIO blocked " + e.name; }); } }, 3000);
+</script></body></html>
+"""
+
+
+def tone_wav(path, freq=660, seconds=2.0, rate=48000):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        frames = bytearray()
+        import math
+        for i in range(int(rate * seconds)):
+            v = int(9000 * math.sin(2 * math.pi * freq * i / rate))
+            frames += struct.pack("<hh", v, v)
+        w.writeframes(bytes(frames))
+
+
+def wav_loudness(path):
+    """(seconds of audio, seconds that are not silence) of a 16-bit WAV
+    recorded by QEMU's wav audio backend."""
+    try:
+        with wave.open(path, "rb") as w:
+            ch, sw, rate, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+            data = w.readframes(n)
+    except (OSError, EOFError, wave.Error):
+        return 0.0, 0.0
+    if sw != 2 or not rate:
+        return 0.0, 0.0
+    if n == 0:
+        # QEMU writes the WAV sizes when it exits; if it was killed, read the
+        # samples after the 44-byte header directly
+        with open(path, "rb") as f:
+            data = f.read()[44:]
+        n = len(data) // (ch * 2)
+    block = rate // 10
+    loud = 0
+    step = ch * 2
+    for b in range(0, n, block):
+        chunk = data[b * step:(b + block) * step]
+        if not chunk:
+            break
+        peak = max(abs(x) for x in struct.unpack(f"<{len(chunk) // 2}h", chunk[:len(chunk) // 2 * 2]))
+        if peak > 300:
+            loud += 1
+    return n / rate, loud / 10.0
+
+
+class RangeHandler(http.server.SimpleHTTPRequestHandler):
+    """Static files with single-range support ("Range: bytes=a-b"), as real web
+    servers have: WebKit's media loader asks for ranges and rejects a 200 reply
+    to a range request ("AUDIO error 4", MEDIA_ERR_SRC_NOT_SUPPORTED)."""
+
+    def log_message(self, *args):
+        pass
+
+    def send_head(self):
+        m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", "").strip())
+        path = self.translate_path(self.path)
+        if not m or not os.path.isfile(path):
+            return super().send_head()
+        size = os.path.getsize(path)
+        start = int(m.group(1)) if m.group(1) else max(0, size - int(m.group(2) or 0))
+        end = int(m.group(2)) if m.group(1) and m.group(2) else size - 1
+        end = min(end, size - 1)
+        if start >= size or start > end:
+            self.send_response(416)
+            self.send_header("Content-Range", f"bytes */{size}")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        with open(path, "rb") as f:
+            f.seek(start)
+            part = f.read(end - start + 1)
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(len(part)))
+        self.end_headers()
+        return io.BytesIO(part)
+
+    def end_headers(self):
+        self.send_header("Accept-Ranges", "bytes")
+        super().end_headers()
+
+
 def start_web_server(root):
     """Local test site, reached from the guest as http://10.0.2.2:<port>/."""
     os.makedirs(root, exist_ok=True)
+    open(os.path.join(root, "som.html"), "w", encoding="utf-8").write(AUDIO_PAGE)
+    tone_wav(os.path.join(root, "tone.wav"))
+    # the page plays 15 s without "loop" (a looping <audio> requests the file
+    # again; the test server answers Range requests, see RangeHandler)
+    tone_wav(os.path.join(root, "tone-long.wav"), seconds=15.0)
     open(os.path.join(root, "js.html"), "w", encoding="utf-8").write(JS_PAGE)
     open(os.path.join(root, "dados.json"), "w").write('{"ok": true}')
     open(os.path.join(root, "privado.html"), "w").write(
         "<!DOCTYPE html><title>Pagina privada de teste</title><p>Esta visita nao pode ir para o historico.</p>")
     blob = os.urandom(3 * 1024 * 1024 + 123)
     open(os.path.join(root, "arquivo.bin"), "wb").write(blob)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=root)
-    handler.log_message = lambda *a: None
+    handler = functools.partial(RangeHandler, directory=root)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, srv.server_address[1], hashlib.sha256(blob).hexdigest()
@@ -332,6 +463,9 @@ def main():
                "-device", "virtio-keyboard-pci", "-device", "virtio-tablet-pci",
                "-netdev", f"user,id=n0,hostfwd=tcp:127.0.0.1:{ssh_port}-:22", "-device", "virtio-net-pci,netdev=n0",
                "-device", "qemu-xhci,id=xhci",
+               # USB sound card; what the guest plays is recorded to a WAV file
+               "-audiodev", f"wav,id=snd0,path={os.path.join(work, 'audio.wav')}",
+               "-device", "usb-audio,audiodev=snd0,bus=xhci.0",
                "-drive", f"file={usb_img},if=none,format=raw,id=usbd",
                "-chardev", "stdio,id=ser0,signal=off", "-serial", "chardev:ser0",
                "-qmp", f"unix:{qmp_path},server=on,wait=off", "-display", "none", "-no-reboot"]
@@ -410,6 +544,14 @@ def main():
         rc, out = run("ls /home/pionix/.local/state/pionix/; ps -o args | grep -c '[p]ionix-settings'")
         record(out.strip().endswith("1"), "all nine Settings pages opened in one Settings window (single instance)")
 
+        # ---------------- window animations (labwc + Pionix module) ----------------
+        # QEMU renders with pixman, where "auto" turns animations off: force
+        # "full" and a log file for this test, then reload labwc's configuration
+        run("/tmp/as-user 'cat ~/.config/labwc/pionix-animations'")
+        run("printf 'mode=full\\nspeed=1.0\\nlog=/tmp/pionix-anim.log\\n' > /home/pionix/.config/labwc/pionix-animations")
+        run("kill -HUP $(pgrep -x labwc)")
+        time.sleep(3)
+
         # ---------------- window management ----------------
         rc, out = run("/tmp/as-user /tmp/tl.sh org.pionix.Settings maximize", 60)
         record('"maximized":true' in out, "window maximize through wlr-foreign-toplevel (Settings)")
@@ -432,6 +574,21 @@ def main():
         shot("16-settings-minimized")
         rc, out = run("/tmp/as-user /tmp/tl.sh org.pionix.Settings unminimize", 60)
         record('"minimized":false' in out, "window restore from minimized")
+        run("/tmp/as-user 'pionix-editor >/dev/null 2>&1 &'")
+        time.sleep(12)
+        shot("16b-editor-opened-animation")
+        run("/tmp/as-user /tmp/tl.sh org.pionix.Editor close", 60)
+        time.sleep(4)
+        rc, out = run("cat /tmp/pionix-anim.log")
+        kinds = set(re.findall(r" done (open|close|minimize|unminimize|maximize) ", out))
+        record(re.search(r"reconfigure mode=full", out), "labwc loads the Pionix animation settings (mode=full)")
+        record({"maximize", "minimize", "unminimize"} <= kinds,
+               "window animations ran: maximize, minimize, restore", ", ".join(sorted(kinds)))
+        record({"open", "close"} <= kinds, "window animations ran: open and close (Editor)", ", ".join(sorted(kinds)))
+        frames = [int(x) for x in re.findall(r" done \w+ app_id=\S* frames=(\d+)", out)]
+        record(frames and min(frames) >= 2, "animations drew several frames each (pixman, emulated CPU)",
+               f"frames per animation: {frames}")
+        run("/tmp/as-user 'pionix-config apply' >/dev/null 2>&1")
 
         # ---------------- other apps ----------------
         run("/tmp/as-user 'pionix-files /usr/share/pionix >/dev/null 2>&1 &'")
@@ -605,6 +762,11 @@ def main():
         flags = dict(kv.split("=") for kv in title[3:].split(" | ")[0].split()) if e else {}
         record(e and flags and all(v == "1" for v in flags.values()) and len(flags) >= 6,
                "HTML5 / CSS / JavaScript: ES2022, CSS grid, canvas, localStorage, WebAssembly, fetch", title)
+        parts = title.split(" | ")
+        lim = dict(kv.split(":", 1) for kv in parts[2].split()) if len(parts) > 2 else {}
+        record(lim.get("mse_h264") == "yes" and lim.get("mse_vp9") == "no" and lim.get("mse_480") == "yes"
+               and lim.get("mse_1080") == "no",
+               "video limits on a 1 GB board: H.264 offered, VP9 not, up to 480p (Media Source)", " ".join(parts[2:]))
         time.sleep(3)
         shot("27-browser-html5-test")
         browse(f"{www}/arquivo.bin")
@@ -716,6 +878,110 @@ def main():
         time.sleep(8)
         shot("32-settings-rede-ssh")
 
+        # ---------------- sound server and USB sound card ----------------
+        # BusyBox pgrep has no -u: the owner is checked with ps; pactl output in English
+        rc, out = run("ps -o user,comm | grep -q '^pionix *pulseaudio$' && /tmp/as-user 'LC_ALL=C pactl info'")
+        record(rc == 0 and "Server Name: pulseaudio" in out, "sound server (PulseAudio) running in the session",
+               next((l for l in out.splitlines() if l.startswith("Default Sink")), ""))
+        rc, out = run("/tmp/as-user 'pactl list sinks short'; /tmp/as-user 'pionix-volume list'")
+        record("usb" in out.lower(), "USB sound card detected as an output (QEMU usb-audio)", out.strip()[:300])
+        sinks = [l.split("\t")[1] for l in out.splitlines() if l[:1].isdigit() and "\t" in l]
+        record(len(sinks) == len(set(x.rsplit(".", 1)[0] if x[-2:-1] == "." else x for x in sinks)) and len(sinks) >= 1,
+               "each sound card appears once (no duplicated outputs)", " ".join(sinks)[:300])
+        rc, out = run("/tmp/as-user 'pionix-volume set 40; pactl get-sink-volume @DEFAULT_SINK@'")
+        record(re.search(r"\b40%", out), "volume set to 40 % through pionix-volume", out.strip()[-120:])
+        rc, out = run("/tmp/as-user 'pionix-volume mute; LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@; "
+                      "pionix-volume mute; LC_ALL=C pactl get-sink-mute @DEFAULT_SINK@'")
+        record("Mute: yes" in out and out.strip().endswith("Mute: no"), "mute and unmute", out.strip()[-80:])
+        run("/tmp/as-user 'pionix-volume set 80'")
+        rc, out = run("/tmp/as-user 'pionix-volume test'; sleep 3")
+        record(rc == 0, "test sound played (Configurações > Som > Testar som)")
+        tone = base64.b64encode(open(os.path.join(work, "www", "tone.wav"), "rb").read()).decode()
+        push_file(ser, "/tmp/tone.b64", tone, "0644")
+        run("base64 -d /tmp/tone.b64 > /tmp/tone.wav && chmod 644 /tmp/tone.wav")
+        run("/tmp/as-user 'aplay -q /tmp/tone.wav >/dev/null 2>&1 &'")
+        rc, out = run("sleep 1; /tmp/as-user 'LC_ALL=C pactl list sink-inputs' | grep -E 'application.name|media.name'; sleep 2")
+        record("ALSA" in out or "aplay" in out, "an ALSA program (aplay) plays through the sound server", out.strip()[:200])
+        mark_audio = time.time()
+        browse(f"{www}/som.html")
+        e = wait_event(lambda e: e.get("event") == "title" and (e.get("title") or "").startswith("AUDIO"), 240)
+        if e and e.get("title") != "AUDIO playing":
+            # blocked autoplay (expected without a gesture): click "Tocar"
+            qmp.click(640, 450)
+            e = wait_event(lambda e: e.get("event") == "title" and (e.get("title") or "") in
+                           ("AUDIO playing",) or (e.get("title") or "").startswith("AUDIO click"), 60)
+        time.sleep(6)
+        rc, out = run("/tmp/as-user 'LC_ALL=C pactl list sink-inputs' | grep -E 'application.name|media.role|Corked|Sink:'")
+        record(e and e.get("title") == "AUDIO playing" and "Corked: no" in out,
+               "web page <audio> plays through the sound server (Pionix Browser)",
+               ((e or {}).get("title") or "no title event") + " | " + " ".join(out.split())[:200])
+        shot("33-browser-audio")
+        run("/tmp/as-user /tmp/tl.sh org.pionix.Browser close", 60)
+        run("pkill -f pionix-browser; sleep 2")
+        transcript.append(f"browser audio test started {mark_audio - t0:.0f}s after power-on")
+        run("/tmp/as-user pionix-settings --page audio")
+        time.sleep(8)
+        shot("34-settings-audio-outputs")
+
+        # ---------------- memory settings ----------------
+        rc, out = run("cat /sys/block/zram0/comp_algorithm /sys/block/zram0/disksize /proc/swaps "
+                      "/sys/kernel/mm/lru_gen/enabled /sys/kernel/mm/lru_gen/min_ttl_ms /proc/sys/vm/watermark_scale_factor")
+        record("[zstd]" in out, "zram uses zstd on a 1 GB board", out.split()[0] if out else "")
+        record(re.search(r"^1000$", out, re.M) is not None, "multi-gen LRU thrashing protection (min_ttl_ms=1000)")
+        # by /proc/PID/comm (what pionix-memguard matches): BusyBox pgrep -x
+        # compares argv[0], which is python3 for the shell
+        rc, out = run("for p in labwc pionix-shell; do for d in /proc/[0-9]*; do "
+                      "[ \"$(cat $d/comm 2>/dev/null)\" = \"$p\" ] && { echo \"$p $(cat $d/oom_score_adj)\"; break; }; "
+                      "done; done; "
+                      "pgrep -f pionix-memguard")
+        record(re.search(r"labwc -800", out) and re.search(r"pionix-shell -800", out),
+               "desktop protected from the OOM killer (oom_score_adj -800)", " ".join(out.split()))
+
+        # ---------------- Task Manager and Device Manager ----------------
+        rc, out = run("/tmp/as-user 'pionix-taskmgr --list'", 60)
+        transcript.append(out)
+        record(re.search(r"^processes \d+", out, re.M) and "labwc  [protegido]" in out and "mem_used" in out,
+               "Task Manager report: memory, CPU, processes (labwc protected)", out.splitlines()[0] if out else "")
+        rc, out = run("/tmp/as-user 'pionix-devmgr --list'", 90)
+        transcript.append(out)
+        cats = re.findall(r"^== (.+)$", out, re.M)
+        record(len(cats) >= 12, "Device Manager report: categories", ", ".join(cats))
+        hdr = "== Áudio" if "== Áudio" in out else "== Audio"  # Portuguese or English session
+        audio_sec = out.split(hdr)[-1].split("\n== ")[0] if hdr in out else ""
+        record("USB " in audio_sec, "Device Manager lists the USB sound card under Áudio", " ".join(audio_sec.split())[:200])
+        run("/tmp/as-user 'pionix-taskmgr >/dev/null 2>&1 &'")
+        time.sleep(15)
+        shot("35-taskmgr-processes")
+        run("/tmp/as-user 'sleep 600 &'")
+        qmp.keys("ctrl", "f")
+        time.sleep(1)
+        qmp.type("sleep")
+        time.sleep(5)
+        qmp.keys("tab")
+        time.sleep(1)
+        qmp.keys("down")
+        time.sleep(1)
+        shot("36-taskmgr-search-sleep")
+        qmp.keys("delete")
+        time.sleep(4)
+        rc, out = run("pgrep -u pionix -x sleep | wc -l")
+        record(out.strip().endswith("0"), "Task Manager ends a selected process (search 'sleep' + Delete)",
+               f"sleep processes left: {out.strip()[-3:]}")
+        run("/tmp/as-user /tmp/tl.sh org.pionix.TaskManager close", 60)
+        run("/tmp/as-user 'PIONIX_DEVMGR_LOG=/tmp/devmgr.log pionix-devmgr >/dev/null 2>&1 &'")
+        time.sleep(15)
+        shot("37-devmgr")
+        qmp.cmd("device_add", driver="usb-mouse", bus="xhci.0", id="mouse2")
+        time.sleep(8)
+        rc, out = run("cat /tmp/devmgr.log")
+        counts = [int(x) for x in re.findall(r"rebuild n=(\d+)", out)]
+        record(len(counts) >= 2 and counts[-1] > counts[0], "Device Manager updates itself on USB hot-plug (udev)",
+               f"devices per refresh: {counts}")
+        shot("38-devmgr-after-hotplug")
+        qmp.cmd("device_del", id="mouse2")
+        time.sleep(3)
+        run("/tmp/as-user /tmp/tl.sh org.pionix.DeviceManager close", 60)
+
         # ---------------- health ----------------
         # PyGObject reports exceptions raised in signal handlers without a
         # "Traceback" header, so look for any Python error line as well
@@ -743,6 +1009,12 @@ def main():
             srv.shutdown()
         except NameError:
             pass
+        wav = os.path.join(work, "audio.wav")
+        if os.path.exists(wav):
+            total_s, loud_s = wav_loudness(wav)
+            RESULTS.append((loud_s >= 2.0, "sound reached the USB sound card (QEMU recording, not silence)",
+                            f"{loud_s:.1f} s with sound out of {total_s:.0f} s recorded"))
+            shutil.copyfile(wav, prefix + "-audio.wav")
         shutil.rmtree(work, ignore_errors=True)
         npass = sum(1 for r in RESULTS if r[0])
         with open(prefix + "-results.txt", "w") as f:

@@ -229,6 +229,29 @@ m="$(mode_of /usr/bin/pionix-browser)"
 n=$(dbg "cat /etc/ssl/certs/ca-certificates.crt" | grep -c 'BEGIN CERTIFICATE')
 [ "${n}" -gt 100 ] && pass "CA bundle with ${n} root certificates (HTTPS validation)" || fail "CA bundle has only ${n} certificates"
 
+echo "== Sound server, effects, memory, Task/Device Manager (0.0.4)"
+for f in /usr/bin/pulseaudio /usr/bin/pactl /usr/bin/paplay /usr/lib/alsa-lib/libasound_module_pcm_pulse.so \
+	/usr/lib/gstreamer-1.0/libgstpulseaudio.so /usr/lib/gstreamer-1.0/libgstvideo4linux2.so \
+	/usr/lib/gstreamer-1.0/libgstvideoparsersbad.so /usr/lib/girepository-1.0/GUdev-1.0.typelib \
+	/etc/asound.conf /etc/pulse/daemon.conf.d/50-pionix.conf /etc/pulse/default.pa.d/50-pionix.pa \
+	/etc/init.d/S14pionix-memguard /usr/libexec/pionix/pionix-memguard \
+	/usr/bin/pionix-taskmgr /usr/bin/pionix-devmgr /usr/lib/pionix/pionix/taskmgr.py /usr/lib/pionix/pionix/devmgr.py \
+	/usr/lib/pionix/pionix/perf.py /usr/share/applications/org.pionix.TaskManager.desktop \
+	/usr/share/applications/org.pionix.DeviceManager.desktop /usr/share/hwdata/usb.ids /usr/share/hwdata/pnp.ids \
+	/usr/share/icons/hicolor/scalable/apps/pionix-taskmgr.svg /usr/share/icons/hicolor/scalable/apps/pionix-devmgr.svg; do
+	exists "$f" && pass "present: $f" || fail "missing: $f"
+done
+for f in /etc/init.d/S14pionix-memguard /usr/libexec/pionix/pionix-memguard /usr/bin/pionix-taskmgr /usr/bin/pionix-devmgr; do
+	m="$(mode_of "$f")"
+	[ "${m}" = "0755" ] || [ "${m}" = "100755" ] && pass "mode 0755: $f" || fail "mode ${m:-?} (expected 0755): $f"
+done
+dbg "cat /etc/asound.conf" | grep -q 'type pulse' && pass "ALSA default device goes through the sound server" || fail "/etc/asound.conf does not route to pulse"
+dbg "cat /etc/pionix-release" | grep -q "PIONIX_VERSION=\"${PIONIX_VERSION}\"" && pass "pionix-release says ${PIONIX_VERSION}" || fail "pionix-release is not ${PIONIX_VERSION}"
+dbg "dump /usr/bin/labwc ${TMP}/labwc" >/dev/null
+lstr="$(strings "${TMP}/labwc" | grep -c 'labwc/pionix-animations' || true)"
+[ "${lstr}" -gt 0 ] && pass "labwc built with the Pionix window animations" || fail "labwc has no Pionix animation module"
+rm -f "${TMP}/labwc"
+
 if [ -n "${O_DIR}" ] && [ -f "${O_DIR}/build/linux-custom/.config" ]; then
 	echo "== Kernel configuration"
 	kc="${O_DIR}/build/linux-custom/.config"
@@ -239,7 +262,8 @@ if [ -n "${O_DIR}" ] && [ -f "${O_DIR}/build/linux-custom/.config" ]; then
 		CONFIG_CPU_FREQ=y CONFIG_ARM_RASPBERRYPI_CPUFREQ=y CONFIG_INPUT_EVDEV=y \
 		CONFIG_PCIE_BRCMSTB=y CONFIG_USB_XHCI_PCI=y CONFIG_RESET_RASPBERRYPI=y CONFIG_BCMGENET=y \
 		CONFIG_MMC_SDHCI_IPROC=y CONFIG_DRM_V3D=m CONFIG_ZRAM=m CONFIG_USER_NS=y CONFIG_SECCOMP=y \
-		CONFIG_USB_STORAGE=y CONFIG_EXFAT_FS=m CONFIG_NTFS3_FS=m; do
+		CONFIG_USB_STORAGE=y CONFIG_EXFAT_FS=m CONFIG_NTFS3_FS=m \
+		CONFIG_SND_USB_AUDIO=m CONFIG_SND_SOC_HDMI_CODEC=m CONFIG_VIDEO_CODEC_BCM2835=m CONFIG_LRU_GEN=y; do
 		grep -qx "${o}" "${kc}" && pass "kernel ${o}" || fail "kernel ${o} not set ($(grep "^${o%%=*}=" "${kc}" || echo unset))"
 	done
 	grep -qx '# CONFIG_DEVPORT is not set' "${kc}" && pass "kernel CONFIG_DEVPORT disabled (no /dev/port on ARM64)" || fail "kernel CONFIG_DEVPORT still enabled"

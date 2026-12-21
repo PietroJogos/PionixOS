@@ -1,0 +1,16 @@
+# Pionix OS additions to /etc/pulse/default.pa
+
+# Raspberry Pi analog jack (bcm2835) and HDMI (vc4-hdmi) report their
+# position badly to PulseAudio's timer-based scheduling, which causes
+# crackling: use interrupt-driven scheduling (as Raspberry Pi OS does).
+# default.pa has already loaded module-udev-detect and, through it, one
+# module-alsa-card per sound card: unload both, or every card would appear
+# twice. .nofail: a board without any sound card has no module-alsa-card.
+.nofail
+unload-module module-udev-detect
+unload-module module-alsa-card
+.fail
+load-module module-udev-detect tsched=0
+
+# a newly connected USB headset / sound card becomes the default output
+load-module module-switch-on-connect

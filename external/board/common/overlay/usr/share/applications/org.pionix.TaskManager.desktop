@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Gerenciador de tarefas
+Name[en]=Task Manager
+Comment=Processos, CPU, memória, zram, GPU, disco e rede em tempo real
+Comment[en]=Live processes, CPU, memory, zram, GPU, disk and network
+Exec=pionix-taskmgr
+Icon=pionix-taskmgr
+Categories=Pionix;System;Monitor;
+X-Pionix-Order=19
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=org.pionix.TaskManager
+Keywords=tarefas;processos;gerenciador;cpu;memória;ram;finalizar;task manager;processes;memory;

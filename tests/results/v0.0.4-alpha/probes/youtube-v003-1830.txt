@@ -1,0 +1,26 @@
+yt-default   audio-before-click=True audio-every-30s=[True, True, False, True] STAT pid=756 rss=506664 pss=459064 anon=428968 heap=209768 anon_maps=211368 threads=11 gl_maps=6 webproc_pss=774203
+      1 0:03:27.909347868     2 0xaaaaecf1e8a0 WARN       webkitmediaplayer MediaPlayerPrivateGStreamer.cpp:2183:handleMessage:<mse-media-player-1> O elemento "deinterlace" es
+      1 0:03:26.391041802     2 0xffff84001660 WARN                    alsa pcm.c:2722:snd_pcm_open_noupdate: alsalib error: Unknown PCM default:{AES0 0x02 AES1 0x82 AES2 0x00
+      1 0:03:26.390820765     2 0xffff84001660 WARN                    alsa conf.c:5714:snd_config_expand: alsalib error: Parse arguments error: No such file or directory
+      1 0:03:26.390414947     2 0xffff84001660 WARN                    alsa conf.c:5514:parse_args: alsalib error: Unknown parameter AES0
+      1 0:03:26.189750095     2 0xffff84001660 WARN                playsink gstplaysink.c:1544:gen_video_deinterlace_chain:<playsink> warning: deinterlacing won't work
+      1 0:03:26.189445316     2 0xffff84001660 WARN                playsink gstplaysink.c:1544:gen_video_deinterlace_chain:<playsink> warning: O elemento "deinterlace" está f
+      1 0:03:26.187979050     2 0xffff84001660 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "deinterl
+      1 0:03:26.148226756     2 0xffff84001660 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "videobal
+      1 0:02:51.806446829     2 0xaaaaecf1e8a0 WARN    webkitmseappendpipeline AppendPipeline.cpp:1028:createOptionalParserForFormat:<append-pipeline-video-webm-3> Couldn't cr
+      1 0:02:51.806054325     2 0xaaaaecf1e8a0 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "vp9parse
+      1 0:02:51.788600416     2 0xffff84000b70 WARN           matroskademux matroska-demux.c:1329:gst_matroska_demux_parse_stream:<matroskademux1> Unknown TrackVideo subelemen
+      1 0:00:54.073100408     2 0xffff840011c0 WARN                    alsa pcm.c:2722:snd_pcm_open_noupdate: alsalib error: Unknown PCM default:{AES0 0x02 AES1 0x82 AES2 0x00
+      1 0:00:54.072743690     2 0xffff840011c0 WARN                    alsa conf.c:5714:snd_config_expand: alsalib error: Parse arguments error: No such file or directory
+      1 0:00:54.071751407     2 0xffff840011c0 WARN                    alsa conf.c:5514:parse_args: alsalib error: Unknown parameter AES0
+      1 0:00:54.056925820     2 0xaaaaecf1e8a0 WARN       webkitmediaplayer MediaPlayerPrivateGStreamer.cpp:2183:handleMessage:<mse-media-player-0> O elemento "deinterlace" es
+      1 0:00:53.764917364     2 0xffff840011c0 WARN                playsink gstplaysink.c:1544:gen_video_deinterlace_chain:<playsink> warning: deinterlacing won't work
+      1 0:00:53.764192568     2 0xffff840011c0 WARN                playsink gstplaysink.c:1544:gen_video_deinterlace_chain:<playsink> warning: O elemento "deinterlace" está f
+      1 0:00:53.762541505     2 0xffff840011c0 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "deinterl
+      1 0:00:53.590664550     2 0xffff840011c0 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "videobal
+      1 0:00:22.845226816     2 0xaaaaecf1e8a0 WARN    webkitmseappendpipeline AppendPipeline.cpp:1028:createOptionalParserForFormat:<append-pipeline-video-webm-1> Couldn't cr
+      1 0:00:22.843388783     2 0xaaaaecf1e8a0 WARN     GST_ELEMENT_FACTORY gstelementfactory.c:765:gst_element_factory_make_valist: no such element factory "vp9parse
+      1 0:00:22.731030850     2 0xffff84000f70 WARN           matroskademux matroska-demux.c:1329:gst_matroska_demux_parse_stream:<matroskademux0> Unknown TrackVideo subelemen
+      1 0:00:01.864885092    21 0xaaaafcae8bc0 WARN              cudaloader gstcudaloader.cpp:233:gst_cuda_load_library_once_func: Could not open library libcuda.so.1, libcuda
+      1 ** (WebKitWebProcess:2): ERROR **: 18:30:40.724: WebProcess didn't exit as expected after the UI process connection was closed
+      1 (WebKitWebProcess:2): Gdk-WARNING **: 18:30:21.266: Failed to read portal settings: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by a

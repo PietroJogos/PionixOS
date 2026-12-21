@@ -49,6 +49,9 @@ DEFAULT_PREFS = {
     "remember_history": True,
     "acceleration": "auto",            # auto | on | off (GPU compositing)
     "memory_saver": "auto",            # auto | on | off (share one web process, unload idle tabs)
+    "video_quality": "auto",           # auto | 480 | 720 | 1080 | max (sizes offered to sites)
+    "video_codecs": "auto",            # auto: H.264 (no VP9/AV1, no hardware decoder for them) | all
+    "hw_video": "auto",                # auto | on | off (H.264 hardware decoder, bcm2835-codec)
     "zoom": 1.0,
     "download_dir": "",                # empty: ~/Downloads
     "ask_download": False,
@@ -117,6 +120,9 @@ class Prefs(_Saver):
     def __setitem__(self, k, v):
         self.data[k] = v
         self.schedule()
+
+    def get(self, k, default=None):
+        return self.data.get(k, default)
 
     def dump(self):
         return self.data

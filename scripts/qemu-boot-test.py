@@ -31,7 +31,7 @@ import threading
 import time
 import zlib
 
-VERSION = os.environ.get("PIONIX_VERSION", "0.0.3")
+VERSION = os.environ.get("PIONIX_VERSION", "0.0.4")
 MACHINE = os.environ.get("PIONIX_QEMU_MACHINE", "raspi3b")
 MACHINES = {
     # machine: (device tree in the FAT partition, RAM, USB keyboard emulated)

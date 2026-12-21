@@ -1,8 +1,10 @@
-# Pionix OS 0.0.3 Alpha - one ARM64 image for the Raspberry Pi 3 Model B+ (BCM2837B0,
+# Pionix OS 0.0.4 Alpha - one ARM64 image for the Raspberry Pi 3 Model B+ (BCM2837B0,
 # Cortex-A53) and the Raspberry Pi 4 Model B / 400 (BCM2711, Cortex-A72).
 # Based on Buildroot's raspberrypi3_64 and raspberrypi4_64 defconfigs (2026.02.3 LTS).
 # 0.0.2 added the Pionix Desktop (Wayland: labwc + GTK3/Python shell);
 # 0.0.3 adds the Raspberry Pi 4, the Pionix Browser (WebKitGTK) and SSH/SFTP.
+# 0.0.4 adds a sound server (PulseAudio), window animations, memory tuning
+# (zram, OOM priorities, browser limits), Task Manager and Device Manager.
 
 # --- Architecture / toolchain -------------------------------------------------
 BR2_aarch64=y
@@ -17,7 +19,7 @@ BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
 
 # --- System identity / init ---------------------------------------------------
 BR2_TARGET_GENERIC_HOSTNAME="pionix"
-BR2_TARGET_GENERIC_ISSUE="Pionix OS 0.0.3 Alpha"
+BR2_TARGET_GENERIC_ISSUE="Pionix OS 0.0.4 Alpha"
 BR2_INIT_BUSYBOX=y
 # eudev: required by libinput/wlroots (hotplug of keyboards, mice, displays)
 BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_EUDEV=y
@@ -144,12 +146,24 @@ BR2_PACKAGE_LINUX_FIRMWARE_MEDIATEK_MT7601U=y
 BR2_PACKAGE_BLUEZ5_UTILS=y
 BR2_PACKAGE_BLUEZ5_UTILS_CLIENT=y
 
-# --- Audio (ALSA: HDMI + 3.5 mm jack) -----------------------------------------
+# --- Audio (ALSA: HDMI + 3.5 mm jack + USB) ----------------------------------
 BR2_PACKAGE_ALSA_UTILS=y
 BR2_PACKAGE_ALSA_UTILS_ALSACTL=y
 BR2_PACKAGE_ALSA_UTILS_AMIXER=y
 BR2_PACKAGE_ALSA_UTILS_APLAY=y
 BR2_PACKAGE_ALSA_UTILS_SPEAKER_TEST=y
+# 0.0.4: per-user sound server (mixing, software volume for HDMI, output
+# choice, USB audio hot-plug), ALSA programs routed to it (alsa-plugins pulse)
+BR2_PACKAGE_PULSEAUDIO=y
+BR2_PACKAGE_SPEEXDSP=y
+BR2_PACKAGE_ALSA_PLUGINS=y
+BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_PULSE=y
+# hardware H.264 decoding (VideoCore codec through V4L2, bcm2835-codec)
+BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_V4L2=y
+BR2_PACKAGE_GST1_PLUGINS_GOOD_PLUGIN_V4L2_PROBE=y
+BR2_PACKAGE_GST1_PLUGINS_BAD_PLUGIN_VIDEOPARSERS=y
+# GObject bindings of udev: device hot-plug in the Device Manager
+BR2_PACKAGE_LIBGUDEV=y
 
 # --- Raspberry Pi boot firmware (redistributable Broadcom binaries) -----------
 BR2_PACKAGE_RPI_FIRMWARE=y

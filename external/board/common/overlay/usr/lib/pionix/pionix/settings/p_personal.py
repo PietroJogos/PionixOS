@@ -5,7 +5,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, Gtk  # noqa: E402
 
-from .. import config, svg  # noqa: E402
+from .. import config, perf, svg  # noqa: E402
 from . import widgets as W  # noqa: E402
 
 ACCENT_NAMES = {"teal": "Píon (verde-água)", "violet": "Quark (violeta)", "blue": "Azul",
@@ -112,6 +112,30 @@ class PersonalPage(W.Page):
                W.switch(s.get("clock_seconds", False), lambda v: self._set("clock_seconds", v)))
         pg.row(_("Mostrar a data"), None,
                W.switch(s.get("clock_date", True), lambda v: self._set("clock_date", v)))
+
+        # ---- visual effects (0.0.4): animations, shadows, transparency
+        fx = perf.effects(s)
+        e = s.setdefault("effects", dict(config.DEFAULTS["effects"]))
+        eg = self.group(_("Efeitos visuais"),
+                        _("Automático: modo {m} ({r}).").format(
+                            m=_("leve") if fx["light"] else _("completo"), r=_(fx["reason_tmpl"]).format(**fx["reason_args"])))
+        eg.row(_("Desempenho"), _("O modo leve economiza memória e processador (Raspberry Pi 3 B+)."),
+               W.combo([("auto", _("Automático")), ("light", _("Modo leve")), ("full", _("Modo completo"))],
+                       e.get("profile", "auto"), lambda v: self._fx("profile", v)))
+        eg.row(_("Animações"), _("Abrir, fechar, minimizar e maximizar janelas; menus e barra de tarefas."),
+               W.combo([("auto", _("Automático")), ("full", _("Completas")), ("lite", _("Leves (só esmaecer)")),
+                        ("off", _("Desligadas"))], e.get("animations", "auto"),
+                       lambda v: self._fx("animations", v)))
+        eg.row(_("Sombras nas janelas"), None,
+               W.combo([("auto", _("Automático")), ("on", _("Ligadas")), ("off", _("Desligadas"))],
+                       e.get("shadows", "auto"), lambda v: self._fx("shadows", v)))
+        eg.row(_("Transparência da barra e dos menus"), None,
+               W.combo([("auto", _("Automático")), ("on", _("Ligada")), ("off", _("Desligada"))],
+                       e.get("transparency", "auto"), lambda v: self._fx("transparency", v)))
+
+    def _fx(self, key, value):
+        self.win.s.setdefault("effects", dict(config.DEFAULTS["effects"]))[key] = value
+        self.win.save(compositor=True, gtk=True)
 
     def _set(self, key, value, compositor=False, gtk=False):
         self.win.s[key] = value

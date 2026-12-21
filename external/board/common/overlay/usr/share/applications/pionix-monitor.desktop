@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Monitor do sistema
-Name[en]=System Monitor
+Name=Monitor do sistema (terminal)
+Name[en]=System Monitor (terminal)
 Comment=Processos, CPU e memória em tempo real
 Comment[en]=Live processes, CPU and memory
 Exec=foot --app-id=pionix-monitor --title=Monitor top

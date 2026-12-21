@@ -1,5 +1,7 @@
 # Shell scripts, configs and overlay files must keep LF line endings
 * text=auto eol=lf
+# Windows batch files need CRLF
+*.bat text eol=crlf
 *.png binary
 *.img binary
 *.xz binary

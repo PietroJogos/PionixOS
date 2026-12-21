@@ -1,0 +1,92 @@
+From: Pionix OS
+Subject: [PATCH] Pionix window animations (open, close, minimize, maximize)
+
+Hooks the animation module pionix-anim.c (copied into src/ by labwc.mk)
+into view visibility changes, maximize, startup and reconfigure.
+
+Signed-off-by: Pionix OS contributors
+---
+diff -ruN a/src/meson.build b/src/meson.build
+--- a/src/meson.build	2026-12-20 15:04:55.045808713 -0300
++++ b/src/meson.build	2026-12-20 15:04:55.061388328 -0300
+@@ -12,6 +12,7 @@
+   'main.c',
+   'node.c',
+   'output.c',
++  'pionix-anim.c',
+   'output-state.c',
+   'output-virtual.c',
+   'overlay.c',
+diff -ruN a/src/server.c b/src/server.c
+--- a/src/server.c	2026-12-20 15:04:55.032609492 -0300
++++ b/src/server.c	2026-12-20 15:04:55.063487256 -0300
+@@ -53,6 +53,7 @@
+ #include "idle.h"
+ #include "input/keyboard.h"
+ #include "labwc.h"
++#include "pionix-anim.h"
+ #include "layers.h"
+ #include "magnifier.h"
+ #include "menu/menu.h"
+@@ -104,6 +105,7 @@
+ 	resize_indicator_reconfigure(server);
+ 	kde_server_decoration_update_default();
+ 	workspaces_reconfigure(server);
++	pionix_anim_reconfigure();
+ }
+ 
+ static int
+@@ -595,6 +597,7 @@
+ 	server->cycle_preview_tree = wlr_scene_tree_create(&server->scene->tree);
+ 
+ 	workspaces_init(server);
++	pionix_anim_init(server);
+ 
+ 	output_init(server);
+ 
+diff -ruN a/src/view.c b/src/view.c
+--- a/src/view.c	2026-12-20 15:04:55.017109726 -0300
++++ b/src/view.c	2026-12-20 15:04:55.064860191 -0300
+@@ -20,6 +20,7 @@
+ #include "foreign-toplevel/foreign.h"
+ #include "input/keyboard.h"
+ #include "labwc.h"
++#include "pionix-anim.h"
+ #include "menu/menu.h"
+ #include "output.h"
+ #include "placement.h"
+@@ -1448,12 +1449,14 @@
+ 		view->natural_geometry = view_get_fallback_natural_geometry(view);
+ 	}
+ 
++	struct wlr_box pionix_old_box = pionix_anim_view_box(view);
+ 	view_set_maximized(view, axis);
+ 	if (view_is_floating(view)) {
+ 		view_apply_natural_geometry(view);
+ 	} else {
+ 		view_apply_special_geometry(view);
+ 	}
++	pionix_anim_maximize(view, &pionix_old_box);
+ }
+ 
+ void
+@@ -2371,11 +2374,19 @@
+ view_update_visibility(struct view *view)
+ {
+ 	bool visible = view->mapped && !view->minimized;
++	/* Pionix: end an animation that keeps this view hidden */
++	pionix_anim_cancel_view(view);
+ 	if (visible == view->scene_tree->node.enabled) {
+ 		return;
+ 	}
+ 
++	if (!visible) {
++		pionix_anim_hide(view);
++	}
+ 	wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
++	if (visible) {
++		pionix_anim_show(view);
++	}
+ 
+ 	/*
+ 	 * Show top layer when a fullscreen view is hidden.

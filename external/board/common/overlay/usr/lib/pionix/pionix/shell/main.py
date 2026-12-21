@@ -17,7 +17,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell  # noqa: E402
 
-from .. import VERSION, STAGE, apps as appmod, audio, config, icons, net, sysinfo, util  # noqa: E402
+from .. import VERSION, STAGE, apps as appmod, audio, config, icons, net, perf, sysinfo, util  # noqa: E402
 from ..i18n import Translator  # noqa: E402
 from . import layer, style  # noqa: E402
 from .desktop import Desktop  # noqa: E402
@@ -65,6 +65,9 @@ class Shell:
         GLib.timeout_add_seconds(1, self.panel.update_clock)
         GLib.timeout_add_seconds(3, self._poll_status)
         GLib.timeout_add_seconds(1, self._first_status)
+        self._audio_sinks = None
+        self._audio_timer = None
+        GLib.timeout_add_seconds(2, self._watch_audio)
         if not self.settings.get("first_run_done"):
             GLib.timeout_add_seconds(3, self._welcome)
         print(f"pionix-shell {VERSION}: ready", flush=True)
@@ -73,6 +76,9 @@ class Shell:
     def _apply_theme(self):
         gs = Gtk.Settings.get_default()
         gs.set_property("gtk-application-prefer-dark-theme", self.settings.get("theme") == "dark")
+        fx = perf.effects(self.settings)
+        layer.ANIMATION["mode"] = fx["animations"]
+        gs.set_property("gtk-enable-animations", fx["animations"] != "off")
         self.css.load_from_data(style.css(self.settings).encode())
 
     def _settings_file_changed(self, *args):
@@ -89,7 +95,7 @@ class Shell:
         self.palette = config.palette(self.settings)
         self._apply_theme()
         keys = ("theme", "accent", "panel_size", "panel_position", "panel_labels", "language",
-                "clock_date", "desktop_icons")
+                "clock_date", "desktop_icons", "effects")
         if any(old.get(k) != self.settings.get(k) for k in keys):
             self.rebuild()
         else:
@@ -298,8 +304,9 @@ class Shell:
             t = Gtk.Label(label=_("Volume"), xalign=0)
             t.get_style_context().add_class("px-title")
             card.pack_start(t, False, False, 0)
-            card_no = audio.default_card(self.settings)
-            vol, muted, ctl = audio.get(card_no)
+            outs = audio.outputs()
+            cur = audio.default_output(outs)
+            vol, muted = (cur.volume, cur.muted) if cur else (None, None)
             row = Gtk.Box(spacing=8)
             mute_btn = Gtk.Button()
             mute_btn.get_style_context().add_class("px-flat")
@@ -316,7 +323,7 @@ class Shell:
             info.get_style_context().add_class("px-dim")
             info.set_line_wrap(True)
             card.pack_start(info, False, False, 0)
-            if card_no is None:
+            if cur is None:
                 info.set_text(_("Nenhum dispositivo de áudio encontrado."))
                 scale.set_sensitive(False)
                 mute_btn.set_sensitive(False)
@@ -324,9 +331,21 @@ class Shell:
                 info.set_text(_("Este dispositivo não tem controle de volume."))
                 scale.set_sensitive(False)
             else:
-                scale.set_value(vol)
-                name = dict((c[0], audio.card_label(c[1], c[2])) for c in audio.cards()).get(card_no, "")
-                info.set_text(_("Saída: {dev}").format(dev=name))
+                scale.set_value(min(vol, 100))
+                info.set_text(_("Saída: {dev}").format(dev=_(cur.label)))
+            # output choice right in the flyout (P2 jack, HDMI 1/2, USB)
+            if len(outs) > 1:
+                card.pack_start(Gtk.Separator(), False, False, 0)
+                for o in outs:
+                    mark = icons.ui_image("check" if o is cur else "audio", 16,
+                                          self.palette["accent"] if o is cur else self.palette["fg"])
+                    label = _(o.label) + ("" if o.available else " — " + _("nada conectado"))
+                    item = layer.item_button(label, mark, lambda n=o.name: (audio.set_default(n), f.dismiss(),
+                                                                            self._update_volume_icon()),
+                                             css="px-flat")
+                    if o is cur:
+                        item.get_style_context().add_class("px-current")
+                    card.pack_start(item, False, False, 0)
             pending = {"t": None}
 
             def changed(sc):
@@ -335,16 +354,15 @@ class Shell:
 
                 def apply():
                     pending["t"] = None
-                    audio.set_volume(card_no, sc.get_value())
+                    audio.set_volume(sc.get_value())
                     self._update_volume_icon()
                     return False
                 pending["t"] = GLib.timeout_add(120, apply)
             scale.connect("value-changed", changed)
 
             def toggle(_b):
-                _v, m, _c = audio.get(card_no)
-                audio.set_muted(card_no, not m)
-                icons.set_ui_image(mute_img, "volume-high" if m else "volume-muted", 20, self.palette["fg"])
+                m = audio.toggle_mute()
+                icons.set_ui_image(mute_img, "volume-muted" if m else "volume-high", 20, self.palette["fg"])
                 self._update_volume_icon()
             mute_btn.connect("clicked", toggle)
             card.pack_start(Gtk.Separator(), False, False, 0)
@@ -355,8 +373,48 @@ class Shell:
             return card
         self._flyout("volume", build, btn)
 
+    def _watch_audio(self):
+        """Follow the sound server ("pactl subscribe") instead of polling: the
+        volume icon follows the volume keys, and a USB sound card that is
+        plugged in is announced."""
+        try:
+            proc = Gio.Subprocess.new(["pactl", "subscribe"], Gio.SubprocessFlags.STDOUT_PIPE
+                                      | Gio.SubprocessFlags.STDERR_SILENCE)
+        except GLib.Error:
+            return False
+        self._audio_proc = proc
+        stream = Gio.DataInputStream.new(proc.get_stdout_pipe())
+        self._audio_sinks = {o.name: o.label for o in audio.outputs() if o.backend == "pulse"}
+
+        def on_line(st, res):
+            try:
+                line, _n = st.read_line_finish_utf8(res)
+            except GLib.Error:
+                line = None
+            if line is None:
+                # server gone (restart): try again later
+                GLib.timeout_add_seconds(5, self._watch_audio)
+                return
+            if " sink " in line or " server " in line or " card " in line:
+                if self._audio_timer:
+                    GLib.source_remove(self._audio_timer)
+                self._audio_timer = GLib.timeout_add(300, self._audio_changed)
+            st.read_line_async(GLib.PRIORITY_LOW, None, on_line)
+        stream.read_line_async(GLib.PRIORITY_LOW, None, on_line)
+        return False
+
+    def _audio_changed(self):
+        self._audio_timer = None
+        self._update_volume_icon()
+        now = {o.name: o.label for o in audio.outputs() if o.backend == "pulse"}
+        if self._audio_sinks is not None:
+            for name in set(now) - set(self._audio_sinks):
+                self.notes.notify(self._("Dispositivo de áudio conectado"), self._(now[name]), "pionix-settings")
+        self._audio_sinks = now
+        return False
+
     def _update_volume_icon(self):
-        vol, muted, _c = audio.get(audio.default_card(self.settings))
+        vol, muted, _o = audio.get()
         if vol is None:
             name, tip = "volume-muted", self._("Sem áudio")
         elif muted or vol == 0:
@@ -592,7 +650,10 @@ class ShellApp(Gtk.Application):
             elif a == "--notifications":
                 sh.open_notifications()
             elif a == "--restart":
-                GLib.idle_add(lambda: os.execv(sys.executable, [sys.executable, "/usr/bin/pionix-shell"]))
+                # exec the script itself (not "python3 script"): the kernel then
+                # names the process "pionix-shell", the name pionix-memguard
+                # protects from the OOM killer
+                GLib.idle_add(lambda: os.execv("/usr/bin/pionix-shell", ["/usr/bin/pionix-shell"]))
             elif a == "--quit":
                 sh.quit()
             elif a == "--notify-test":

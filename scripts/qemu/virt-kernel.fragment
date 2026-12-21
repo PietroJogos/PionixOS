@@ -58,3 +58,13 @@ CONFIG_BLK_DEV_SD=y
 CONFIG_EXFAT_FS=y
 CONFIG_NTFS3_FS=y
 CONFIG_ISO9660_FS=y
+# 0.0.4: USB audio (QEMU usb-audio device, captured to a WAV file by the
+# audio test) and the memory features the image's kernel has (multi-gen LRU)
+CONFIG_SND_USB=y
+CONFIG_SND_USB_AUDIO=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_LRU_GEN=y
+CONFIG_LRU_GEN_ENABLED=y
+# zram compressors used on the Raspberry Pi (the Pi kernel has them)
+CONFIG_ZRAM_BACKEND_ZSTD=y
+CONFIG_ZRAM_BACKEND_LZ4=y

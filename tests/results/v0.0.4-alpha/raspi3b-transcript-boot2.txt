@@ -1,0 +1,9 @@
+2
+boot.log        diag-boot.txt   expand.log      init.log.prev
+boot.log.1      dmesg-boot.log  init.log
+0
+1
+[   43.07s] diag: 13 OK, 4 WARN
+[   44.16s] boot complete (uptime 43.41s)
+[  112.65s] system going down (uptime 112.57s)
+0

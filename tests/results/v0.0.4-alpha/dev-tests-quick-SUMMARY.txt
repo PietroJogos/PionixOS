@@ -1,0 +1,5 @@
+Pionix OS 0.0.4 Alpha - development tests (2026-12-21T04:34:28Z)
+image: /var/tmp/pionix-build/deliver/PionixOS-0.0.4-Alpha-ARM64.img
+verify   OK      264 passed, 0 failed (verify.log)
+raspi3b  OK      28 passed, 0 failed (raspi3b-console.txt)
+raspi4b  OK      26 passed, 0 failed (raspi4b-console.txt)

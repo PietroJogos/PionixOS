@@ -1,0 +1,147 @@
+image: PionixOS-0.0.3-Alpha-ARM64.img  RAM: 1G
+
+== idle (uptime 133 s)
+MemTotal 966 MiB | used (Total-Available) 168 MiB | MemFree 772 MiB | Cached 92 MiB | Shmem 16 MiB | Swap used 0 MiB of 483 MiB
+zram: {'orig_kb': 4, 'compr_kb': 0, 'used_kb': 20}
+processes: 18 | sum of PSS 86 MiB
+   PID   UID   PSS kB   RSS kB  SWAP kB  COMMAND
+   644  1000    55992    70436        0  /usr/bin/python3 /usr/bin/pionix-shell
+   630  1000    19429    31568        0  labwc
+   678     0     6839    10320        0  python3 /tmp/snap.py idle
+   179     0     2181     4396        0  /sbin/udevd
+   629  1000      660     2412        0  dbus-daemon --nofork --print-address 4 --session
+   338   100      460     1604        0  /usr/bin/dbus-daemon --system --syslog
+   601     0      414     2288        0  -sh
+   600  1000      368     2000        0  -sh
+   613  1000      352     2000        0  /bin/sh /usr/bin/pionix-session
+   457     0      316     1644        0  ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com
+   645  1000      310     1548        0  swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+   151     0      280     1752        0  /sbin/klogd -n
+   139     0      273     1848        0  /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+   660  1000      269     1424        0  /usr/libexec/pionix/pionix-toplevel
+   628  1000      244     1368        0  dbus-run-session -- labwc
+     1     0      237     1636        0  init
+   504     0      237     1516        0  /usr/bin/seatd -g video
+   440     0      174      756        0  udhcpc -i eth0 -b -S -t 4 -T 3 -p /run/udhcpc.eth0.pid -s /usr/libexec/pionix/udhcpc.script
+
+== idle-2 (uptime 164 s)
+MemTotal 966 MiB | used (Total-Available) 168 MiB | MemFree 773 MiB | Cached 92 MiB | Shmem 16 MiB | Swap used 0 MiB of 483 MiB
+zram: {'orig_kb': 4, 'compr_kb': 0, 'used_kb': 20}
+processes: 18 | sum of PSS 86 MiB
+   PID   UID   PSS kB   RSS kB  SWAP kB  COMMAND
+   644  1000    55882    70216        0  /usr/bin/python3 /usr/bin/pionix-shell
+   630  1000    19429    31568        0  labwc
+   679     0     6839    10320        0  python3 /tmp/snap.py idle-2
+   179     0     2181     4396        0  /sbin/udevd
+   629  1000      660     2412        0  dbus-daemon --nofork --print-address 4 --session
+   338   100      460     1604        0  /usr/bin/dbus-daemon --system --syslog
+   601     0      414     2288        0  -sh
+   600  1000      368     2000        0  -sh
+   613  1000      352     2000        0  /bin/sh /usr/bin/pionix-session
+   457     0      316     1644        0  ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com
+   645  1000      310     1548        0  swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+   151     0      280     1752        0  /sbin/klogd -n
+   139     0      273     1848        0  /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+   660  1000      269     1424        0  /usr/libexec/pionix/pionix-toplevel
+   628  1000      244     1368        0  dbus-run-session -- labwc
+     1     0      237     1636        0  init
+   504     0      237     1516        0  /usr/bin/seatd -g video
+   440     0      174      756        0  udhcpc -i eth0 -b -S -t 4 -T 3 -p /run/udhcpc.eth0.pid -s /usr/libexec/pionix/udhcpc.script
+
+== browser-page (uptime 248 s)
+MemTotal 966 MiB | used (Total-Available) 493 MiB | MemFree 358 MiB | Cached 185 MiB | Shmem 21 MiB | Swap used 0 MiB of 483 MiB
+zram: {'orig_kb': 4, 'compr_kb': 0, 'used_kb': 20}
+processes: 29 | sum of PSS 472 MiB
+   PID   UID   PSS kB   RSS kB  SWAP kB  COMMAND
+   687  1000   286556   329684        0  /usr/bin/python3 /usr/bin/pionix-browser https://example.com
+   725  1000    77414   111908        0  /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+   644  1000    44514    70236        0  /usr/bin/python3 /usr/bin/pionix-shell
+   703  1000    41961    68288        0  /usr/libexec/webkit2gtk-4.1/WebKitNetworkProcess 2 18
+   630  1000    17010    35668        0  labwc
+   763     0     6064    10324        0  python3 /tmp/snap.py browser-page
+   179     0     1898     4396        0  /sbin/udevd
+   752  1000     1293     5400        0  /usr/libexec/at-spi2-registryd --use-gnome-session
+   719  1000     1028     5180        0  /usr/bin/xdg-dbus-proxy --args=24
+   710  1000      940     4956        0  /usr/libexec/at-spi-bus-launcher
+   629  1000      515     2476        0  dbus-daemon --nofork --print-address 4 --session
+   716  1000      453     2480        0  /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 10 --address=
+   338   100      382     1868        0  /usr/bin/dbus-daemon --system --syslog
+   601     0      370     2288        0  -sh
+   600  1000      339     2000        0  -sh
+   613  1000      322     2000        0  /bin/sh /usr/bin/pionix-session
+   457     0      276     1644        0  ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com
+   151     0      247     1752        0  /sbin/klogd -n
+   645  1000      247     1548        0  swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+   139     0      241     1848        0  /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+   660  1000      227     1476        0  /usr/libexec/pionix/pionix-toplevel
+     1     0      207     1636        0  init
+   504     0      196     1516        0  /usr/bin/seatd -g video
+   628  1000      190     1368        0  dbus-run-session -- labwc
+   723  1000      188     1240        0  /usr/bin/bwrap --args 24 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+   718  1000      171     1228        0  /usr/bin/bwrap --args 28 -- /usr/bin/xdg-dbus-proxy --args=24
+   722  1000      166     1380        0  /usr/bin/bwrap --args 24 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 4 15
+   440     0      163      756        0  udhcpc -i eth0 -b -S -t 4 -T 3 -p /run/udhcpc.eth0.pid -s /usr/libexec/pionix/udhcpc.script
+   717  1000      163     1368        0  /usr/bin/bwrap --args 28 -- /usr/bin/xdg-dbus-proxy --args=24
+
+== browser-youtube (uptime 1392 s)
+MemTotal 966 MiB | used (Total-Available) 510 MiB | MemFree 361 MiB | Cached 171 MiB | Shmem 20 MiB | Swap used 3 MiB of 483 MiB
+zram: {'orig_kb': 1648, 'compr_kb': 363, 'used_kb': 1668}
+processes: 29 | sum of PSS 474 MiB
+   PID   UID   PSS kB   RSS kB  SWAP kB  COMMAND
+   782  1000   295462   336532      968  /usr/bin/python3 /usr/bin/pionix-browser https://www.youtube.com/watch?v=aqz-KE-bpKQ
+   923  1000    67116    98880        0  /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 21
+   797  1000    47315    72396      176  /usr/libexec/webkit2gtk-4.1/WebKitNetworkProcess 2 16
+   644  1000    43711    68448      444  /usr/bin/python3 /usr/bin/pionix-shell
+   630  1000    16200    33852      888  labwc
+  1091     0     6123    10324        0  python3 /tmp/snap.py browser-youtube
+   179     0     1822     4280        0  /sbin/udevd
+   752  1000     1138     5108        0  /usr/libexec/at-spi2-registryd --use-gnome-session
+   918  1000     1030     5080        0  /usr/bin/xdg-dbus-proxy --args=31
+   710  1000      908     4812        0  /usr/libexec/at-spi-bus-launcher
+   629  1000      509     2408        0  dbus-daemon --nofork --print-address 4 --session
+   716  1000      452     2416        0  /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 10 --address=
+   338   100      339     1824       48  /usr/bin/dbus-daemon --system --syslog
+   601     0      370     2288        0  -sh
+   600  1000      338     2000        0  -sh
+   613  1000      322     2000        0  /bin/sh /usr/bin/pionix-session
+   457     0      241     1608       36  ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com
+   151     0      248     1752        0  /sbin/klogd -n
+   139     0      241     1848        0  /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+   645  1000      239     1496        0  swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+   660  1000      223     1436        0  /usr/libexec/pionix/pionix-toplevel
+     1     0      207     1636        0  init
+   922  1000      193     1232        0  /usr/bin/bwrap --args 31 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 21
+   917  1000      173     1152        0  /usr/bin/bwrap --args 36 -- /usr/bin/xdg-dbus-proxy --args=31
+   921  1000      170     1444        0  /usr/bin/bwrap --args 31 -- /usr/libexec/webkit2gtk-4.1/WebKitWebProcess 6 21
+   628  1000      169     1320        0  dbus-run-session -- labwc
+   440     0      102      696       60  udhcpc -i eth0 -b -S -t 4 -T 3 -p /run/udhcpc.eth0.pid -s /usr/libexec/pionix/udhcpc.script
+   916  1000      160     1376        0  /usr/bin/bwrap --args 36 -- /usr/bin/xdg-dbus-proxy --args=31
+   504     0      156     1476        0  /usr/bin/seatd -g video
+
+== after-close (uptime 1462 s)
+MemTotal 966 MiB | used (Total-Available) 169 MiB | MemFree 700 MiB | Cached 167 MiB | Shmem 16 MiB | Swap used 2 MiB of 483 MiB
+zram: {'orig_kb': 1052, 'compr_kb': 238, 'used_kb': 1376}
+processes: 21 | sum of PSS 85 MiB
+   PID   UID   PSS kB   RSS kB  SWAP kB  COMMAND
+   644  1000    53640    68448      444  /usr/bin/python3 /usr/bin/pionix-shell
+   630  1000    18142    30540      444  labwc
+  1147     0     6877    10320        0  python3 /tmp/snap.py after-close
+   179     0     2043     4280        0  /sbin/udevd
+   752  1000     1531     5108        0  /usr/libexec/at-spi2-registryd --use-gnome-session
+   710  1000     1318     4812        0  /usr/libexec/at-spi-bus-launcher
+   629  1000      547     2408        0  dbus-daemon --nofork --print-address 4 --session
+   716  1000      492     2416        0  /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 10 --address=
+   338   100      358     1824       48  /usr/bin/dbus-daemon --system --syslog
+   601     0      393     2288        0  -sh
+   600  1000      356     2000        0  -sh
+   613  1000      339     2000        0  /bin/sh /usr/bin/pionix-session
+   457     0      261     1608       36  ntpd -p a.st1.ntp.br -p pool.ntp.org -p time.cloudflare.com
+   645  1000      275     1496        0  swayidle -w timeout 600 pionix-config dpms off resume pionix-config dpms on
+   151     0      266     1752        0  /sbin/klogd -n
+   139     0      260     1848        0  /sbin/syslogd -n -O /var/log/messages -s 256 -b 2
+   660  1000      249     1436        0  /usr/libexec/pionix/pionix-toplevel
+     1     0      225     1636        0  init
+   628  1000      185     1320        0  dbus-run-session -- labwc
+   504     0      179     1476        0  /usr/bin/seatd -g video
+   440     0      109      696       60  udhcpc -i eth0 -b -S -t 4 -T 3 -p /run/udhcpc.eth0.pid -s /usr/libexec/pionix/udhcpc.script
+

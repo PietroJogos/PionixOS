@@ -1,15 +1,42 @@
 # SPDX-License-Identifier: MIT
 """CSS for the Pionix shell, generated from the theme/accent settings."""
 
-from .. import config
+from .. import config, perf
+
+
+def _alpha(color, a):
+    """'#RRGGBB' or 'rgba(r,g,b,x)' -> rgba with alpha a."""
+    c = color.strip()
+    if c.startswith("#") and len(c) == 7:
+        return f"rgba({int(c[1:3], 16)},{int(c[3:5], 16)},{int(c[5:7], 16)},{a:.2f})"
+    if c.startswith("rgba("):
+        parts = c[5:-1].split(",")
+        return f"rgba({parts[0]},{parts[1]},{parts[2]},{a:.2f})"
+    return c
 
 
 def css(s):
-    p = config.palette(s)
+    p = dict(config.palette(s))
     a = p["accent"]
     fg, dim = p["fg"], p["fg_dim"]
+    fx = perf.effects(s)
+    # optional transparency of the taskbar and the menus (Personalização)
+    p["panel"] = _alpha(p["panel"], 0.80 if fx["transparency"] else 1.0)
+    p["surface"] = _alpha(p["surface"], 0.94) if fx["transparency"] else p["surface"]
+    full = fx["animations"] == "full"
+    # short transitions (GPU-cheap); disabled with the animations
+    tr = "transition: background-color 160ms ease-out, color 160ms ease-out, opacity 200ms ease-out, " \
+         "-gtk-icon-transform 160ms ease-out;" if fx["animations"] != "off" else ""
+    pop = "animation: px-pop 240ms ease-out;" if fx["animations"] != "off" else ""
+    grow = ".px-panel button:hover image, .px-flyout flowbox flowboxchild:hover image, " \
+           ".px-desktop-icon:hover image { -gtk-icon-transform: scale(1.10); }" if full else ""
     return f"""
 * {{ font-family: "DejaVu Sans", sans-serif; }}
+@keyframes px-pop {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+.px-panel button, .px-panel .px-task, .px-flyout button, .px-flyout flowbox flowboxchild,
+.px-flyout list row, .px-desktop-icon, .px-panel image, .px-flyout image, .px-desktop-icon image {{ {tr} }}
+.px-panel .px-task, .px-toast {{ {pop} }}
+{grow}
 window.px-transparent, window.px-transparent > fixed {{ background-color: transparent; }}
 
 /* ---- panel (taskbar) ---- */

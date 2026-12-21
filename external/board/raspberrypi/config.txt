@@ -1,4 +1,4 @@
-# Pionix OS 0.0.3 Alpha - Raspberry Pi firmware configuration
+# Pionix OS 0.0.4 Alpha - Raspberry Pi firmware configuration
 # One image for the Raspberry Pi 3 Model B+ (BCM2837B0) and the Raspberry Pi 4
 # Model B / 400 (BCM2711). Reference:
 # https://www.raspberrypi.com/documentation/computers/config_txt.html

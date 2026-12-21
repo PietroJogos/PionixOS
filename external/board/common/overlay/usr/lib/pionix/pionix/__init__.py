@@ -22,6 +22,6 @@ def release_info():
 
 # version of the installed system (external/pionix.version, via /etc/pionix-release)
 _rel = release_info()
-VERSION = _rel.get("PIONIX_VERSION", "0.0.3")
+VERSION = _rel.get("PIONIX_VERSION", "0.0.4")
 STAGE = _rel.get("PIONIX_STAGE", "Alpha")
 del _rel

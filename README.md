@@ -2,13 +2,25 @@
 
 **Sistema operacional leve, com identidade própria, para Raspberry Pi — baseado no kernel Linux.**
 
-> ⚠️ **0.0.3 Alpha — experimental.** Esta versão adiciona o **Raspberry Pi 4**,
-> o **Pionix Browser** e **SSH/SFTP**. Ela foi testada em emulador (QEMU) e o
-> navegador com o motor WebKitGTK real em ambiente de desenvolvimento, **mas
-> ainda não em um Raspberry Pi físico** (nem no Pi 3 B+ nem no Pi 4). Veja o que
-> foi testado e como em [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) e ajude
-> com o roteiro de [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md).
-> Não use para dados importantes.
+> ⚠️ **0.0.4 Alpha — experimental.** Esta versão corrige o **áudio**, reduz o uso
+> de **memória** do navegador e acrescenta **animações**, **Gerenciador de
+> tarefas** e **Gerenciador de dispositivos**. A 0.0.3 foi usada pelo mantenedor
+> num Raspberry Pi 4 físico (boot, desktop, navegador, YouTube e Wi-Fi
+> funcionaram; áudio com problemas; ~1 GB de RAM no YouTube). **As mudanças da
+> 0.0.4 foram testadas só em emulador (QEMU)**, ainda não em um Raspberry Pi
+> físico. Veja o que foi testado em [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md),
+> as medições em [docs/PERFORMANCE.md](docs/PERFORMANCE.md) e ajude com o roteiro
+> de [docs/HARDWARE_TEST.md](docs/HARDWARE_TEST.md). Não use para dados importantes.
+
+## Novidades da 0.0.4
+
+| | |
+|---|---|
+| **Áudio** | servidor de som (PulseAudio): saída P2 (3,5 mm), HDMI 1/2 e placas/fones USB detectados na hora, escolha de saída na barra e em Configurações, volume e mudo por saída, vários programas tocando ao mesmo tempo, som do navegador e do YouTube na saída escolhida |
+| **Desempenho** | navegador com limite de memória por página, buffer de vídeo menor, H.264 preferido (VP9/AV1 exigiriam decodificação pela CPU), vídeo até 480p no Pi 3 B+ e 1080p no Pi 4, decodificação H.264 por hardware quando disponível, abas paradas suspensas; zram maior (zstd) no Pi 3 B+; proteção do desktop contra falta de memória; **modo leve** automático no Pi 3 B+ |
+| **Animações** | abrir, fechar, minimizar, restaurar e maximizar janelas (módulo próprio do labwc), menus e barra com transições, sombras e transparência opcionais (Configurações → Personalização → Efeitos visuais) |
+| **Gerenciador de tarefas** | processos com CPU, memória e zram por processo, finalizar tarefa (processos essenciais protegidos), desempenho de CPU, RAM, zram, GPU, temperatura, disco e rede (Ctrl+Shift+Esc) |
+| **Gerenciador de dispositivos** | CPU, RAM, GPU, áudio, USB, Bluetooth, Wi-Fi, Ethernet, armazenamento, monitores, teclados, mouses e desconhecidos, com fabricante, ID de hardware, driver, estado e diagnóstico; atualiza ao conectar/remover |
 
 ## Novidades da 0.0.3
 
@@ -35,7 +47,7 @@ Instalação passo a passo: **[INSTALL.md](INSTALL.md)**. Lista de mudanças:
 | **Calendário** | clique no relógio |
 | **Energia** | Desligar, Reiniciar, Sair da sessão (também Ctrl+Alt+Del) |
 | **Configurações** | Sistema · Tela · Personalização · Dispositivos · Áudio · Rede · Idioma e região · Energia · Sobre |
-| **Aplicativos** | Pionix Browser, Arquivos, Editor de texto, Terminal, Monitor do sistema, Registros, Diagnóstico, Ajuda |
+| **Aplicativos** | Pionix Browser, Arquivos, Editor de texto, Terminal, Gerenciador de tarefas, Gerenciador de dispositivos, Monitor do sistema (terminal), Registros, Diagnóstico, Ajuda |
 | **Idiomas** | Português (Brasil) e English |
 | **Visual** | tema claro/escuro, 7 cores de destaque, 4 papéis de parede, ícones e cursores próprios |
 
@@ -57,7 +69,7 @@ mouse USB. Outros modelos (Pi 3 B, Pi 5, Zero 2 W) não fazem parte desta versã
 
 ## Download e gravação
 
-1. Baixe `PionixOS-0.0.3-Alpha-ARM64.img.xz` e `SHA256SUMS.txt`.
+1. Baixe `PionixOS-0.0.4-Alpha-ARM64.img.xz` e `SHA256SUMS.txt`.
 2. Confira o SHA-256 (`sha256sum -c SHA256SUMS.txt --ignore-missing` ou
    `Get-FileHash` no PowerShell).
 3. Grave no microSD com o **Raspberry Pi Imager** (*Use custom*) ou o **balenaEtcher**.
@@ -77,7 +89,7 @@ Super / logotipo        menu de aplicativos     Super+S   pesquisar
 Super+Enter, Ctrl+Alt+T terminal                Super+E   arquivos
 Super+I                 configurações           Super+N   notificações
 Super+X, Ctrl+Alt+Del   desligar / reiniciar    Alt+F4    fechar janela
-Super+W                 Pionix Browser
+Super+W                 Pionix Browser          Ctrl+Shift+Esc  gerenciador de tarefas
 Super+↑ / ↓ / ← / →     maximizar / minimizar / encaixar à esquerda / à direita
 ```
 
@@ -113,12 +125,26 @@ sudo apt-get install -y build-essential git rsync cpio unzip bc wget file \
   python3 xz-utils bzip2 fdisk mtools e2fsprogs qemu-system-arm
 ```
 
-Teste da interface em QEMU (opcional):
+Testes de desenvolvimento no emulador, com um comando (no Windows, pelo WSL;
+os logs e um resumo ficam em `<pasta de build>/logs/dev-tests-<data>/`):
+
+```powershell
+.\dev-tests.bat quick     # verificação da imagem + boot raspi3b/raspi4b (~25 min)
+.\dev-tests.bat           # tudo: + interface, navegador, som, SSH, USB e memória (~1h30)
+.\dev-tests.bat gui       # ou só um: verify, boot, gui, mem
+```
+
+No Linux: `scripts/dev-tests.sh [all|quick|verify|boot|gui|mem] [imagem.img]`.
+Os testes iniciam uma cópia temporária da imagem e não gravam em discos.
+
+Cada teste também pode ser chamado direto. Teste da interface em QEMU:
 
 ```bash
 scripts/qemu/build-virt-kernel.sh   # kernel de teste com virtio-gpu
-python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
+python3 scripts/qemu/gui-test.py PionixOS-0.0.4-Alpha-ARM64.img \
     ~/pionix-build/qemu-kernel/Image logs/gui
+python3 scripts/qemu/mem-test.py PionixOS-0.0.4-Alpha-ARM64.img \
+    ~/pionix-build/qemu-kernel/Image logs/mem/v004-1G 1G   # medição de memória
 ```
 
 ## Limitações conhecidas
@@ -132,9 +158,15 @@ python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
   falhar, volta ao modo texto. Veja [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 - **Pionix Browser no Pi 3 B+ (1 GB):** sites leves e médios devem funcionar;
   sites pesados (redes sociais, mapas, editores on-line, vídeo em alta
-  resolução) podem ficar lentos ou ter abas suspensas por falta de memória. Vídeo
-  é decodificado pela CPU (sem aceleração de hardware); a expectativa é de
-  480p–720p, ainda não medida em hardware.
+  resolução) podem ficar lentos ou ter abas encerradas por falta de memória. O
+  vídeo é oferecido até 480p no Pi 3 B+ e até 1080p no Pi 4; a decodificação
+  H.264 pela VideoCore (`v4l2h264dec`) só é usada se o kernel expuser
+  `/dev/video10`, o que ainda não foi conferido em hardware. Sem ela, o vídeo é
+  decodificado pela CPU. Nenhuma dessas resoluções foi medida em um Pi físico.
+- **YouTube no emulador:** nas últimas horas de teste o vídeo ficou parado em
+  0:00 no QEMU **também na 0.0.3**, que antes tocava ali; por isso a reprodução
+  no emulador não serve para comparar as versões (ver
+  [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). No Pi 4 físico a 0.0.3 tocava.
   Sem extensões, sem sincronização de conta e sem DRM (Netflix e similares não
   tocam). A aparência das páginas no hardware real ainda não foi conferida.
 - Fontes: só DejaVu e Liberation (latim, grego, cirílico, árabe, hebraico).
@@ -150,7 +182,10 @@ python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
 - Wi-Fi: redes abertas e WPA/WPA2/WPA3-Personal; **WPA-Enterprise (802.1X) não
   suportado**. Bluetooth (BCM4345C0, firmware `.hcd` incluído)
   e Wi-Fi não foram testados em hardware real.
-- Áudio só via ALSA (sem PulseAudio/PipeWire); um aplicativo por vez na saída.
+- Áudio (0.0.4): PulseAudio por usuário; Bluetooth de áudio (fones A2DP) **não**
+  é suportado nesta versão. A saída P2 do Raspberry Pi é analógica por PWM, com
+  qualidade limitada pelo hardware. Áudio do Pi (P2 e HDMI) não testado em
+  hardware real nesta versão; no emulador foi testada uma placa de som USB.
 - Sem suspensão/hibernação (o Raspberry Pi não suporta); "Desligar" para o sistema,
   e a fonte deve ser retirada depois que o LED verde parar.
 - O usuário gráfico `pionix` não tem senha até você definir uma (ao ligar o
@@ -176,7 +211,8 @@ python3 scripts/qemu/gui-test.py PionixOS-0.0.3-Alpha-ARM64.img \
 |---|---|---|
 | 0.0.1 Alpha | Base ARM64, boot, terminal, teclado USB, HDMI, logs | publicada; boot confirmado em hardware |
 | 0.0.2 Alpha | Pionix Desktop, Configurações, apps básicos, identidade visual | publicada; teste em hardware pendente |
-| 0.0.3 Alpha | Raspberry Pi 4, Pionix Browser, SSH/SFTP, montagem USB, zram | **esta versão** (testada em emulador; hardware pendente) |
+| 0.0.3 Alpha | Raspberry Pi 4, Pionix Browser, SSH/SFTP, montagem USB, zram | publicada; usada em um Pi 4 físico pelo mantenedor (áudio com problemas, ~1 GB de RAM no YouTube) |
+| 0.0.4 Alpha | Áudio (PulseAudio), memória e navegador, animações, Gerenciador de tarefas e de dispositivos | **esta versão** (testada em emulador; hardware pendente) |
 | futuras | Executáveis Windows via Wine + Box86/Box64 | aguardando autorização |
 
 ## Licenças

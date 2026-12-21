@@ -1,0 +1,70 @@
+session env:
+MemTotal:         989720 kB
+MemFree:          788932 kB
+MemAvailable:     809056 kB
+GDK_BACKEND=wayland
+WLR_RENDERER=pixman
+GDK_GL=gles
+browser-default          STAT pid=964 rss=341176 pss=298332 anon=269628 heap=182472 anon_maps=79320 threads=9 gl_maps=6 webproc_pss=76376
+browser-blank            STAT pid=1355 rss=333644 pss=292424 anon=263884 heap=176708 anon_maps=79492 threads=9 gl_maps=6 webproc_pss=66707
+browser-nodmabuf         STAT pid=1649 rss=170284 pss=127010 anon=98188 heap=11180 anon_maps=79180 threads=9 gl_maps=6 webproc_pss=76411
+browser-nocompositing    STAT pid=1952 rss=170884 pss=127621 anon=98648 heap=11436 anon_maps=79380 threads=9 gl_maps=6 webproc_pss=76822
+browser-arena2           STAT pid=2255 rss=334348 pss=293053 anon=262272 heap=178080 anon_maps=76360 threads=9 gl_maps=6 webproc_pss=75029
+mini-default             STAT pid=2564 rss=325164 pss=286101 anon=259532 heap=177536 anon_maps=74976 threads=9 gl_maps=6 webproc_pss=189044
+mini-nohw                STAT pid=2863 rss=325832 pss=287887 anon=260184 heap=178220 anon_maps=74944 threads=9 gl_maps=6 webproc_pss=74410
+mini-nodmabuf            STAT pid=3161 rss=156876 pss=118978 anon=91212 heap=9288 anon_maps=74900 threads=9 gl_maps=6 webproc_pss=74726
+==> /tmp/browser-arena2.out <==
+Memory pressure relief: Total: res = 24813568/24813568/0, res+swap = 112775168/112775168/0
+Memory pressure relief: Total: res = 24813568/24813568/0, res+swap = 112775168/112775168/0
+Memory pressure relief: Total: res = 24350720/24350720/0, res+swap = 112312320/112312320/0
+Memory pressure relief: Total: res = 24350720/24350720/0, res+swap = 112312320/112312320/0
+Memory pressure relief: Total: res = 24350720/24350720/0, res+swap = 112312320/112312320/0
+
+==> /tmp/browser-blank.out <==
+Memory pressure relief: Total: res = 24068096/24068096/0, res+swap = 100974592/100974592/0
+Memory pressure relief: Total: res = 24068096/24068096/0, res+swap = 100974592/100974592/0
+Memory pressure relief: Total: res = 24068096/24068096/0, res+swap = 100974592/100974592/0
+Memory pressure relief: Total: res = 24068096/24068096/0, res+swap = 100974592/100974592/0
+Memory pressure relief: Total: res = 24068096/24068096/0, res+swap = 100974592/100974592/0
+
+==> /tmp/browser-default.out <==
+Memory pressure relief: Total: res = 25350144/25350144/0, res+swap = 113664000/113664000/0
+Memory pressure relief: Total: res = 25350144/25350144/0, res+swap = 113664000/113664000/0
+Memory pressure relief: Total: res = 25350144/25350144/0, res+swap = 113664000/113664000/0
+Memory pressure relief: Total: res = 25350144/25350144/0, res+swap = 113664000/113664000/0
+Memory pressure relief: Total: res = 25350144/25350144/0, res+swap = 113664000/113664000/0
+
+==> /tmp/browser-nocompositing.out <==
+Memory pressure relief: Total: res = 25493504/25493504/0, res+swap = 114110464/114110464/0
+Memory pressure relief: Total: res = 25493504/25493504/0, res+swap = 114110464/114110464/0
+Memory pressure relief: Total: res = 25493504/25493504/0, res+swap = 114110464/114110464/0
+Memory pressure relief: Total: res = 25493504/25493504/0, res+swap = 114110464/114110464/0
+Memory pressure relief: Total: res = 25493504/25493504/0, res+swap = 114110464/114110464/0
+
+==> /tmp/browser-nodmabuf.out <==
+Memory pressure relief: Total: res = 25481216/25481216/0, res+swap = 114401280/114401280/0
+Memory pressure relief: Total: res = 25481216/25481216/0, res+swap = 114401280/114401280/0
+Memory pressure relief: Total: res = 25481216/25456640/-24576, res+swap = 114401280/114401280/0
+Memory pressure relief: Total: res = 25284608/25284608/0, res+swap = 114204672/114204672/0
+Memory pressure relief: Total: res = 25284608/25284608/0, res+swap = 114204672/114204672/0
+
+==> /tmp/mini-default.out <==
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+
+==> /tmp/mini-nodmabuf.out <==
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+
+==> /tmp/mini-nohw.out <==
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+virtio_gpu: driver missing
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen

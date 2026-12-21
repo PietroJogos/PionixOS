@@ -1,4 +1,4 @@
-# Arquitetura do Pionix OS 0.0.3 Alpha
+# Arquitetura do Pionix OS 0.0.4 Alpha
 
 ## Camadas
 
@@ -84,12 +84,18 @@
 
 | Peça | Tecnologia | Função |
 |---|---|---|
-| labwc | C, wlroots, licença GPL-2.0 | compositor Wayland, janelas, decoração, atalhos, tema |
+| labwc | C, wlroots, licença GPL-2.0 | compositor Wayland, janelas, decoração, atalhos, tema, sombras |
+| pionix-anim (0.0.4) | C, módulo do labwc (GPL-2.0, código original) | animações de abrir, fechar, minimizar, restaurar e maximizar janelas |
+| PulseAudio (0.0.4) | servidor de som da sessão do usuário `pionix` | mistura, volume por software (HDMI), escolha de saída, USB plugado na hora; programas ALSA passam por ele (`/etc/asound.conf`) |
 | pionix-shell | Python + GTK 3 + gtk-layer-shell | superfícies *layer-shell*: fundo (área de trabalho), topo (barra), sobreposição (menus e painéis); servidor de notificações D-Bus |
 | pionix-toplevel | C (protocolo wlr-foreign-toplevel) | eventos de janelas em JSON; comandos ativar/minimizar/maximizar/fechar |
 | pionix-idle | swayidle + wlr-randr | desligar a tela por inatividade |
 | pionix-settings | Python + GTK 3 | nove categorias; grava `~/.config/pionix/settings.json` |
-| pionix-config | Python | gera GTK `settings.ini`/`gtk.css`, labwc `rc.xml`/`menu.xml`/`environment`/`autostart`/tema, `.asoundrc`, `foot.ini`; recarrega o labwc |
+| pionix-config | Python | gera GTK `settings.ini`/`gtk.css`, labwc `rc.xml`/`menu.xml`/`environment`/`autostart`/tema/`pionix-animations`, `foot.ini`; recarrega o labwc |
+| perf.py (0.0.4) | Python | perfil de efeitos a partir do hardware: modo leve (RAM ≤ 1,5 GB), sem GPU = sem animações |
+| pionix-taskmgr (0.0.4) | Python + GTK 3 | Gerenciador de tarefas: processos (`/proc`), CPU, RAM, zram, GPU (v3d `gpu_stats`), temperatura, disco, rede; finalizar tarefa (SIGTERM, depois SIGKILL) com processos essenciais protegidos |
+| pionix-devmgr (0.0.4) | Python + GTK 3 + GUdev | Gerenciador de dispositivos: sysfs, `/proc`, device tree, EDID, hwdata; atualização por eventos udev |
+| pionix-memguard (0.0.4) | shell POSIX (root) | ajusta `oom_score_adj`: desktop e serviços −800, páginas web +500 |
 | pionix-admin | shell POSIX via `sudo -n` | única porta para ações de root, com lista fechada de comandos e validação de argumentos; registro em `/var/log/pionix/admin.log` |
 | pionix-xcompose | dados `nls/` do libX11 (MIT) | tabelas Compose em `/usr/share/X11/locale` para teclas mortas no terminal (xkbcommon) |
 | pionix-browser | Python + GTK 3 + WebKitGTK 2.52 (API WebKit2 4.1) | navegador; detalhes abaixo |
@@ -139,8 +145,24 @@ memória), `engine.py` (contexto WebKit, privacidade, perfil de memória),
   públicos); se falhar, a página de erro oferece HTTP.
 - Perfil econômico (RAM ≤ 2 GiB ou "Economia de memória" ligada): abas da janela
   compartilham um processo web, cache `DOCUMENT_BROWSER`, sem page cache, sem
-  composição pela GPU, limite de memória do processo web de 35–50 % da RAM e
-  suspensão da aba menos usada quando `MemAvailable` < 160 MiB.
+  composição pela GPU e suspensão da aba menos usada quando `MemAvailable` < 160 MiB.
+- 0.0.4: sem composição pela GPU, `WEBKIT_DISABLE_DMABUF_RENDERER=1` (o
+  renderizador DMA-BUF custava ~170 MB no processo do navegador sem GPU);
+  limite de memória do processo web de 75 % (econômico) ou 25 % da RAM
+  (máx. 1 GiB), com encerramento da página que passar do limite (o WebKit
+  conta memória residente mais a que está na zram); se o sistema inteiro
+  ficar sem memória antes, o OOM killer do kernel encerra primeiro as páginas
+  (`pionix-memguard`);
+  buffer de vídeo (MSE) limitado (`MSE_MAX_BUFFER_SIZE`); heap do JavaScript
+  dimensionado para no máximo 1 GiB (`JSC_forceRAMSize`); abas sem uso há 20 min
+  suspensas; VP8/VP9/AV1 marcados como "exigem decodificador de hardware"
+  (`media-content-types-requiring-hardware-support`), o que faz os sites
+  escolherem H.264; um script de usuário limita tamanho e quadros/s oferecidos
+  (`MediaSource.isTypeSupported`, `canPlayType`, `mediaCapabilities.decodingInfo`):
+  480p no modo leve, 1080p nos demais. O mesmo script informa áudio Dolby/DTS
+  (AC-3, E-AC-3, AC-4, DTS) como não suportado: os *sinks* do GStreamer só os
+  aceitam para *passthrough* HDMI/S-PDIF, que o Pionix não configura. Com o decodificador da VideoCore (`bcm2835-codec`, `/dev/video10`)
+  presente, o GStreamer usa `v4l2h264dec`.
 - Dados: `~/.config/pionix/browser.json` (preferências),
   `~/.local/share/pionix/browser/` (histórico, favoritos, sessão, cookies,
   cache do WebKit). A janela privada usa um contexto efêmero: nada vai para o
@@ -195,6 +217,14 @@ legal/                          manifesto de licenças dos componentes da imagem
   completa com renderização por software (o QEMU não emula a VideoCore), o
   Pionix Browser em sites reais, SSH/SFTP a partir do host e um pendrive USB
   conectado com o sistema ligado.
+  Na 0.0.4 também: uma placa de som USB emulada (`usb-audio`) cuja saída o QEMU
+  grava num WAV conferido no host, o registro das animações do labwc, o
+  Gerenciador de tarefas e o de dispositivos (inclusive um mouse USB conectado
+  com o sistema ligado) e as configurações de memória.
+- `scripts/qemu/mem-test.py` (0.0.4): mede a memória (`/proc/meminfo`, zram e
+  PSS/RSS/swap de cada processo por `smaps_rollup`) com o desktop parado, com
+  uma página simples, com um vídeo do YouTube e depois de fechar o navegador,
+  com 1 GB e 4 GB de RAM; usado para comparar versões.
 
 ## Preparação para outras arquiteturas
 

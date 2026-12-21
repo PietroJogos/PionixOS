@@ -9,6 +9,10 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
 
+# Flyout animation: "full" (fade + rise), "lite" (short fade) or "off";
+# set by the shell from the effects profile (perf.effects)
+ANIMATION = {"mode": "full"}
+
 L = GtkLayerShell.Layer
 E = GtkLayerShell.Edge
 K = GtkLayerShell.KeyboardMode
@@ -65,6 +69,9 @@ class Flyout(Gtk.Window):
         self.add(self.fixed)
         self.card = None
         self.on_close = None
+        self._tick = None
+        self._closing = False
+        self._pos = (0, 0)
         self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.KEY_PRESS_MASK)
         self.connect("button-press-event", self._press)
         self.connect("key-press-event", self._key)
@@ -87,9 +94,14 @@ class Flyout(Gtk.Window):
         w, h = self.card_size()
         x = max(8, min(int(x), geo.width - w - 8))
         y = max(8, min(int(y), geo.height - h - 8))
+        self._stop_anim()
+        self._pos = (x, y)
         self.fixed.move(self.card, x, y)
+        if ANIMATION["mode"] != "off":
+            self.card.set_opacity(0.0)
         self.show_all()
         self.present()
+        self._animate(True)
 
     def popup_centered(self):
         geo, _ = monitor_geometry()
@@ -112,11 +124,61 @@ class Flyout(Gtk.Window):
             return True
         return False
 
+    def _stop_anim(self):
+        self._closing = False
+        if self._tick is not None:
+            self.remove_tick_callback(self._tick)
+            self._tick = None
+        if self.card is not None:
+            self.card.set_opacity(1.0)
+            self.fixed.move(self.card, *self._pos)
+
+    def _animate(self, appear, done=None):
+        """Card fades in rising a few pixels (appear) or fades out (dismiss),
+        driven by the window's frame clock: one GTK repaint per frame."""
+        mode = ANIMATION["mode"]
+        if mode == "off" or self.card is None:
+            if self.card is not None:
+                self.card.set_opacity(1.0)
+            if done:
+                done()
+            return
+        dur = (0.17 if appear else 0.12) if mode == "full" else 0.10
+        rise = 12 if (mode == "full" and appear) else 0
+        x0, y0 = self._pos
+        start = {"t": None}
+
+        def tick(_w, clock):
+            now = clock.get_frame_time() / 1e6
+            if start["t"] is None:
+                start["t"] = now
+            p = min(1.0, (now - start["t"]) / dur)
+            e = 1 - (1 - p) ** 3 if appear else p * p
+            self.card.set_opacity(e if appear else 1.0 - e)
+            if rise:
+                self.fixed.move(self.card, x0, int(y0 + (1 - e) * rise))
+            if p >= 1.0:
+                self._tick = None
+                if done:
+                    done()
+                return False
+            return True
+        self._tick = self.add_tick_callback(tick)
+
     def dismiss(self):
-        if self.get_visible():
+        if not self.get_visible() or self._closing:
+            return
+        self._stop_anim()
+        self._closing = True
+
+        def hidden():
+            self._closing = False
             self.hide()
+            if self.card is not None:
+                self.card.set_opacity(1.0)
             if self.on_close:
                 GLib.idle_add(self.on_close)
+        self._animate(False, hidden)
 
 
 def item_button(label, icon_widget=None, callback=None, css="px-item"):

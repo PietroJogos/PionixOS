@@ -1,13 +1,13 @@
 # Avisos de terceiros (Third-party notices)
 
-A imagem do Pionix OS 0.0.3 Alpha é montada a partir dos componentes de código
+A imagem do Pionix OS 0.0.4 Alpha é montada a partir dos componentes de código
 aberto abaixo e de firmwares binários redistribuíveis da Raspberry Pi e da
 Broadcom/Cypress. Cada componente mantém sua licença original. Os arquivos
 originais do Pionix OS (código, logotipo, ícones, cursores, papéis de parede)
 estão sob a [licença MIT](LICENSE).
 
 O manifesto gerado pelo Buildroot (`./build.sh legal-info`) está em
-[legal/manifest.csv](legal/manifest.csv). Ele lista os 117 pacotes da imagem, com
+[legal/manifest.csv](legal/manifest.csv). Ele lista os 123 pacotes da imagem, com
 versão, licença e origem. Os textos de licença estão em
 [legal/licenses/](legal/licenses/).
 
@@ -67,7 +67,7 @@ versão, licença e origem. Os textos de licença estão em
 | libxslt / SQLite / woff2 / libwebp / libjpeg-turbo / libvpx | 1.1.45 / 3.51.3 / 1.0.2 / 1.6.0 / 3.1.2 / 1.16.0 | MIT / domínio público (blessing) / MIT / BSD-3-Clause / IJG, BSD-3-Clause, Zlib / BSD-3-Clause |
 | enchant / libsecret / libgcrypt / libgpg-error | 2.3.3 / 0.20.5 / 1.12.0 / 1.61 | LGPL-2.1+ |
 | libseccomp / bubblewrap / xdg-dbus-proxy | 2.6.0 / 0.11.2 / 0.1.7 | LGPL-2.1 / LGPL-2.0+ / LGPL-2.1+ |
-| GStreamer + plugins base/good/bad | 1.24.13 | LGPL-2.1+ (alguns plugins do conjunto bad: GPL-2.0+, BSD-2-Clause; ver o manifesto) |
+| GStreamer + plugins base/good/bad (0.0.4: + pulseaudio, video4linux2, videoparsersbad) | 1.24.13 | LGPL-2.1+ (alguns plugins do conjunto bad: GPL-2.0+, BSD-2-Clause; ver o manifesto) |
 | gst-libav / FFmpeg | 1.24.13 / 6.1.5 | LGPL-2.1+ (FFmpeg compilado sem as partes GPL e não livres) |
 | Fontes Liberation | 2.1.5 | SIL OFL-1.1 |
 | Certificados de CA (Mozilla) | 20260223 | MPL-2.0 (dados), GPL-2.0+ (script) |
@@ -75,6 +75,19 @@ versão, licença e origem. Os textos de licença estão em
 Codecs de vídeo e áudio (H.264, AAC e outros) podem estar sujeitos a patentes
 em alguns países. O Pionix distribui só o código-fonte aberto do FFmpeg e do
 GStreamer, sem licenças de patente.
+
+## Som e dispositivos (0.0.4)
+
+| Componente | Versão | Licença |
+|---|---|---|
+| PulseAudio (servidor de som da sessão) | 17.0 | LGPL-2.1+ (alguns módulos com licença própria, ver o arquivo LICENSE do pacote) |
+| alsa-plugins (plugin `pulse` do ALSA) | 1.2.12 | LGPL-2.1+ |
+| SpeexDSP (reamostragem) / libsndfile / libltdl (libtool) | 1.2.1 / 1.2.2 / 2.4.6 | BSD-3-Clause / LGPL-2.1+ / LGPL-2.1+ |
+| libgudev (udev para GObject: Gerenciador de dispositivos) | 238 | LGPL-2.1+ |
+
+O módulo de animações de janelas do labwc (`external/package/labwc/pionix-anim/`)
+é código original do Pionix OS, sob GPL-2.0 (a licença do labwc, ao qual ele é
+ligado). Os demais arquivos originais do Pionix continuam sob MIT.
 
 ## SSH
 

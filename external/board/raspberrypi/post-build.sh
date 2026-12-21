@@ -139,6 +139,8 @@ find "${TARGET_DIR}/etc/pionix" "${TARGET_DIR}/etc/profile.d" "${TARGET_DIR}/etc
 find "${TARGET_DIR}/etc/xdg" "${TARGET_DIR}/usr/share/pionix" "${TARGET_DIR}/usr/lib/pionix" \
 	"${TARGET_DIR}/usr/share/applications" -type f -exec chmod 0644 {} + 2>/dev/null || true
 chmod 0644 "${TARGET_DIR}/etc/motd"
+chmod 0644 "${TARGET_DIR}/etc/asound.conf"
+find "${TARGET_DIR}/etc/pulse" -type f -exec chmod 0644 {} + 2>/dev/null || true
 chmod 0755 "${TARGET_DIR}"/etc/init.d/rcS "${TARGET_DIR}"/etc/init.d/rcK \
 	"${TARGET_DIR}"/etc/init.d/S*pionix* \
 	"${TARGET_DIR}"/usr/sbin/pionix-*

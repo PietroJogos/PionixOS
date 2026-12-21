@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: MIT
-"""pionix-volume up|down|mute|get|set PERCENT  (volume keys of the Pionix Desktop)"""
+"""pionix-volume up|down|mute|get|set PERCENT|list|output NAME|test  (volume keys, sound output)"""
 import os
 import subprocess
 import sys
@@ -29,28 +29,36 @@ def osd(text):
 def main(argv):
     s = config.load()
     _ = Translator(s.get("language")).gettext
-    card = audio.default_card(s)
     cmd = argv[1] if len(argv) > 1 else "get"
-    if card is None:
+    if cmd == "list":
+        for o in audio.outputs():
+            print(("* " if o.default else "  ") + f"{o.name}\t{o.label}\t{o.kind}\tvol={o.volume}\tmuted={o.muted}"
+                  + ("" if o.available else "\tnot-connected") + f"\t[{o.backend}]")
+        return 0
+    if audio.default_output() is None:
         print(_("Nenhum dispositivo de áudio encontrado."), file=sys.stderr)
         return 1
     if cmd == "up":
-        audio.set_muted(card, False)
-        audio.step(card, 5)
+        audio.step(5)
     elif cmd == "down":
-        audio.step(card, -5)
+        audio.step(-5)
     elif cmd == "mute":
-        _v, muted, _c = audio.get(card)
-        audio.set_muted(card, not muted)
+        audio.toggle_mute()
     elif cmd == "set" and len(argv) > 2 and argv[2].isdigit():
-        audio.set_volume(card, int(argv[2]))
-    vol, muted, _c = audio.get(card)
+        audio.set_volume(int(argv[2]))
+    elif cmd == "output" and len(argv) > 2:
+        if not audio.set_default(argv[2]):
+            print(_("Dispositivo de áudio não encontrado."), file=sys.stderr)
+            return 1
+    elif cmd == "test":
+        audio.test_sound()
+    vol, muted, o = audio.get()
     if vol is None:
         print(_("Este dispositivo não tem controle de volume."))
         return 1
     text = _("Mudo") if muted else _("Volume: {v}%").format(v=vol)
-    print(text)
-    if cmd != "get":
+    print(text + (f" ({_(o.label)})" if o else ""))
+    if cmd not in ("get", "list"):
         osd(text)
     return 0
 

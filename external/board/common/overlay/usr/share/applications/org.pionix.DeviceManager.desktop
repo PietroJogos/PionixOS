@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Gerenciador de dispositivos
+Name[en]=Device Manager
+Comment=Hardware detectado, drivers e diagnóstico
+Comment[en]=Detected hardware, drivers and diagnostics
+Exec=pionix-devmgr
+Icon=pionix-devmgr
+Categories=Pionix;System;HardwareSettings;
+X-Pionix-Order=21
+X-Pionix-Favorite=false
+X-Pionix-Desktop=false
+StartupWMClass=org.pionix.DeviceManager
+Keywords=dispositivos;hardware;drivers;usb;áudio;som;bluetooth;wi-fi;device manager;devices;

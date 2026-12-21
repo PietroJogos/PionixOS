@@ -1,0 +1,34 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# pionix-memguard: tells the kernel's out-of-memory killer what to end first.
+#
+# With 1 GB of RAM a heavy web page can use all the memory. The kernel then
+# ends the process with the highest "badness"; by default that may be the
+# compositor or the taskbar, which takes the whole desktop down. Every 10 s
+# this sets oom_score_adj (a kernel interface, see proc(5)):
+#   -800  desktop and system services: labwc, pionix-shell, seatd, dbus,
+#         iwd (Wi-Fi), udevd, the sound server, sshd
+#   +500  web page processes (WebKitWebProcess): a page is ended first and the
+#         browser shows "reload" in its tab
+# Uses only shell built-ins in the loop (no process started per check).
+
+PROTECT=" labwc pionix-shell seatd dbus-daemon iwd udevd pulseaudio sshd pionix-idle Xwayland "
+SACRIFICE=" WebKitWebProces "
+
+while :; do
+	for d in /proc/[0-9]*; do
+		read -r comm < "${d}/comm" 2>/dev/null || continue
+		case "${PROTECT}" in
+		*" ${comm} "*) want=-800 ;;
+		*)
+			case "${SACRIFICE}" in
+			*" ${comm} "*) want=500 ;;
+			*) continue ;;
+			esac
+			;;
+		esac
+		read -r cur < "${d}/oom_score_adj" 2>/dev/null || continue
+		[ "${cur}" = "${want}" ] || echo "${want}" > "${d}/oom_score_adj" 2>/dev/null
+	done
+	sleep 10
+done

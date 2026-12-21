@@ -1,0 +1,5 @@
+yt-default   audio-before-click=False audio-every-30s=[False, False, False, False] STAT pid=791 rss=168228 pss=125787 anon=95836 heap=11448 anon_maps=76552 threads=11 gl_maps=6 webproc_pss=542465
+      1 0:00:08.119677863    19 0xaaaafcccc8d0 WARN              cudaloader gstcudaloader.cpp:233:gst_cuda_load_library_once_func: Could not open library libcuda.so.1, libcuda
+      1 (WebKitWebProcess:2): Gdk-WARNING **: 20:30:54.474: Failed to read portal settings: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by a
+      1 (WebKitWebProcess:2): Gdk-WARNING **: 20:30:38.133: Failed to read portal settings: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.portal.Desktop was not provided by a
+      1 (WebKitWebProcess:2): GLib-GIO-WARNING **: 20:30:56.929: Error releasing name org.pionix.Browser.Sandboxed.WebProcess-62305e87-62e4-47a1-b811-278bcf3f77dd: A conexão está fechada

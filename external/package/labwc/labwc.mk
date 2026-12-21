@@ -26,4 +26,12 @@ else
 LABWC_CONF_OPTS += -Dsvg=disabled
 endif
 
+# Pionix window animations (0.0.4): the module itself is kept as plain source
+# files next to this makefile; 0001-pionix-window-animations.patch hooks it in.
+define LABWC_PIONIX_ANIM_SOURCES
+	cp $(LABWC_PKGDIR)/pionix-anim/pionix-anim.c $(@D)/src/
+	cp $(LABWC_PKGDIR)/pionix-anim/pionix-anim.h $(@D)/include/
+endef
+LABWC_POST_PATCH_HOOKS += LABWC_PIONIX_ANIM_SOURCES
+
 $(eval $(meson-package))

@@ -1,3 +1,4 @@
 # Pionix Desktop fallback autostart (used only if ~/.config/labwc is missing)
 : > "${XDG_RUNTIME_DIR}/pionix-labwc-up"
+pulseaudio --start --exit-idle-time=-1 >/dev/null 2>&1
 pionix-shell >/dev/null 2>&1 &
